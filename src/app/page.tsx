@@ -1,4 +1,5 @@
 import { AnimatedPage } from '@/components/AnimatedPage';
+import LogoLoop from '@/components/LogoLoop';
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -35,7 +36,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { KioskSimulator } from '@/components/KioskSimulator';
-import { HeroGlowCursor } from '@/components/HeroGlowCursor';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
 import { WalkthroughTranscript } from '@/components/WalkthroughTranscript';
@@ -91,8 +91,6 @@ export default function HomePage() {
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-3 glow-wander-c absolute bottom-6 left-[34%] w-[460px] h-[460px] rounded-full pointer-events-none" aria-hidden="true" />
-        <HeroGlowCursor />
-
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
@@ -363,20 +361,34 @@ export default function HomePage() {
             <p className="text-center text-[10px] font-bold uppercase tracking-[0.18em] text-ink-500 mb-3">
               Platform Capabilities &amp; Verified Ecosystem
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {TICKER_ITEMS.map((t) => {
+            <LogoLoop
+              logos={TICKER_ITEMS.map((t) => {
                 const Icon = t.icon;
                 return (
-                  <span
-                    key={t.label}
-                    className="inline-flex items-center gap-2 rounded-full bg-white border border-brand-100 px-3.5 py-1.5 text-xs font-semibold text-ink-800 shadow-sm"
-                  >
-                    <Icon className="w-3.5 h-3.5 text-brand-500" />
-                    {t.label}
-                  </span>
+                  {
+                    node: (
+                      <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-800 shadow-sm">
+                        <Icon className="h-3.5 w-3.5 text-brand-500" aria-hidden="true" />
+                        {t.label}
+                      </span>
+                    ),
+                    title: t.label,
+                    ariaLabel: t.label,
+                  }
                 );
               })}
-            </div>
+              speed={32}
+              direction="left"
+              logoHeight={38}
+              gap={12}
+              hoverSpeed={0}
+              draggable={false}
+              intro
+              fadeOut
+              fadeOutWidth={0.06}
+              className="segue-capability-loop"
+              ariaLabel="Platform capabilities and verified ecosystem"
+            />
           </div>
         </div>
       </section>

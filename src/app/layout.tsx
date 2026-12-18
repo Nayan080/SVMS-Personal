@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { MotionController } from '@/components/MotionController';
 import { SiteParticles } from '@/components/SiteParticles';
+import { SiteGlowCursor } from '@/components/SiteGlowCursor';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
         />
         <SiteParticles />
+        <SiteGlowCursor />
         <MotionController />
         <Header />
         {children}
