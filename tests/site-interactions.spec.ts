@@ -87,3 +87,31 @@ test('hero glow responds to motion preference without changing CTA interaction',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(glow).toHaveCount(0);
 });
+
+test('route entrance animates across navigation and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    new MutationObserver((entries) => {
+      for (const { target } of entries) {
+        if (target instanceof HTMLElement && target.matches('main[data-animated-content]') && target.style.transform) {
+          target.dataset.animationObserved = 'true';
+        }
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+  });
+
+  await page.goto('/');
+  const main = page.locator('main[data-animated-content]');
+  await expect(main).toHaveAttribute('data-animation-observed', 'true');
+  const pricing = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Pricing', exact: true });
+  await pricing.click();
+  await expect(page).toHaveURL(/\/pricing$/);
+  await expect(main).toHaveAttribute('data-animation-observed', 'true');
+  await expect(main).toHaveCSS('transform', 'none');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/demo');
+  await expect(main).toHaveCSS('opacity', '1');
+  await expect(main).toHaveCSS('transform', 'none');
+  await expect(main).not.toHaveAttribute('data-animation-observed', 'true');
+});

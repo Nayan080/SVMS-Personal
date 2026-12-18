@@ -1,3 +1,4 @@
+import { AnimatedPage } from '@/components/AnimatedPage';
 import type { Metadata } from 'next';
 import { AlertTriangle } from 'lucide-react';
 import { SITE } from '@/data/site';
@@ -12,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
-      <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8 page-enter">
+    <AnimatedPage className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
+      <article className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <p>
@@ -76,6 +77,6 @@ export default function PrivacyPolicyPage() {
           </section>
         </div>
       </article>
-    </main>
+    </AnimatedPage>
   );
 }

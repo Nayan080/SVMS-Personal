@@ -1,3 +1,4 @@
+import { AnimatedPage } from '@/components/AnimatedPage';
 import type { Metadata } from 'next';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
@@ -28,9 +29,9 @@ export default async function DemoPage({ searchParams }: DemoPageProps) {
     .slice(0, 80);
 
   return (
-    <main className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
+    <AnimatedPage className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start page-enter">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Book a Demo</p>
@@ -99,6 +100,6 @@ export default async function DemoPage({ searchParams }: DemoPageProps) {
           </div>
         </div>
       </div>
-    </main>
+    </AnimatedPage>
   );
 }

@@ -1,3 +1,4 @@
+import { AnimatedPage } from '@/components/AnimatedPage';
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -83,7 +84,7 @@ const TICKER_ITEMS = [
 
 export default function HomePage() {
   return (
-    <main className="flex-1">
+    <AnimatedPage className="flex-1">
       {/* Hero */}
       <section className="relative overflow-hidden bg-surface-50 pt-24 pb-0 sm:pt-28 hero-intro">
         <div className="hero-grid-mask absolute inset-0 pointer-events-none" aria-hidden="true" />
@@ -707,6 +708,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-    </main>
+    </AnimatedPage>
   );
 }

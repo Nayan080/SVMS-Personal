@@ -1,3 +1,4 @@
+import { AnimatedPage } from '@/components/AnimatedPage';
 import type { Metadata } from 'next';
 import { ArrowDown, ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
 import { FaqExplorer } from '@/components/FaqExplorer';
@@ -45,7 +46,7 @@ export default function FaqPage() {
   };
 
   return (
-    <main className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
+    <AnimatedPage className="flex-1 bg-surface-50 pt-28 pb-16 sm:pt-32 sm:pb-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -53,7 +54,7 @@ export default function FaqPage() {
         }}
       />
 
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12 page-enter">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Help Center</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-ink-950">Frequently asked questions &amp; user guides</h1>
@@ -174,6 +175,6 @@ export default function FaqPage() {
           </div>
         </section>
       </div>
-    </main>
+    </AnimatedPage>
   );
 }
