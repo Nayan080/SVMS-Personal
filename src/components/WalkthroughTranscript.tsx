@@ -24,7 +24,7 @@ export function WalkthroughTranscript() {
           <strong className="text-white">0:57 · Risks without a digital register.</strong> Without a system like SegueVisit, you face security gaps, slow check-ins, privacy risks and unreliable data in an emergency. Paper books simply can&apos;t keep up.
         </p>
         <p>
-          <strong className="text-white">1:08 · Closing.</strong> Bring your reception into the future. Visit www.seguevisit.com or call us on +91 92114 78018. [Additional phone number omitted pending confirmation.]
+          <strong className="text-white">1:08 · Closing.</strong> Bring your reception into the future. Visit www.seguevisit.com or call us on +91 92114 78018.
         </p>
         <p>For current contact details, use the contact links in the site footer.</p>
       </div>
