@@ -18,11 +18,11 @@ const NEXT_STEPS = [
 ];
 
 interface DemoPageProps {
-  searchParams?: { plan?: string | string[] };
+  searchParams: Promise<{ plan?: string | string[] }>;
 }
 
-export default function DemoPage({ searchParams }: DemoPageProps) {
-  const rawPlan = searchParams?.plan;
+export default async function DemoPage({ searchParams }: DemoPageProps) {
+  const { plan: rawPlan } = await searchParams;
   const initialPlan = (typeof rawPlan === 'string' ? rawPlan : Array.isArray(rawPlan) ? rawPlan[0] ?? '' : '')
     .trim()
     .slice(0, 80);

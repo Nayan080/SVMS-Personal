@@ -1,7 +1,6 @@
 'use client';
 
-import { type MouseEvent, useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { type MouseEvent, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
@@ -16,20 +15,25 @@ const NAV_ITEMS = [
   { label: 'Success Stories', href: '/#success-stories', match: '' },
 ];
 
+function readTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const isDark = useSyncExternalStore(subscribeToTheme, readTheme, () => false);
   const pathname = usePathname();
 
-  useEffect(() => {
-    setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
-  }, []);
-
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
-    const nextDark = !isDark;
+    const nextDark = !readTheme();
     const value = nextDark ? 'dark' : 'light';
     const commit = () => {
-      flushSync(() => setIsDark(nextDark));
       document.documentElement.setAttribute('data-theme', value);
       try {
         window.localStorage.setItem('seguevisit-theme', value);

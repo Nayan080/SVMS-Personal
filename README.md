@@ -1,6 +1,6 @@
 # SegueVisit Web (Next.js App Router)
 
-Rebuild of the **SegueVisit** marketing and lead-generation site (`https://www.seguevisit.com/`) on **Next.js 14.2**, **React 18**, **TypeScript**, and **Tailwind CSS**, enhanced with an interactive browser-side dual-mode **Kiosk & Staff Attendance Simulator** and fixes for verified defects from the original Wix Studio site.
+Rebuild of the **SegueVisit** marketing and lead-generation site (`https://www.seguevisit.com/`) on **Next.js 16**, **React 19**, **TypeScript**, and **Tailwind CSS**, enhanced with an interactive browser-side dual-mode **Kiosk & Staff Attendance Simulator** and fixes for verified defects from the original Wix Studio site.
 
 > **Scope note:** `www.seguevisit.com` is the marketing and lead-generation site. The live SVMS web portal and backend are not linked publicly, so no portal login URL, customer counts, uptime claims, or unverified numeric subscription prices are fabricated.
 
@@ -14,7 +14,7 @@ Motion choreography is adapted from **SegueIT Projects** (`https://projects.segu
 
 - **Three wandering ambient glow orbs** (`glow-wander-a/b/c`, 23s / 29s / 37s with staggered negative delays) in the hero and bottom CTA card.
 - **Spinning conic-gradient CTA** (`.cta-glow` via CSS `@property --cta-border-angle`, 4.5s border sweep, glossy top rim, 6s gradient flow, breathing blurred halo, and spring hover/press) on the hero demo button and featured Combined plan CTA.
-- **Circular View Transitions theme toggle** in `Header.tsx` (`document.startViewTransition` + `flushSync`, 550ms radial clip-path wipe expanding from the clicked toggle button, with instant fallback).
+- **Circular View Transitions theme toggle** in `Header.tsx` (`document.startViewTransition`, 550ms radial clip-path wipe expanding from the clicked toggle button, with instant fallback).
 - **Split-word hero rise & gradient blur-in** (`.split-word` masked word stagger + `.hero-gradient-text` blur-in with soft `.gradient-text__glow` layer and accessible `aria-label`).
 - **Animated `signal-track` & receiving pulse** connecting `Tablet Kiosk` → `Host Portal` inside the hero console and kiosk simulator header (5s traveling comet with hover/focus acceleration and `mcp-task` glow flash).
 - **Scroll reveals, scroll-aware header & pointer tilt** managed by `src/components/MotionController.tsx` (zero external runtime dependencies: `IntersectionObserver`, passive scroll listener for `#site-header[data-scrolled="true"]`, `requestAnimationFrame` 3D tilt on `.tilt-console`, and delegated cursor-tracked radial sheen on `.specular-card`).
@@ -22,15 +22,17 @@ Motion choreography is adapted from **SegueIT Projects** (`https://projects.segu
 
 ## Quick Start
 
-Requires Node.js `18.17+` (tested compatible with Node 18 / 20 / 22).
+Requires Node.js 22.13+ on the 22.x line or Node.js 24+, and pnpm 11.25.0.
 
 ```bash
 cp .env.example .env.local
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` before deployment.
 
 ## Routes
 
