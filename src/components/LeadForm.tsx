@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
+import { LeadChallenge } from './LeadChallenge';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
 interface LeadFormProps {
@@ -14,6 +15,8 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeRevision, setChallengeRevision] = useState(0);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,12 +43,14 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       return;
     }
 
+    if (submitting || !turnstileToken) return;
+
     setSubmitting(true);
     try {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, turnstileToken }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -61,6 +66,8 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
     } catch {
       setError('Network error while submitting. Please try again or email info@segueit.com.');
     } finally {
+      setTurnstileToken('');
+      setChallengeRevision((revision) => revision + 1);
       setSubmitting(false);
     }
   }
@@ -187,9 +194,11 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         <Link href="/terms-and-conditions" className="underline hover:text-ink-950">Terms</Link>.
       </p>
 
+      <LeadChallenge key={challengeRevision} onToken={setTurnstileToken} />
+
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || !turnstileToken}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-primary-segue py-3 text-sm font-semibold disabled:opacity-60 transition-colors shadow-sm"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}

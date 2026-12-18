@@ -1,8 +1,10 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection';
 
 const leadSchema = z.object({
+  turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
   sourcePage: z.enum(['/', '/demo']).default('/'),
   fullName: z.string().trim().min(2, 'Full name is required.').max(120),
   workEmail: z.string().trim().email('Please provide a valid work email.').max(180),
@@ -13,43 +15,27 @@ const leadSchema = z.object({
   message: z.string().trim().max(2000).optional(),
 });
 
-// Simple in-memory sliding-window rate limiter (use Redis/Upstash in multi-instance production)
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_REQUESTS = 10;
-const rateBuckets = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  if (rateBuckets.size > 1000) {
-    rateBuckets.forEach((timestamps, key) => {
-      const fresh = timestamps.filter((t) => now - t < WINDOW_MS);
-      if (fresh.length === 0) rateBuckets.delete(key);
-      else rateBuckets.set(key, fresh);
-    });
-  }
-  const existing = (rateBuckets.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (existing.length >= MAX_REQUESTS) {
-    rateBuckets.set(ip, existing);
-    return true;
-  }
-  existing.push(now);
-  rateBuckets.set(ip, existing);
-  return false;
-}
-
-function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim() || 'unknown';
-  return req.headers.get('x-real-ip') || 'unknown';
+function protectionUnavailable() {
+  return NextResponse.json(
+    { error: 'The demo request form is temporarily unavailable. Please email info@segueit.com.' },
+    { status: 503 },
+  );
 }
 
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req);
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { error: 'Too many requests. Please wait a few minutes and try again.' },
-      { status: 429 },
-    );
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (!secret) return protectionUnavailable();
+
+  try {
+    const retryAfter = await leadRetryAfter(leadClientIp(req.headers));
+    if (retryAfter > 0) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please wait a few minutes and try again.' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+      );
+    }
+  } catch {
+    return protectionUnavailable();
   }
 
   let rawBody: unknown;
@@ -66,6 +52,17 @@ export async function POST(req: NextRequest) {
       { error: firstIssue, fieldErrors: parsed.error.flatten().fieldErrors },
       { status: 400 },
     );
+  }
+
+  try {
+    if (!await verifyLeadChallenge(secret, parsed.data.turnstileToken)) {
+      return NextResponse.json(
+        { error: 'Verification failed or expired. Please complete the new check and try again.' },
+        { status: 400 },
+      );
+    }
+  } catch {
+    return protectionUnavailable();
   }
 
   const data = parsed.data;
