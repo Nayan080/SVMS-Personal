@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Privacy Policy (Draft Template)',
   description:
     'Draft Privacy Policy template for SegueVisit covering website demo inquiries, visitor check-in records, and staff attendance data.',

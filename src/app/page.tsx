@@ -34,6 +34,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { KioskSimulator } from '@/components/KioskSimulator';
+import { HeroGlowCursor } from '@/components/HeroGlowCursor';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
@@ -88,6 +89,7 @@ export default function HomePage() {
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-3 glow-wander-c absolute bottom-6 left-[34%] w-[460px] h-[460px] rounded-full pointer-events-none" aria-hidden="true" />
+        <HeroGlowCursor />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
