@@ -90,36 +90,32 @@ export async function POST(req: NextRequest) {
   };
 
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
-  let forwarded = false;
-
-  if (webhookUrl) {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    try {
-      const upstream = await fetch(webhookUrl, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!upstream.ok) {
-        return NextResponse.json(
-          { error: 'Unable to deliver your request right now. Please email info@segueit.com.' },
-          { status: 502 },
-        );
-      }
-      forwarded = true;
-    } catch {
-      return NextResponse.json(
-        { error: 'Unable to deliver your request right now. Please email info@segueit.com.' },
-        { status: 502 },
-      );
-    }
-  } else {
-    console.info('[seguevisit/leads] Validated lead received (no CRM_WEBHOOK_URL configured):', submissionId);
+  if (!webhookUrl) {
+    return NextResponse.json(
+      { error: 'The demo request form is temporarily unavailable. Please email info@segueit.com.' },
+      { status: 503 },
+    );
   }
 
-  return NextResponse.json({ ok: true, id: submissionId, forwarded }, { status: 201 });
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const deliveryError = 'Unable to deliver your request right now. Please email info@segueit.com.';
+  try {
+    const upstream = await fetch(webhookUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!upstream.ok) {
+      return NextResponse.json({ error: deliveryError }, { status: 502 });
+    }
+  } catch {
+    return NextResponse.json({ error: deliveryError }, { status: 502 });
+  }
+
+  return NextResponse.json({ ok: true, id: submissionId, forwarded: true }, { status: 201 });
 }

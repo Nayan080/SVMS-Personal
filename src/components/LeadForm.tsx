@@ -52,6 +52,10 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         setError(data?.error || 'Could not submit your request. Please check your details.');
         return;
       }
+      if (data?.ok !== true || data?.forwarded !== true) {
+        setError('We could not confirm delivery of your request. Please email info@segueit.com.');
+        return;
+      }
       setSuccess(true);
       form.reset();
     } catch {
