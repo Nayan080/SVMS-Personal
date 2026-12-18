@@ -589,7 +589,7 @@ export default function HomePage() {
                 CBTC College, Australia
               </h2>
               <p className="text-base text-ink-600 leading-relaxed">
-                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, email and in-app host alerts, and centralized oversight for daily campus guests and staff activity.
+                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
               </p>
               <div className="pt-1">
                 <Link

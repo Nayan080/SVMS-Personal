@@ -1,38 +1,16 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
 import { Check, Package } from 'lucide-react';
-import { Currency, formatPlanPrice, PLAN_MATRIX, PLANS } from '@/data/pricing';
+import { PLAN_MATRIX, PLANS } from '@/data/pricing';
 
 export function PricingSection() {
-  const [currency, setCurrency] = useState<Currency>('INR');
-  const isInr = currency === 'INR';
-
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 page-enter">
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Pricing · India &amp; Australia</p>
-        <h1 className="text-4xl sm:text-5xl font-bold text-ink-950">Simple, flexible pricing with no hidden charges</h1>
+        <h1 className="text-4xl sm:text-5xl font-bold text-ink-950">Choose a SegueVisit plan</h1>
         <p className="text-base text-ink-600">
-          Choose the plan that matches your visitor and staff attendance needs. All subscription plans are billed monthly or annually and exclude applicable taxes.
+          Compare options for visitor management, staff attendance, or both.
         </p>
-        <div className="pt-3 flex items-center justify-center">
-          <div className="inline-flex rounded-full bg-white p-1 border border-gray-200 shadow-sm">
-            {(['INR', 'USD'] as const).map((cur) => (
-              <button
-                key={cur}
-                type="button"
-                onClick={() => setCurrency(cur)}
-                className={`rounded-full px-5 py-2 text-xs font-semibold transition-colors ${
-                  currency === cur ? 'bg-ink-950 text-white' : 'text-ink-600 hover:text-ink-950'
-                }`}
-              >
-                {cur === 'INR' ? 'INR (₹)' : 'USD ($)'}
-              </button>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -56,11 +34,7 @@ export function PricingSection() {
               <h2 className="mt-4 text-xl font-bold">{plan.name}</h2>
               <p className={`mt-2 text-xs leading-relaxed ${plan.featured ? 'text-gray-300' : 'text-ink-600'}`}>{plan.desc}</p>
               <div className={`mt-6 pb-6 border-b ${plan.featured ? 'border-white/10' : 'border-gray-100'}`}>
-                <p className={`text-[11px] uppercase tracking-wider ${plan.featured ? 'text-gray-300' : 'text-ink-600'}`}>
-                  Starts at ({currency})
-                </p>
-                <p className="mt-1 font-display text-2xl font-bold">{formatPlanPrice(plan, currency)}</p>
-                <p className={`mt-1 text-[11px] ${plan.featured ? 'text-gray-300' : 'text-ink-600'}`}>{plan.priceNote}</p>
+                <p className="font-display text-2xl font-bold">{plan.priceLabel}</p>
               </div>
               <ul className={`mt-5 space-y-2.5 text-xs ${plan.featured ? 'text-gray-300' : 'text-ink-600'}`}>
                 {plan.features.map((ft) => (
@@ -99,11 +73,9 @@ export function PricingSection() {
             <Package className="w-5 h-5" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-ink-950">One-Time Hardware Setup Fee</h3>
+            <h2 className="text-sm font-bold text-ink-950">Billing and hardware terms pending confirmation</h2>
             <p className="text-xs text-ink-800 mt-1">
-              {isInr
-                ? 'A mandatory one-time hardware setup fee of ₹15,000 applies to paid plans (includes tablets, printer, cartridge, and stand; excludes taxes).'
-                : 'Paid plans require a one-time hardware kit setup (tablets, printer, cartridge, and stand). Contact our team for USD/AUD hardware pricing.'}
+              Contact SegueIT for a paid-plan quote and confirmation of billing periods, currency, taxes, and any hardware requirements or setup fees.
             </p>
           </div>
         </div>
