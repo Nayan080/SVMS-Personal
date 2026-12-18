@@ -4,6 +4,7 @@ import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { MotionController } from '@/components/MotionController';
+import { SiteParticles } from '@/components/SiteParticles';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
 
@@ -51,12 +52,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="font-sans min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+      <body className="site-shell font-sans min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
         />
+        <SiteParticles />
         <MotionController />
         <Header />
         {children}

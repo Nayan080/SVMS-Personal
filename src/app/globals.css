@@ -816,3 +816,40 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   filter: none !important;
   transition: none !important;
 }
+
+/* Keep one viewport-sized decoration behind the page bands and controls. */
+.site-shell {
+  isolation: isolate;
+}
+
+.site-particles {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+[data-theme='dark'] .site-particles {
+  opacity: 0.8;
+}
+
+.site-shell:has(> .site-particles) > main.bg-surface-50,
+.site-shell:has(> .site-particles) > main > section.bg-surface-50 {
+  background-color: color-mix(in srgb, var(--color-bg-primary) 70%, transparent) !important;
+}
+
+.site-shell:has(> .site-particles) > main > section.bg-surface-100,
+.site-shell:has(> .site-particles) > .segue-footer {
+  background-color: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent) !important;
+}
+
+[data-motion='reduce'] .site-particles {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-particles {
+    display: none;
+  }
+}
