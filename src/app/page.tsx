@@ -37,6 +37,7 @@ import { KioskSimulator } from '@/components/KioskSimulator';
 import { HeroGlowCursor } from '@/components/HeroGlowCursor';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
+import { WalkthroughTranscript } from '@/components/WalkthroughTranscript';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
 import { BENEFITS, KEY_FEATURES } from '@/data/content';
 import { SITE } from '@/data/site';
@@ -94,7 +95,7 @@ export default function HomePage() {
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-500 border border-brand-200 bg-brand-50">
+              <div className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-600 border border-brand-200 bg-brand-50">
                 <span
                   className="h-2 w-2 rounded-full bg-brand-500"
                   style={{ boxShadow: '0 0 10px #3f72af' }}
@@ -515,7 +516,7 @@ export default function HomePage() {
               </span>
               <h3 className="text-2xl font-bold text-white">See SegueVisit in action</h3>
               <p className="text-sm text-[#dbe2ef] leading-relaxed">
-                Watch the 84-second overview of digital visitor check-in, staff attendance marking, and dashboard controls.
+                Watch the 84-second overview of visitor check-in, host notifications, printed badges, and digital visit records.
               </p>
             </div>
             <div className="lg:col-span-7">
@@ -528,8 +529,10 @@ export default function HomePage() {
                 style={{ borderColor: 'rgba(219,226,239,0.2)' }}
               >
                 <source src={SITE.videoUrl} type="video/mp4" />
+                <track kind="captions" src="/video/seguevisit-walkthrough.en.vtt" srcLang="en" label="English" />
                 Your browser does not support embedded MP4 playback.
               </video>
+              <WalkthroughTranscript />
             </div>
           </div>
         </div>

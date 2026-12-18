@@ -48,11 +48,11 @@ Staging and previews send `noindex, nofollow` and serve an empty sitemap by defa
 | `/pricing` | Four Wix plan names, free trial, quote-based paid plans, billing and hardware confirmation notice, and plan comparison matrix |
 | `/demo` | Dedicated demo booking page supporting `?plan=` pre-fill, 4-step onboarding overview, and India/Australia contact info |
 | `/faq` | Searchable 34-item FAQ with full `FAQPage` JSON-LD, `#guides` PDF downloads, numbered `01`/`02`/`03` role docs, and RBAC matrix |
-| `/privacy-policy` | Draft Privacy Policy template with bracketed placeholders |
-| `/terms-and-conditions` | Draft Terms & Conditions template with bracketed placeholders |
-| `/api/leads` | `POST` endpoint with `zod` validation, sliding-window IP rate limiting, normalized CRM mapping, and optional webhook forwarding |
+| `/privacy-policy` | Draft Privacy Policy with confirmation and legal approval notes |
+| `/terms-and-conditions` | Draft Terms & Conditions with confirmation and legal approval notes |
+| `/api/leads` | `POST` endpoint with Zod validation, server-side Turnstile verification, shared Redis rate limiting, and required CRM webhook acknowledgment |
 
-Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/blank` -> `/faq#guides`.
+Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and both legacy Wix PDF URLs.
 
 ## Fixes Applied vs. Original Wix Studio Site
 
@@ -60,14 +60,14 @@ Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/
 - Fixed `/pricing` metadata (removed `pricingU.` typo) and removed the expired April 2026 promotion and stray Like button.
 - Fixed `LeadForm` required validation (`fullName` and `workEmail`) and corrected CRM payload mappings (`FIRST_NAME`, `EMAIL`, `PHONE`, `COMPANY`, `ADDRESS` plus `totalOffices` and `message`).
 - Fixed the `/faq` "View User Guides" anchor to scroll to `#guides`, corrected duplicate/truncated FAQ answers across all 34 items, emitted complete `FAQPage` JSON-LD, and numbered role cards `01`/`02`/`03`.
-- Corrected copy for **Improved Compliance** and **System Accounts**, and aligned host alert copy to **email and in-app alerts** (matching the official user guides).
+- Corrected copy for **Improved Compliance** and **System Accounts**, and aligned host alert copy to **email and in-app alerts** (supported by the official visitor workflow and Web Portal guide).
 - Unified Header and Footer across all routes with clickable `tel:` links for all three numbers (India & Australia) and the clean LinkedIn company URL.
 - Added `/privacy-policy` and `/terms-and-conditions` templates, `sitemap.ts`, `robots.ts`, and security headers (HSTS, CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
 
 ## Items to Update Before Production Launch
 
 1. **Billing and hardware:** Confirm available billing periods and currencies by market, tax treatment, and whether hardware is mandatory, including the setup fee, what it covers, and how it is charged. Keep paid plans quote-based and align the pricing page with the Terms before publishing confirmed details.
-2. **Legal entity & placeholders (`Footer.tsx`, `privacy-policy/page.tsx`, `terms-and-conditions/page.tsx`):** Resolve `[SegueIT LLP / SegueIT India PPL.]` and fill all bracketed dates, retention periods, hosting regions, and Grievance Officer details after counsel review.
+2. **Legal approvals:** Resolve the marked entity, rights-holder, effective date, privacy contact, provider, retention, and contractual details in the Privacy Policy, Terms & Conditions, and footer. Remove the review notes after the required approvals.
 3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved CBTC College photography and update its caption in `src/app/page.tsx`.
 4. **Host alert channels:** Marketing copy describes email and in-app host alerts. Confirm additional channels with the product team before updating the copy.
 
