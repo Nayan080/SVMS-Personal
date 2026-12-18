@@ -4,6 +4,10 @@ Rebuild of the **SegueVisit** marketing and lead-generation site (`https://www.s
 
 > **Scope note:** `www.seguevisit.com` is the marketing and lead-generation site. The live SVMS web portal and backend are not linked publicly, so no portal login URL, customer counts, uptime claims, or unverified numeric subscription prices are fabricated.
 
+## Product and company references
+
+Use the official [SegueVisit site](https://www.seguevisit.com/) for product names, features, workflows, and public plan information. Use the official [SegueIT site](https://www.segueit.com/) for company information and product attribution. Keep changes consistent with those sources and record explicit product decisions that supersede them. Flag billing, hardware, and other commercial terms for confirmation when the published information is incomplete or conflicts with the user guide.
+
 ## UI Reference
 
 Styled after **SegueIT** (`https://segueit.com/`): `Inter` typography, steel-blue (`#3f72af`) and deep-navy (`#112d4e` / `#0a1b30`) palette over alabaster (`#f9f7f7`) and ice-blue (`#dbe2ef`) surfaces, floating pill glass navbar with a Light/Dark theme toggle, dark-navy reception console card, and verified CBTC College testimonial published on `segueit.com`.
@@ -39,7 +43,7 @@ Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` before deployment.
 | Route | Purpose |
 | --- | --- |
 | `/` | Home: Hero, interactive dual-mode Kiosk Simulator, 6-step Visitor / 4-step Staff workflow tabs, hardware section, 8 features, walkthrough video, 7 benefits, filterable industries, CBTC Canberra deployment, and demo form |
-| `/pricing` | INR/USD toggle (default INR), 4 active plans, one-time hardware kit banner, and plan comparison matrix |
+| `/pricing` | Four Wix plan names, free trial, quote-based paid plans, billing and hardware confirmation notice, and plan comparison matrix |
 | `/demo` | Dedicated demo booking page supporting `?plan=` pre-fill, 4-step onboarding overview, and India/Australia contact info |
 | `/faq` | Searchable 34-item FAQ with full `FAQPage` JSON-LD, `#guides` PDF downloads, numbered `01`/`02`/`03` role docs, and RBAC matrix |
 | `/privacy-policy` | Draft Privacy Policy template with bracketed placeholders |
@@ -51,7 +55,7 @@ Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/
 ## Fixes Applied vs. Original Wix Studio Site
 
 - Enforced a single semantic `<h1>` per page and removed dead/hidden placeholder sections.
-- Fixed `/pricing` metadata (removed `pricingU.` typo), defaulted currency toggle to INR, and removed the expired April 2026 promotion and stray Like button.
+- Fixed `/pricing` metadata (removed `pricingU.` typo) and removed the expired April 2026 promotion and stray Like button.
 - Fixed `LeadForm` required validation (`fullName` and `workEmail`) and corrected CRM payload mappings (`FIRST_NAME`, `EMAIL`, `PHONE`, `COMPANY`, `ADDRESS` plus `totalOffices` and `message`).
 - Fixed the `/faq` "View User Guides" anchor to scroll to `#guides`, corrected duplicate/truncated FAQ answers across all 34 items, emitted complete `FAQPage` JSON-LD, and numbered role cards `01`/`02`/`03`.
 - Corrected copy for **Improved Compliance** and **System Accounts**, and aligned host alert copy to **email and in-app alerts** (matching the official user guides).
@@ -60,7 +64,7 @@ Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/
 
 ## Items to Update Before Production Launch
 
-1. **Numeric pricing (`src/data/pricing.ts`):** All four plans currently set `annual: null` (rendered as `"Get in touch"`). Populate approved INR/USD values (and confirm USD/AUD hardware setup fees beyond India's ₹15,000 kit). Also align tier naming if migrating from `Staff/VMS/Combined` to the Web Guide's `Basic/Pro/Enterprise` terminology.
+1. **Billing and hardware:** Confirm available billing periods and currencies by market, tax treatment, and whether hardware is mandatory, including the setup fee, what it covers, and how it is charged. Keep paid plans quote-based and align the pricing page with the Terms before publishing confirmed details.
 2. **Legal entity & placeholders (`Footer.tsx`, `privacy-policy/page.tsx`, `terms-and-conditions/page.tsx`):** Resolve `[SegueIT LLP / SegueIT India PPL.]` and fill all bracketed dates, retention periods, hosting regions, and Grievance Officer details after counsel review.
 3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved Canberra Business & Technology College photography and update its caption in `src/app/page.tsx`.
 4. **SMS verification:** Confirm whether SMS alerts are implemented before adding SMS claims to marketing copy.
