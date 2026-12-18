@@ -5,6 +5,7 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { MotionController } from '@/components/MotionController';
 import { SITE, SITE_URL } from '@/data/site';
+import { getIndexingConfig } from '@/lib/indexing.mjs';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -14,6 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  robots: getIndexingConfig().indexable ? undefined : { index: false, follow: false },
   metadataBase: new URL(SITE_URL),
   title: {
     default: `${SITE.tagline} | ${SITE.name}`,

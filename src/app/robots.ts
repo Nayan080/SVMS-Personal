@@ -1,13 +1,17 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL } from '@/data/site';
+import { getIndexingConfig } from '@/lib/indexing.mjs';
 
 export default function robots(): MetadataRoute.Robots {
+  const { indexable, origin } = getIndexingConfig();
+  if (!indexable) {
+    return { rules: { userAgent: '*', allow: '/', disallow: ['/api/'] } };
+  }
   return {
     rules: {
       userAgent: '*',
       allow: '/',
       disallow: ['/api/'],
     },
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }

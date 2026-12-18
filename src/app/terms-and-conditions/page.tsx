@@ -3,6 +3,7 @@ import { AlertTriangle } from 'lucide-react';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Terms & Conditions (Draft Template)',
   description:
     'Draft Terms & Conditions template for SegueVisit software subscriptions, 7-day trials, and reception hardware kits.',

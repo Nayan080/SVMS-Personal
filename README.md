@@ -36,7 +36,9 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` before deployment.
+Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` before deployment. Run `pnpm exec playwright install chromium` once, then `pnpm test:e2e` to check the build in Chromium.
+
+Staging and previews send `noindex, nofollow` and serve an empty sitemap by default. Keep staging access restricted. For the approved production build, set `SITE_INDEXING=enabled` with `NEXT_PUBLIC_SITE_URL=https://www.seguevisit.com`. Draft legal pages carry their own `noindex` and stay out of the sitemap until approved.
 
 ## Routes
 

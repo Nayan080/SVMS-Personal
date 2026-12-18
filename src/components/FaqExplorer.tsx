@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { areVisibleAnswersOpen, toggleVisibleAnswers } from '@/lib/faq-state';
 import { FAQ_CATEGORIES, FaqCategoryId, FAQS } from '@/data/faq';
 
 export function FaqExplorer() {
@@ -18,7 +19,8 @@ export function FaqExplorer() {
     });
   }, [category, query]);
 
-  const allOpen = filtered.length > 0 && openIds.size >= filtered.length;
+  const visibleIds = filtered.map((item) => item.id);
+  const allOpen = areVisibleAnswersOpen(openIds, visibleIds);
 
   function toggleOne(id: string) {
     setOpenIds((prev) => {
@@ -30,8 +32,7 @@ export function FaqExplorer() {
   }
 
   function toggleAll() {
-    if (allOpen) setOpenIds(new Set());
-    else setOpenIds(new Set(filtered.map((f) => f.id)));
+    setOpenIds((previous) => toggleVisibleAnswers(previous, visibleIds));
   }
 
   return (
