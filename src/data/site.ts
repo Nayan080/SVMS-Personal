@@ -1,5 +1,3 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.seguevisit.com').replace(/\/$/, '');
-
 export const SITE = {
   name: 'SegueVisit',
   tagline: 'Smart Staff & Visitor Management System',

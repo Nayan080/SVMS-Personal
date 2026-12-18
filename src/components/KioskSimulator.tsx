@@ -1,6 +1,6 @@
 'use client';
 
-import { type CSSProperties, FormEvent, useMemo, useState } from 'react';
+import { type CSSProperties, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Check,
@@ -26,8 +26,10 @@ import { DEMO_HOSTS, VISIT_REASONS } from '@/data/content';
 
 type KioskMode = 'visitor' | 'staff';
 type VisitorTab = 'checkin' | 'status';
-type VisitStatus = 'Pending' | 'Accepted' | 'Rejected' | 'Completed';
-type StaffStatus = 'Not Logged In Yet' | 'Working' | 'On Break' | 'Left';
+import {
+  addLateRequest, applyStaffAction, canRecordStaffAction, canTransitionVisit, getStaffSession,
+  initialSimulatorRecords, type StaffAction, type StaffStatus, type VisitStatus,
+} from '@/lib/simulator-state';
 
 interface VisitRecord {
   id: string;
@@ -42,13 +44,6 @@ interface VisitRecord {
   hostNote: string;
   checkInTime: string;
   checkOutTime?: string;
-}
-
-interface StaffEvent {
-  id: string;
-  label: string;
-  time: string;
-  note?: string;
 }
 
 function nowLabel(): string {
@@ -138,7 +133,7 @@ export function KioskSimulator() {
   const [lookupQuery, setLookupQuery] = useState('');
 
   // Visits & host console state (always starts empty: 0 visits)
-  const [visits, setVisits] = useState<VisitRecord[]>([]);
+  const [visits, setVisits] = useState<VisitRecord[]>(() => initialSimulatorRecords().visits);
   const [hostFilter, setHostFilter] = useState<'pending' | 'all'>('all');
   const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
   const [badgeVisitId, setBadgeVisitId] = useState<string | null>(null);
@@ -146,11 +141,24 @@ export function KioskSimulator() {
   // Staff attendance state (always starts at Not Logged In Yet)
   const [staffIdentifier, setStaffIdentifier] = useState('');
   const [verifiedStaff, setVerifiedStaff] = useState<{ id: string; label: string } | null>(null);
-  const [staffStatus, setStaffStatus] = useState<StaffStatus>('Not Logged In Yet');
-  const [staffTimeline, setStaffTimeline] = useState<StaffEvent[]>([]);
+  const [staffSessions, setStaffSessions] = useState(() => initialSimulatorRecords().staffSessions);
+  const session = getStaffSession(staffSessions, verifiedStaff?.id ?? '');
+  const { status: staffStatus, timeline: staffTimeline } = session;
   const [showLateForm, setShowLateForm] = useState(false);
   const [lateTime, setLateTime] = useState('18:30');
   const [lateReason, setLateReason] = useState('');
+  const badgeDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = badgeDialog.current;
+    if (!dialog || !badgeVisitId) return;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, [badgeVisitId]);
 
   const counts = useMemo(() => {
     let pending = 0;
@@ -238,8 +246,9 @@ export function KioskSimulator() {
   }
 
   function decideVisit(id: string, status: 'Accepted' | 'Rejected') {
+    if (!visits.some((visit) => visit.id === id && canTransitionVisit(visit.status, status))) return;
     const note = (noteDrafts[id] || '').trim().slice(0, 500);
-    setVisits((prev) => prev.map((v) => (v.id === id ? { ...v, status, hostNote: note } : v)));
+    setVisits((prev) => prev.map((v) => (v.id === id && canTransitionVisit(v.status, status) ? { ...v, status, hostNote: note } : v)));
     setNotice({
       tone: status === 'Accepted' ? 'success' : 'info',
       text:
@@ -250,14 +259,23 @@ export function KioskSimulator() {
   }
 
   function endVisit(id: string) {
+    if (!visits.some((visit) => visit.id === id && canTransitionVisit(visit.status, 'Completed'))) return;
+    const checkOutTime = nowLabel();
     setVisits((prev) =>
-      prev.map((v) => (v.id === id ? { ...v, status: 'Completed', checkOutTime: nowLabel() } : v)),
+      prev.map((v) => (v.id === id && canTransitionVisit(v.status, 'Completed') ? { ...v, status: 'Completed', checkOutTime } : v)),
     );
     setNotice({ tone: 'success', text: 'Visit checked out. Exit timestamp locked in All Visits.' });
   }
 
   function resetAll() {
-    setVisits([]);
+    const initial = initialSimulatorRecords();
+    setMode('visitor');
+    setVisitorTab('checkin');
+    setHostFilter('all');
+    setVisitReason(VISIT_REASONS[0]);
+    setVisitHost(DEMO_HOSTS[0]);
+    setLateTime('18:30');
+    setVisits(initial.visits);
     setNoteDrafts({});
     setBadgeVisitId(null);
     setLookupQuery('');
@@ -267,8 +285,7 @@ export function KioskSimulator() {
     setPhotoCaptured(false);
     setStaffIdentifier('');
     setVerifiedStaff(null);
-    setStaffStatus('Not Logged In Yet');
-    setStaffTimeline([]);
+    setStaffSessions(initial.staffSessions);
     setShowLateForm(false);
     setLateReason('');
     setNotice({ tone: 'info', text: 'Simulator reset to clean initial state (0 visits, Not Logged In Yet).' });
@@ -285,7 +302,12 @@ export function KioskSimulator() {
       setNotice({ tone: 'error', text: 'Enter an Employee ID or registered email to verify attendance.' });
       return;
     }
-    setVerifiedStaff({ id: cleaned, label: `Staff Member (${cleaned})` });
+    if (cleaned.toLowerCase() !== verifiedStaff?.id) {
+      setShowLateForm(false);
+      setLateTime('18:30');
+      setLateReason('');
+    }
+    setVerifiedStaff({ id: cleaned.toLowerCase(), label: `Staff Member (${cleaned})` });
     setNotice({
       tone: 'success',
       text: viaQr
@@ -294,30 +316,34 @@ export function KioskSimulator() {
     });
   }
 
-  function recordStaffAction(nextStatus: StaffStatus, label: string, note?: string) {
-    if (!verifiedStaff) {
-      setNotice({ tone: 'error', text: 'Verify a staff QR code or Employee ID first.' });
-      return;
-    }
-    setStaffStatus(nextStatus);
-    setStaffTimeline((prev) => [
-      { id: `evt-${Date.now()}-${prev.length}`, label, time: nowLabel(), note },
-      ...prev,
-    ]);
-    setNotice({ tone: 'success', text: `${label} recorded for ${verifiedStaff.id}. Status: ${nextStatus}.` });
+  function recordStaffAction(action: StaffAction) {
+    if (!verifiedStaff || !canRecordStaffAction(session, action)) return;
+    const id = verifiedStaff.id;
+    const event = { id: crypto.randomUUID(), label: action, time: nowLabel() };
+    setStaffSessions((previous) => {
+      const current = getStaffSession(previous, id);
+      return new Map(previous).set(id, applyStaffAction(current, action, event));
+    });
+    setShowLateForm(false);
+    setNotice({ tone: 'success', text: `${action} recorded for ${verifiedStaff.label}.` });
   }
 
   function submitLatePunchOut(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!verifiedStaff) return;
-    const reason = lateReason.trim();
-    if (reason.length < 4) {
-      setNotice({ tone: 'error', text: 'Provide a brief reason for the late punch-out request.' });
+    const id = verifiedStaff.id;
+    const event = { id: crypto.randomUUID(), label: '', time: nowLabel() };
+    if (addLateRequest(session, lateTime, lateReason, event) === session) {
+      setNotice({ tone: 'error', text: 'Provide a valid time and a reason between 4 and 500 characters while punched in.' });
       return;
     }
-    recordStaffAction('Left', `Late Punch-Out (${lateTime})`, reason);
+    setStaffSessions((previous) => {
+      const current = getStaffSession(previous, id);
+      return new Map(previous).set(id, addLateRequest(current, lateTime, lateReason, event));
+    });
     setShowLateForm(false);
     setLateReason('');
+    setNotice({ tone: 'success', text: 'Late punch-out request recorded for review.' });
   }
 
   return (
@@ -863,32 +889,32 @@ export function KioskSimulator() {
                     <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
-                        disabled={!verifiedStaff || staffStatus === 'Working' || staffStatus === 'On Break'}
-                        onClick={() => recordStaffAction('Working', 'Punch In')}
+                        disabled={!verifiedStaff || !canRecordStaffAction(session, 'Punch In')}
+                        onClick={() => recordStaffAction('Punch In')}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
                       >
                         <LogIn className="w-3.5 h-3.5" /> Punch In
                       </button>
                       <button
                         type="button"
-                        disabled={!verifiedStaff || staffStatus !== 'Working'}
-                        onClick={() => recordStaffAction('On Break', 'Break Start')}
+                        disabled={!verifiedStaff || !canRecordStaffAction(session, 'Break Start')}
+                        onClick={() => recordStaffAction('Break Start')}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-500 py-2.5 text-xs font-semibold text-white hover:bg-amber-600 disabled:opacity-40"
                       >
                         <Coffee className="w-3.5 h-3.5" /> Break Start
                       </button>
                       <button
                         type="button"
-                        disabled={!verifiedStaff || staffStatus !== 'On Break'}
-                        onClick={() => recordStaffAction('Working', 'Break End')}
+                        disabled={!verifiedStaff || !canRecordStaffAction(session, 'Break End')}
+                        onClick={() => recordStaffAction('Break End')}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-trust-500 py-2.5 text-xs font-semibold text-white hover:bg-trust-600 disabled:opacity-40"
                       >
                         <Clock className="w-3.5 h-3.5" /> Break End
                       </button>
                       <button
                         type="button"
-                        disabled={!verifiedStaff || (staffStatus !== 'Working' && staffStatus !== 'On Break')}
-                        onClick={() => recordStaffAction('Left', 'Punch Out')}
+                        disabled={!verifiedStaff || !canRecordStaffAction(session, 'Punch Out')}
+                        onClick={() => recordStaffAction('Punch Out')}
                         className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink-950 py-2.5 text-xs font-semibold text-white hover:bg-ink-800 disabled:opacity-40"
                       >
                         <LogOut className="w-3.5 h-3.5" /> Punch Out
@@ -897,7 +923,7 @@ export function KioskSimulator() {
 
                     <button
                       type="button"
-                      disabled={!verifiedStaff || staffStatus !== 'Working'}
+                      disabled={!verifiedStaff || staffStatus !== 'Working' || session.lateRequestPending}
                       onClick={() => setShowLateForm((v) => !v)}
                       className="text-xs font-semibold text-brand-700 hover:underline disabled:opacity-40 disabled:no-underline"
                     >
@@ -925,6 +951,9 @@ export function KioskSimulator() {
                             </label>
                             <input
                               id="late-reason"
+                            required
+                            minLength={4}
+                            maxLength={500}
                               type="text"
                               value={lateReason}
                               onChange={(e) => setLateReason(e.target.value)}
@@ -993,11 +1022,11 @@ export function KioskSimulator() {
 
       {/* QR Badge Modal */}
       {badgeVisit && (
-        <div
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={badgeDialog}
+          onCancel={(event) => { event.preventDefault(); setBadgeVisitId(null); }}
           aria-labelledby="qr-badge-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/60 backdrop-blur-sm p-4"
+          className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-transparent p-0 backdrop:bg-ink-950/60 backdrop:backdrop-blur-sm"
         >
           <div className="w-full max-w-sm rounded-3xl bg-white border border-gray-200 shadow-2xl overflow-hidden">
             <div className="bg-ink-950 text-white px-5 py-4 flex items-center justify-between">
@@ -1053,7 +1082,7 @@ export function KioskSimulator() {
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </section>
   );

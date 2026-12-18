@@ -1,16 +1,15 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { ArrowDown, ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
 import { FaqExplorer } from '@/components/FaqExplorer';
 import { RBAC_ROWS } from '@/data/content';
 import { FAQS } from '@/data/faq';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
-  title: 'FAQ & User Guides',
-  description:
-    'Search 34 frequently asked questions on SegueVisit visitor check-in, staff attendance, roles, and download official Web Portal and App user guides.',
-  alternates: { canonical: '/faq' },
-};
+export const metadata = pageMetadata(
+  '/faq',
+  'FAQ & User Guides',
+  'Search 34 frequently asked questions on SegueVisit visitor check-in, staff attendance, roles, and download official Web Portal and App user guides.',
+);
 
 const DOC_CARDS = [
   {

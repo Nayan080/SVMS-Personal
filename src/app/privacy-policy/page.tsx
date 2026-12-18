@@ -1,13 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { AlertTriangle } from 'lucide-react';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy (Draft Template)',
-  description:
-    'Draft Privacy Policy template for SegueVisit covering website demo inquiries, visitor check-in records, and staff attendance data.',
-  alternates: { canonical: '/privacy-policy' },
-};
+export const metadata = pageMetadata(
+  '/privacy-policy',
+  'Privacy Policy (Draft Template)',
+  'Draft Privacy Policy template for SegueVisit covering website demo inquiries, visitor check-in records, and staff attendance data.',
+);
 
 export default function PrivacyPolicyPage() {
   return (

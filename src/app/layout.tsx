@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { getIndexingConfig } from '@/lib/indexing.mjs';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { MotionController } from '@/components/MotionController';
-import { SITE, SITE_URL } from '@/data/site';
+import { SITE } from '@/data/site';
+import { socialImage } from '@/lib/site-metadata';
+
+const { indexable, origin } = getIndexingConfig();
 
 const inter = Inter({
   subsets: ['latin'],
@@ -14,7 +18,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  robots: indexable ? undefined : { index: false, follow: false },
+  metadataBase: new URL(origin),
   title: {
     default: `${SITE.tagline} | ${SITE.name}`,
     template: `%s | ${SITE.name}`,
@@ -24,13 +29,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE.name,
-    url: SITE_URL,
+    url: origin,
     title: `${SITE.tagline} | ${SITE.name}`,
     description: SITE.description,
-    images: [{ url: '/images/hero-reception.jpg', width: 1440, height: 810, alt: 'SegueVisit modern reception kiosk' }],
+    images: [socialImage],
   },
   twitter: {
     card: 'summary_large_image',
+    images: [socialImage.url],
     title: `${SITE.tagline} | ${SITE.name}`,
     description: SITE.description,
   },
@@ -41,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE.name,
-    url: SITE_URL,
+    url: origin,
   };
 
   const themeInitScript =

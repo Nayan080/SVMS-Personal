@@ -1,64 +1,45 @@
-# SegueVisit Web (Next.js App Router)
+# SegueVisit website
 
-Rebuild of the **SegueVisit** marketing and lead-generation site (`https://www.seguevisit.com/`) on **Next.js 14.2**, **React 18**, **TypeScript**, and **Tailwind CSS**, enhanced with an interactive browser-side dual-mode **Kiosk & Staff Attendance Simulator** and fixes for verified defects from the original Wix Studio site.
+Public marketing, documentation, and interactive product simulator for SegueVisit. The repository contains one Next.js App Router application, including a lightweight enquiry Route Handler.
 
-> **Scope note:** `www.seguevisit.com` is the marketing and lead-generation site. The live SVMS web portal and backend are not linked publicly, so no portal login URL, customer counts, uptime claims, or unverified numeric subscription prices are fabricated.
+## Local development
 
-## UI Reference
+Use Node.js 24 and npm 11. The compatibility baseline is Node.js 24.13.0 and npm 11.11.0. Use Node.js 24.24.0 or a newer security patch on the same LTS line for production.
 
-Styled after **SegueIT** (`https://segueit.com/`): `Inter` typography, steel-blue (`#3f72af`) and deep-navy (`#112d4e` / `#0a1b30`) palette over alabaster (`#f9f7f7`) and ice-blue (`#dbe2ef`) surfaces, floating pill glass navbar with a Light/Dark theme toggle, dark-navy reception console card, and verified CBTC College testimonial published on `segueit.com`.
-
-## Animation Reference
-
-Motion choreography is adapted from **SegueIT Projects** (`https://projects.segueit.com/`) while keeping `segueit.com`'s steel-blue/deep-navy/cyan color system and `Inter` typography unchanged:
-
-- **Three wandering ambient glow orbs** (`glow-wander-a/b/c`, 23s / 29s / 37s with staggered negative delays) in the hero and bottom CTA card.
-- **Spinning conic-gradient CTA** (`.cta-glow` via CSS `@property --cta-border-angle`, 4.5s border sweep, glossy top rim, 6s gradient flow, breathing blurred halo, and spring hover/press) on the hero demo button and featured Combined plan CTA.
-- **Circular View Transitions theme toggle** in `Header.tsx` (`document.startViewTransition` + `flushSync`, 550ms radial clip-path wipe expanding from the clicked toggle button, with instant fallback).
-- **Split-word hero rise & gradient blur-in** (`.split-word` masked word stagger + `.hero-gradient-text` blur-in with soft `.gradient-text__glow` layer and accessible `aria-label`).
-- **Animated `signal-track` & receiving pulse** connecting `Tablet Kiosk` → `Host Portal` inside the hero console and kiosk simulator header (5s traveling comet with hover/focus acceleration and `mcp-task` glow flash).
-- **Scroll reveals, scroll-aware header & pointer tilt** managed by `src/components/MotionController.tsx` (zero external runtime dependencies: `IntersectionObserver`, passive scroll listener for `#site-header[data-scrolled="true"]`, `requestAnimationFrame` 3D tilt on `.tilt-console`, and delegated cursor-tracked radial sheen on `.specular-card`).
-- **Reduced motion:** Full `@media (prefers-reduced-motion: reduce)` and `[data-motion="reduce"]` overrides disable loops, transforms, and transition delays.
-
-## Quick Start
-
-Requires Node.js `18.17+` (tested compatible with Node 18 / 20 / 22).
-
-```bash
-cp .env.example .env.local
-npm install
-npm run dev
+```sh
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-## Routes
+Open http://127.0.0.1:3000. The app defaults to non-indexable and returns HTTP 503 for enquiries until a delivery mechanism is configured. The Inter font is fetched by Next.js at build time.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: Hero, interactive dual-mode Kiosk Simulator, 6-step Visitor / 4-step Staff workflow tabs, hardware section, 8 features, walkthrough video, 7 benefits, filterable industries, CBTC Canberra deployment, and demo form |
-| `/pricing` | INR/USD toggle (default INR), 4 active plans, one-time hardware kit banner, and plan comparison matrix |
-| `/demo` | Dedicated demo booking page supporting `?plan=` pre-fill, 4-step onboarding overview, and India/Australia contact info |
-| `/faq` | Searchable 34-item FAQ with full `FAQPage` JSON-LD, `#guides` PDF downloads, numbered `01`/`02`/`03` role docs, and RBAC matrix |
-| `/privacy-policy` | Draft Privacy Policy template with bracketed placeholders |
-| `/terms-and-conditions` | Draft Terms & Conditions template with bracketed placeholders |
-| `/api/leads` | `POST` endpoint with `zod` validation, sliding-window IP rate limiting, normalized CRM mapping, and optional webhook forwarding |
+| `/` | Product overview, simulator, walkthrough, and enquiry form |
+| `/pricing` | Plans, currency display, comparison, and demo links |
+| `/faq` | Searchable FAQ, user guides, and role comparison |
+| `/demo` | Demo enquiry with optional `?plan=` prefill |
+| `/privacy-policy`, `/terms-and-conditions` | Draft legal pages awaiting approval |
+| `/api/leads` | Enquiry submission |
+| `/robots.txt`, `/sitemap.xml` | Environment-dependent crawler directives and sitemap |
 
-Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/blank` -> `/faq#guides`.
+Unknown paths render the custom 404. The existing permanent redirects are `/home` to `/` and `/blank` to `/faq#guides`.
 
-## Fixes Applied vs. Original Wix Studio Site
+## Verification
 
-- Enforced a single semantic `<h1>` per page and removed dead/hidden placeholder sections.
-- Fixed `/pricing` metadata (removed `pricingU.` typo), defaulted currency toggle to INR, and removed the expired April 2026 promotion and stray Like button.
-- Fixed `LeadForm` required validation (`fullName` and `workEmail`) and corrected CRM payload mappings (`FIRST_NAME`, `EMAIL`, `PHONE`, `COMPANY`, `ADDRESS` plus `totalOffices` and `message`).
-- Fixed the `/faq` "View User Guides" anchor to scroll to `#guides`, corrected duplicate/truncated FAQ answers across all 34 items, emitted complete `FAQPage` JSON-LD, and numbered role cards `01`/`02`/`03`.
-- Corrected copy for **Improved Compliance** and **System Accounts**, and aligned host alert copy to **email and in-app alerts** (matching the official user guides).
-- Unified Header and Footer across all routes with clickable `tel:` links for all three numbers (India & Australia) and the clean LinkedIn company URL.
-- Added `/privacy-policy` and `/terms-and-conditions` templates, `sitemap.ts`, `robots.ts`, and security headers (HSTS, CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+```sh
+npm run lint
+npm run type-check
+npm test
+npm run build
+npm run start -- --hostname 127.0.0.1
+npm audit
+```
 
-## Items to Update Before Production Launch
+To exercise the browser form, run `node tests/mock-crm.mjs` in one terminal. Copy `.env.example` to `.env.local`, enable the two commented mock settings, and start the development server in a second terminal. Use synthetic data. The mock listens on `127.0.0.1:3099`, acknowledges each accepted reference, and holds its test data in memory. Use a production-mode build with the default environment to verify the 503 state.
 
-1. **Numeric pricing (`src/data/pricing.ts`):** All four plans currently set `annual: null` (rendered as `"Get in touch"`). Populate approved INR/USD values (and confirm USD/AUD hardware setup fees beyond India's ₹15,000 kit). Also align tier naming if migrating from `Staff/VMS/Combined` to the Web Guide's `Basic/Pro/Enterprise` terminology.
-2. **Legal entity & placeholders (`Footer.tsx`, `privacy-policy/page.tsx`, `terms-and-conditions/page.tsx`):** Resolve `[SegueIT LLP / SegueIT India PPL.]` and fill all bracketed dates, retention periods, hosting regions, and Grievance Officer details after counsel review.
-3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved Canberra Business & Technology College photography and update its caption in `src/app/page.tsx`.
-4. **CRM webhook, bot protection & SMS verification:** Set `CRM_WEBHOOK_URL` (and optional `CRM_WEBHOOK_TOKEN`) in `.env.local` (replace the in-memory rate limiter in `src/app/api/leads/route.ts` with Redis/Upstash for multi-instance deployments, and wire Cloudflare Turnstile if needed). Confirm with engineering whether SMS alerts are actually implemented before re-adding SMS claims to marketing copy.
+## Project documentation
+
+- [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Phase 1 stabilization report](docs/PHASE_1_STABILIZATION_REPORT.md)
+- [Pending approvals](docs/PENDING_APPROVALS.md)

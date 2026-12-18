@@ -1,13 +1,12 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { AlertTriangle } from 'lucide-react';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
-  title: 'Terms & Conditions (Draft Template)',
-  description:
-    'Draft Terms & Conditions template for SegueVisit software subscriptions, 7-day trials, and reception hardware kits.',
-  alternates: { canonical: '/terms-and-conditions' },
-};
+export const metadata = pageMetadata(
+  '/terms-and-conditions',
+  'Terms & Conditions (Draft Template)',
+  'Draft Terms & Conditions template for SegueVisit software subscriptions, 7-day trials, and reception hardware kits.',
+);
 
 export default function TermsPage() {
   return (

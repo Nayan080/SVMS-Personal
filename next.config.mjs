@@ -1,7 +1,12 @@
+import { getIndexingConfig } from './src/lib/indexing.mjs';
+
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development';
 
+const { indexable } = getIndexingConfig();
+
 const securityHeaders = [
+  ...(!indexable ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
   {
     key: 'Strict-Transport-Security',
     value: 'max-age=31536000; includeSubDomains; preload',

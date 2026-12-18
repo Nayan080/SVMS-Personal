@@ -1,6 +1,6 @@
 'use client';
 
-import { type MouseEvent, useEffect, useState } from 'react';
+import { type MouseEvent, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -16,21 +16,33 @@ const NAV_ITEMS = [
   { label: 'Success Stories', href: '/#success-stories', match: '' },
 ];
 
+function subscribeToTheme(callback: () => void) {
+  document.addEventListener('seguevisit-theme-change', callback);
+  return () => document.removeEventListener('seguevisit-theme-change', callback);
+}
+
+function readTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function readServerTheme() {
+  return false;
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const isDark = useSyncExternalStore(subscribeToTheme, readTheme, readServerTheme);
   const pathname = usePathname();
 
-  useEffect(() => {
-    setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
-  }, []);
 
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     const nextDark = !isDark;
     const value = nextDark ? 'dark' : 'light';
     const commit = () => {
-      flushSync(() => setIsDark(nextDark));
-      document.documentElement.setAttribute('data-theme', value);
+      flushSync(() => {
+        document.documentElement.setAttribute('data-theme', value);
+        document.dispatchEvent(new Event('seguevisit-theme-change'));
+      });
       try {
         window.localStorage.setItem('seguevisit-theme', value);
       } catch {

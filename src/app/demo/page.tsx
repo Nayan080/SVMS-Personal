@@ -1,14 +1,13 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
-  title: 'Book a Demo',
-  description:
-    'Schedule a live walkthrough of SegueVisit for your office, campus, factory, or healthcare reception across India and Australia.',
-  alternates: { canonical: '/demo' },
-};
+export const metadata = pageMetadata(
+  '/demo',
+  'Book a Demo',
+  'Schedule a live walkthrough of SegueVisit for your office, campus, factory, or healthcare reception across India and Australia.',
+);
 
 const NEXT_STEPS = [
   { num: '01', title: 'Discovery reply', desc: 'Our team reviews your location, office count, and whether you need Visitor, Staff, or Combined workflows.' },
@@ -18,11 +17,11 @@ const NEXT_STEPS = [
 ];
 
 interface DemoPageProps {
-  searchParams?: { plan?: string | string[] };
+  searchParams: Promise<{ plan?: string | string[] }>;
 }
 
-export default function DemoPage({ searchParams }: DemoPageProps) {
-  const rawPlan = searchParams?.plan;
+export default async function DemoPage({ searchParams }: DemoPageProps) {
+  const rawPlan = (await searchParams).plan;
   const initialPlan = (typeof rawPlan === 'string' ? rawPlan : Array.isArray(rawPlan) ? rawPlan[0] ?? '' : '')
     .trim()
     .slice(0, 80);

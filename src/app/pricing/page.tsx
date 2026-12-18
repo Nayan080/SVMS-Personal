@@ -1,12 +1,11 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { PricingSection } from '@/components/PricingSection';
 
-export const metadata: Metadata = {
-  title: 'Pricing',
-  description:
-    'Explore SegueVisit subscription plans for visitor management and staff attendance, including the Free 7-Day Trial and one-time hardware kit details.',
-  alternates: { canonical: '/pricing' },
-};
+export const metadata = pageMetadata(
+  '/pricing',
+  'Pricing',
+  'Explore SegueVisit subscription plans for visitor management and staff attendance, including the Free 7-Day Trial and one-time hardware kit details.',
+);
 
 export default function PricingPage() {
   return (
