@@ -583,13 +583,13 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div data-reveal="left" className="lg:col-span-6 space-y-5">
               <span className="segue-eyebrow">
-                <MapPin className="w-3.5 h-3.5" /> Success Story &middot; Canberra, Australia
+                <MapPin className="w-3.5 h-3.5" /> Success Story
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
-                Canberra Business &amp; Technology College (CBTC)
+                CBTC College, Australia
               </h2>
               <p className="text-base text-ink-600 leading-relaxed">
-                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
+                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, email and in-app host alerts, and centralized oversight for daily campus guests and staff activity.
               </p>
               <div className="pt-1">
                 <Link

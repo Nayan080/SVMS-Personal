@@ -112,7 +112,7 @@ export const VERTICALS = [
     group: 'schools',
     label: 'Education',
     title: 'Schools & Universities',
-    points: ['Guardian, parent, and campus guest monitoring', 'Structured access logging for campus receptions', 'Proven deployment at CBTC Canberra'],
+    points: ['Guardian, parent, and campus guest monitoring', 'Structured access logging for campus receptions', 'Deployment at CBTC College, Australia'],
   },
   {
     id: 'hospitals',
