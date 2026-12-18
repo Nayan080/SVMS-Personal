@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3 text-xs text-amber-900">
           <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <p>
-            <strong>Draft template — legal review required:</strong> Replace all bracketed placeholders below and have qualified counsel review alignment with the Digital Personal Data Protection (DPDP) Act, 2023 (India) and the Privacy Act 1988 (Australia) before publishing.
+            <strong>Draft for review.</strong> Bracketed notes identify confirmations and approvals required before publication.
           </p>
         </div>
 
@@ -24,61 +24,53 @@ export default function PrivacyPolicyPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Legal</p>
           <h1 className="text-3xl sm:text-4xl font-bold text-ink-950">Privacy Policy</h1>
           <p className="text-xs text-ink-500">
-            Effective date: [Insert Effective Date] · Entity: [SegueIT LLP / SegueIT India PPL.]
+            Effective date [Confirm date] · Operated by SegueIT [Confirm: Full registered legal name and registered address]
           </p>
         </header>
 
         <div className="rounded-3xl bg-white border border-gray-200 p-6 sm:p-8 space-y-6 text-sm text-ink-600 leading-relaxed">
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">1. Who we are</h2>
+            <h2 className="text-lg font-bold text-ink-950">1. About this policy</h2>
             <p>
-              This policy explains how [SegueIT LLP / SegueIT India PPL.] (&ldquo;we&rdquo;, &ldquo;us&rdquo;) handles personal information on the SegueVisit marketing website ({SITE.name}) and in connection with the SegueVisit Staff &amp; Visitor Management System.
+              SegueVisit is SegueIT&rsquo;s Staff &amp; Visitor Management System. This policy explains how SegueIT handles personal information through the SegueVisit marketing website and when providing the SegueVisit service to customer organizations.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">2. Information collected</h2>
+            <h2 className="text-lg font-bold text-ink-950">2. Information we handle</h2>
             <ul className="list-disc pl-5 space-y-1.5">
-              <li><strong>Demo &amp; inquiry forms:</strong> Full name, work email, and optional phone number, company name, office count, address, and message.</li>
-              <li><strong>Visitor records (processed on behalf of customer organizations):</strong> Name, email, organisation, reason of visit, selected host, check-in photograph, QR pass identifier, host approval notes, and check-in/check-out timestamps.</li>
-              <li><strong>Staff attendance records (processed on behalf of customer organizations):</strong> Employee ID or registered email, assigned QR code, punch-in/out and break timestamps, and late punch-out requests.</li>
-              <li><strong>Authentication &amp; security data:</strong> Six-digit email OTP verification logs and trusted-device tokens (up to 180 days where enabled).</li>
+              <li><strong>Website inquiries.</strong> When you request a demo or contact us, we receive your name, work email, and any details you choose to provide, such as your phone number, organization, office count, address, or message. We use this information to respond to your request and follow up about the inquiry.</li>
+              <li><strong>Form security.</strong> The website uses Cloudflare Turnstile to check submissions and a shared rate limiter to prevent abuse. Verified inquiries are sent to our CRM. [Confirm: Production hosting, CRM and rate-limiting providers, the information each receives, and any analytics or marketing tools that need disclosure.]</li>
+              <li><strong>Visitor and staff records.</strong> Depending on the customer&rsquo;s deployment, SegueVisit may process visitor contact and check-in details, photographs, host decisions, staff identifiers, and attendance records. [Confirm: The live product&rsquo;s data categories, including authentication logs and device tokens.]</li>
+              <li><strong>Website simulator.</strong> The public kiosk simulator keeps demonstration entries in browser memory and resets on reload. Please use sample information when trying it.</li>
             </ul>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">3. Purpose &amp; lawful basis</h2>
+            <h2 className="text-lg font-bold text-ink-950">3. How we use information and who is responsible</h2>
             <p>
-              Website inquiry data is used solely to respond to demo, pricing, and support requests. For customer deployments, the subscribing organization acts as Data Fiduciary / Controller and determines the notice, consent, and retention rules governing visitors and staff at its premises. [Insert specific lawful basis details per jurisdiction.]
+              SegueIT uses website inquiry information to answer questions and arrange demos, and uses form security information to protect submissions. When an organization uses SegueVisit for its premises, the organization determines how it uses visitor and staff records. SegueIT handles those records in line with the applicable service agreement and data-processing terms. [Legal approval: The parties&rsquo; roles, applicable processing grounds, and country-specific wording.]
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">4. Data retention &amp; photos</h2>
+            <h2 className="text-lg font-bold text-ink-950">4. Retention and deletion</h2>
             <p>
-              Website lead records are retained for [Insert Lead Retention Period]. Visitor photographs, entry logs, and staff attendance records are retained for [Insert Retention Period or Customer-Configured Policy] unless deleted earlier by the customer&apos;s Super Admin or upon contract termination.
+              We keep website inquiry records for [Confirm: Duration and when it starts], then delete or anonymize them under our retention policy. For visitor photographs, visitor logs, and staff attendance records, [Confirm: Default retention periods, customer-configurable settings, deletion rights, and what happens to active data and backups after termination]. [Confirm: Retention exceptions.]
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">5. Security &amp; access controls</h2>
+            <h2 className="text-lg font-bold text-ink-950">5. Service providers, hosting, and transfers</h2>
             <p>
-              SegueVisit applies HTTPS transport, role-based access control (Root, Super Admin, Admin, Staff, System Account), email OTP two-factor authentication, one-login-per-device kiosk restrictions, and a 4-digit secret code for reception app Settings and Logout. [Insert hosting region and sub-processor list.]
+              We use service providers for functions such as hosting, inquiry handling, and form security. [Confirm: Provider names, services, and processing locations for the website and live SVMS, including backup locations and support access.] Where information is processed across borders, [Legal approval: Transfer wording and applicable safeguards].
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">6. Cross-border transfers &amp; rights</h2>
+            <h2 className="text-lg font-bold text-ink-950">6. Privacy requests and complaints</h2>
             <p>
-              Because SegueVisit serves organizations in India and Australia, data may be processed in [Insert Primary Cloud Region(s)]. Depending on your jurisdiction, you may have rights to access, correct, erase, or withdraw consent regarding your personal data under the DPDP Act, 2023 (India) or the Australian Privacy Principles (APPs).
-            </p>
-          </section>
-
-          <section className="space-y-2">
-            <h2 className="text-lg font-bold text-ink-950">7. Contact &amp; grievance officer</h2>
-            <p>
-              Grievance Officer / Privacy Contact: [Insert Name &amp; Title] · Email:{' '}
-              <a href={`mailto:${SITE.email}`} className="text-brand-700 underline">{SITE.email}</a> · [Insert Dedicated Privacy Email if different].
+              To ask about this policy or submit a privacy request or complaint, contact SegueIT at <a href={`mailto:${SITE.email}`} className="text-brand-700 underline">{SITE.email}</a>. [Confirm: Whether this inbox is monitored for SegueVisit privacy requests or a dedicated inbox is needed, and the public name and title or approved role of the privacy contact.] [Legal approval: Rights and complaint handling wording.]
             </p>
           </section>
         </div>
