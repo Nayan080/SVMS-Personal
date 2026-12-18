@@ -30,7 +30,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
-      "media-src 'self' https://video.wixstatic.com",
+      "media-src 'self'",
       "connect-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -51,6 +51,16 @@ const nextConfig = {
       {
         source: '/blank',
         destination: '/faq#guides',
+        permanent: true,
+      },
+      {
+        source: '/_files/ugd/477d1f_c4ee1e13360440c5ab0d2e5bf3707fd6.pdf',
+        destination: '/guides/web-portal-user-guide.pdf',
+        permanent: true,
+      },
+      {
+        source: '/_files/ugd/477d1f_91c1ee25d94441b68bd36c28c872fbb4.pdf',
+        destination: '/guides/tablet-reception-app-guide.pdf',
         permanent: true,
       },
     ];
