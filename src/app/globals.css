@@ -821,6 +821,23 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  opacity: 0.58;
+}
+
+[data-theme='dark'] .site-particles {
+  opacity: 0.78;
+}
+
+.seguev-logo-dark {
+  display: none;
+}
+
+[data-theme='dark'] .seguev-logo-light {
+  display: none;
+}
+
+[data-theme='dark'] .seguev-logo-dark {
+  display: block;
 }
 
 .site-shell:has(> .site-particles) > main.bg-surface-50,

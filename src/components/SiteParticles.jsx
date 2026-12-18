@@ -4,7 +4,8 @@ import { useSyncExternalStore } from 'react';
 import Particles from './Particles';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
-const colors = ['#ffffff'];
+const dayColors = ['#3f72af', '#0891b2', '#7eb4e8'];
+const nightColors = ['#ffffff'];
 
 function subscribeToMotionPreference(onChange) {
   const media = window.matchMedia(motionQuery);
@@ -16,15 +17,26 @@ function canShowParticles() {
   return window.matchMedia(motionQuery).matches && Boolean(window.WebGL2RenderingContext);
 }
 
+function subscribeToTheme(onChange) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}
+
+function readTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
 export function SiteParticles() {
   const showParticles = useSyncExternalStore(subscribeToMotionPreference, canShowParticles, () => false);
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => 'light');
 
   if (!showParticles) return null;
 
   return (
     <div className="site-particles" aria-hidden="true">
       <Particles
-        particleColors={colors}
+        particleColors={theme === 'dark' ? nightColors : dayColors}
         particleCount={200}
         particleSpread={10}
         speed={0.1}
