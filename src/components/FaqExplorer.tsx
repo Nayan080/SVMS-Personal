@@ -1,0 +1,117 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { FAQ_CATEGORIES, FaqCategoryId, FAQS } from '@/data/faq';
+
+export function FaqExplorer() {
+  const [category, setCategory] = useState<FaqCategoryId>('all');
+  const [query, setQuery] = useState('');
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(['att-1']));
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return FAQS.filter((item) => {
+      if (category !== 'all' && item.cat !== category) return false;
+      if (!q) return true;
+      return item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
+    });
+  }, [category, query]);
+
+  const allOpen = filtered.length > 0 && openIds.size >= filtered.length;
+
+  function toggleOne(id: string) {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    if (allOpen) setOpenIds(new Set());
+    else setOpenIds(new Set(filtered.map((f) => f.id)));
+  }
+
+  return (
+    <div>
+      <div className="rounded-2xl bg-white border border-gray-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div className="relative">
+          <Search className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search questions (e.g. QR code, secret code, Excel export, Super Admin)"
+            aria-label="Search frequently asked questions"
+            className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            {FAQ_CATEGORIES.map((c) => {
+              const count = c.id === 'all' ? FAQS.length : FAQS.filter((f) => f.cat === c.id).length;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCategory(c.id)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    category === c.id
+                      ? 'bg-brand-500 text-white border-brand-500'
+                      : 'bg-surface-50 text-ink-800 border-gray-200 hover:bg-surface-100'
+                  }`}
+                >
+                  {c.label} ({count})
+                </button>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            onClick={toggleAll}
+            className="text-xs font-semibold text-ink-600 hover:text-ink-950 whitespace-nowrap"
+          >
+            {allOpen ? 'Collapse all' : 'Expand all'}
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-6 space-y-2.5">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl bg-white border border-gray-200 p-10 text-center text-sm text-ink-500">
+            No matching questions found. Try clearing your search filter.
+          </div>
+        ) : (
+          filtered.map((item) => {
+            const open = openIds.has(item.id);
+            return (
+              <div key={item.id} className="rounded-2xl bg-white border border-gray-200 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => toggleOne(item.id)}
+                  aria-expanded={open}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-surface-50 transition-colors"
+                >
+                  <span className="text-sm font-semibold text-ink-950">{item.q}</span>
+                  {open ? (
+                    <ChevronUp className="w-4 h-4 text-ink-400 shrink-0" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-ink-400 shrink-0" />
+                  )}
+                </button>
+                {open && (
+                  <div className="px-5 pb-4 text-sm text-ink-600 leading-relaxed border-t border-gray-100 pt-3">
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
