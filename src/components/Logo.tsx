@@ -7,7 +7,7 @@ export function Logo() {
       alt="SegueV"
       width={115}
       height={47}
-      className="h-12 w-[115px] shrink-0"
+      className="h-auto w-[115px] shrink-0"
     />
   );
 }
