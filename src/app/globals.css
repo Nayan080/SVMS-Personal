@@ -207,7 +207,8 @@
 .glow-wander-c { will-change: transform; animation: glow-wander-c 37s ease-in-out -16s infinite; }
 
 .gradient-shine-text {
-  background: linear-gradient(90deg, #3f72af 0%, #0891b2 33%, #112d4e 66%, #3f72af 100%) 0 0 / 200% auto;
+  --segue-hero-gradient: linear-gradient(90deg, #3f72af 0%, #0891b2 33%, #112d4e 66%, #3f72af 100%);
+  background: var(--segue-hero-gradient) 0 0 / 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -215,10 +216,7 @@
 }
 
 [data-theme='dark'] .gradient-shine-text {
-  background: linear-gradient(90deg, #60a5fa 0%, #38bdf8 33%, #dbe2ef 66%, #60a5fa 100%) 0 0 / 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  --segue-hero-gradient: linear-gradient(90deg, #60a5fa 0%, #38bdf8 33%, #dbe2ef 66%, #60a5fa 100%);
 }
 
 @keyframes shineText {
@@ -552,15 +550,6 @@
   display: inline-block;
 }
 
-.hero-intro .split-word {
-  animation: split-rise 0.56s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--wi, 0) * 50ms) backwards;
-}
-
-@keyframes split-rise {
-  0% { opacity: 0; transform: translateY(85%); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-
 .gradient-text__inner {
   position: relative;
   display: inline-block;
@@ -581,14 +570,6 @@
 
 [data-theme='dark'] .gradient-text__glow {
   opacity: 0.4;
-}
-
-.hero-intro .hero-gradient-text {
-  animation: hero-gradient-in 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
-}
-
-@keyframes hero-gradient-in {
-  0% { opacity: 0; filter: blur(10px); }
 }
 
 /* Core entrance & transition keyframes */

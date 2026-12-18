@@ -8,16 +8,21 @@
     "start": "next start",
     "lint": "eslint src tests next.config.mjs",
     "type-check": "next typegen && tsc --noEmit --incremental false",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "playwright test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
     "lucide-react": "0.460.0",
+    "motion": "15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
     "zod": "4.6.6"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

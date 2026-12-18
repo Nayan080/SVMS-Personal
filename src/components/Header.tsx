@@ -102,10 +102,10 @@ export function Header() {
           onClick={() => setOpen(false)}
           className="focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-full pl-1"
         >
-          <Logo />
+          <span className="inline-flex" data-entrance-logo-target><Logo /></span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
+        <nav data-entrance-nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const active = item.match !== '' && pathname === item.match;
             return (
@@ -122,7 +122,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div data-entrance-nav className="flex items-center gap-2">
           <a
             href={SITE.parentUrl}
             target="_blank"

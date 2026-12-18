@@ -43,3 +43,11 @@ To exercise the browser form, run `node tests/mock-crm.mjs` in one terminal. Cop
 - [Technical architecture](docs/TECHNICAL_ARCHITECTURE.md)
 - [Phase 1 stabilization report](docs/PHASE_1_STABILIZATION_REPORT.md)
 - [Pending approvals](docs/PENDING_APPROVALS.md)
+
+## Ask SegueAI
+
+The public site includes an Ask SegueAI launcher. Chat remains disabled until
+server-side configuration is supplied. Browser tests intercept the chat endpoint
+and server tests inject a synthetic provider. See the [setup guide](docs/ASK_SEGUEAI_SETUP.md)
+and [architecture](docs/ASK_SEGUEAI_ARCHITECTURE.md) for configuration, safe testing
+and production requirements.

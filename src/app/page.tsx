@@ -1,3 +1,4 @@
+import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -82,8 +83,9 @@ const TICKER_ITEMS = [
 export default function HomePage() {
   return (
     <main className="flex-1">
+      <HomepageEntrance />
       {/* Hero */}
-      <section className="relative overflow-hidden bg-surface-50 pt-24 pb-0 sm:pt-28 hero-intro">
+      <section className="relative overflow-hidden bg-surface-50 pt-24 pb-0 sm:pt-28">
         <div className="hero-grid-mask absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
@@ -92,7 +94,7 @@ export default function HomePage() {
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-500 border border-brand-200 bg-brand-50">
+              <div data-entrance-group="0" className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-500 border border-brand-200 bg-brand-50">
                 <span
                   className="h-2 w-2 rounded-full bg-brand-500"
                   style={{ boxShadow: '0 0 10px #3f72af' }}
@@ -101,6 +103,8 @@ export default function HomePage() {
               </div>
 
               <h1
+                data-entrance-heading
+                tabIndex={-1}
                 aria-label="Visitor & Staff Ops. Fast. Secure. Digital."
                 className="text-4xl sm:text-5xl lg:text-[3.1rem] font-extrabold leading-[1.08] text-ink-800"
               >
@@ -108,7 +112,7 @@ export default function HomePage() {
                   {(['Visitor', '&', 'Staff', 'Ops.'] as const).map((word, idx) => (
                     <span key={word}>
                       <span className="split-mask">
-                        <span className="split-word" style={{ '--wi': idx } as CSSProperties}>
+                        <span className="split-word" data-entrance-word style={{ '--wi': idx } as CSSProperties}>
                           {word}
                         </span>
                       </span>
@@ -117,18 +121,25 @@ export default function HomePage() {
                   ))}
                   <span className="block mt-1 hero-gradient-text">
                     <span className="gradient-text__inner">
-                      <span className="gradient-shine-text">Fast. Secure. Digital.</span>
-                      <span className="gradient-text__glow gradient-shine-text">Fast. Secure. Digital.</span>
+                      <span className="gradient-shine-text">
+                        {['Fast.', 'Secure.', 'Digital.'].map((word, index) => (
+                          <span key={word}>
+                            <span className="split-word" data-entrance-word style={{ '--wi': index + 4 } as CSSProperties}>{word}</span>
+                            {index < 2 ? ' ' : ''}
+                          </span>
+                        ))}
+                      </span>
+                      <span data-entrance-group="4" className="gradient-text__glow gradient-shine-text">Fast. Secure. Digital.</span>
                     </span>
                   </span>
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-ink-600 leading-relaxed max-w-xl">
+              <p data-entrance-group="1" className="text-base sm:text-lg text-ink-600 leading-relaxed max-w-xl">
                 Replace paper registers with secure Android tablet check-ins, instant email and in-app host approvals, QR checkout, printed photo badges, and role-based web dashboards.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div data-entrance-group="2" className="flex flex-wrap items-center gap-3.5 pt-1">
                 <Link href="/demo" className="cta-glow text-sm font-semibold">
                   <span className="cta-glow-halo" aria-hidden="true" />
                   <span className="cta-glow-face px-7 py-3.5">
@@ -143,7 +154,7 @@ export default function HomePage() {
                 </a>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+              <div data-entrance-group="3" className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                 {TRUST_CARDS.map((tc) => {
                   const Icon = tc.icon;
                   return (
@@ -161,7 +172,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-6 relative">
+            <div data-entrance-group="4" className="lg:col-span-6 relative">
               <div
                 className="absolute -inset-3 rounded-3xl pointer-events-none opacity-75"
                 style={{
