@@ -15,7 +15,7 @@ function shouldShowCursor() {
   return window.matchMedia(cursorMediaQuery).matches;
 }
 
-export function HeroGlowCursor() {
+export function SiteGlowCursor() {
   const showCursor = useSyncExternalStore(subscribeToCursorPreference, shouldShowCursor, () => false);
 
   if (!showCursor) return null;
@@ -23,7 +23,14 @@ export function HeroGlowCursor() {
   return (
     <GlowCursor
       aria-hidden="true"
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        width: '100vw',
+        height: '100vh',
+        pointerEvents: 'none',
+        zIndex: 30,
+      }}
       color="#3f72af"
       secondaryColor="#0891b2"
       intensity={0.7}

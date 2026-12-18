@@ -8,7 +8,8 @@ export function AnimatedPage({ children, className }) {
       as="main"
       className={className}
       data-animated-content="page"
-      trigger="mount"
+      trigger="scroll"
+      once={false}
       distance={12}
       duration={0.55}
       initialOpacity={0.94}

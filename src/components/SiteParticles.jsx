@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import Particles from './Particles';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
-const colors = ['#3f72af', '#0891b2', '#7eb4e8'];
+const colors = ['#ffffff'];
 
 function subscribeToMotionPreference(onChange) {
   const media = window.matchMedia(motionQuery);
@@ -25,17 +25,15 @@ export function SiteParticles() {
     <div className="site-particles" aria-hidden="true">
       <Particles
         particleColors={colors}
-        particleCount={180}
-        particleSpread={12}
-        particleBaseSize={3}
-        sizeRandomness={0}
-        speed={0.08}
-        glow={0.25}
-        twinkle={0.16}
+        particleCount={200}
+        particleSpread={10}
+        speed={0.1}
+        particleBaseSize={100}
+        glow={0.5}
+        twinkle={0.3}
+        moveParticlesOnHover
         hoverEffect="parallax"
-        particleHoverFactor={0.35}
         connections
-        connectionDistance={90}
         clickBurst={false}
         intro={false}
         pixelRatio={1}

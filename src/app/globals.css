@@ -821,11 +821,6 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.65;
-}
-
-[data-theme='dark'] .site-particles {
-  opacity: 0.8;
 }
 
 .site-shell:has(> .site-particles) > main.bg-surface-50,
