@@ -42,7 +42,7 @@ Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` before deployment.
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: Hero, interactive dual-mode Kiosk Simulator, 6-step Visitor / 4-step Staff workflow tabs, hardware section, 8 features, walkthrough video, 7 benefits, filterable industries, CBTC Canberra deployment, and demo form |
+| `/` | Home: Hero, interactive dual-mode Kiosk Simulator, 6-step Visitor / 4-step Staff workflow tabs, hardware section, 8 features, walkthrough video, 7 benefits, filterable industries, CBTC College case study, and demo form |
 | `/pricing` | Four Wix plan names, free trial, quote-based paid plans, billing and hardware confirmation notice, and plan comparison matrix |
 | `/demo` | Dedicated demo booking page supporting `?plan=` pre-fill, 4-step onboarding overview, and India/Australia contact info |
 | `/faq` | Searchable 34-item FAQ with full `FAQPage` JSON-LD, `#guides` PDF downloads, numbered `01`/`02`/`03` role docs, and RBAC matrix |
@@ -66,7 +66,7 @@ Permanent `301` redirects configured in `next.config.mjs`: `/home` -> `/` and `/
 
 1. **Billing and hardware:** Confirm available billing periods and currencies by market, tax treatment, and whether hardware is mandatory, including the setup fee, what it covers, and how it is charged. Keep paid plans quote-based and align the pricing page with the Terms before publishing confirmed details.
 2. **Legal entity & placeholders (`Footer.tsx`, `privacy-policy/page.tsx`, `terms-and-conditions/page.tsx`):** Resolve `[SegueIT LLP / SegueIT India PPL.]` and fill all bracketed dates, retention periods, hosting regions, and Grievance Officer details after counsel review.
-3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved Canberra Business & Technology College photography and update its caption in `src/app/page.tsx`.
-4. **SMS verification:** Confirm whether SMS alerts are implemented before adding SMS claims to marketing copy.
+3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved CBTC College photography and update its caption in `src/app/page.tsx`.
+4. **Host alert channels:** Marketing copy describes email and in-app host alerts. Confirm additional channels with the product team before updating the copy.
 
 **Lead form deployment.** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` before building, and configure `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `CRM_WEBHOOK_URL` on the server. Point all instances of the deployment at the same Redis database. The limit is 10 requests in a 10-minute window across both forms. For per-IP limits, set `LEADS_TRUSTED_IP_HEADER` to the single-IP header your trusted proxy overwrites on every request and prevent direct access that bypasses that proxy. Requests without a usable trusted IP share a fallback bucket. Use separate Redis databases for production and staging.
