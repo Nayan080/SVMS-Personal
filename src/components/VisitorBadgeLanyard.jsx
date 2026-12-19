@@ -3,13 +3,37 @@
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { adminStorageEvent, adminStorageKey, defaultLanyard, lanyardFace } from '@/data/lanyard';
 
 const Lanyard = dynamic(() => import('./Lanyard'), { ssr: false });
-const front = '/images/visitor-badge-front.svg';
-const back = '/images/visitor-badge-back.svg';
-const strapColor = '#142340';
 
 export function VisitorBadgeLanyard() {
+  const [workspace, setWorkspace] = useState({ settings: defaultLanyard, assets: [] });
+  useEffect(() => {
+    function read() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(adminStorageKey) ?? '{}');
+        setWorkspace({ settings: { ...defaultLanyard, ...saved.lanyard }, assets: saved.assets ?? [] });
+      } catch {
+        setWorkspace({ settings: defaultLanyard, assets: [] });
+      }
+    }
+    read();
+    window.addEventListener('storage', read);
+    window.addEventListener(adminStorageEvent, read);
+    return () => {
+      window.removeEventListener('storage', read);
+      window.removeEventListener(adminStorageEvent, read);
+    };
+  }, []);
+  if (!workspace.settings.visible) return null;
+  return <BadgeScene {...workspace} />;
+}
+
+function BadgeScene({ settings, assets }) {
+  const front = lanyardFace(settings, assets, 'front');
+  const back = lanyardFace(settings, assets, 'back');
+  const strapColor = settings.strapColor;
   const scene = useRef(null);
   const drag = useRef(null);
   const [position, setPosition] = useState(null);
@@ -115,13 +139,14 @@ export function VisitorBadgeLanyard() {
       </button>
       <div className="lanyard-fallback absolute inset-x-0 top-0 flex flex-col items-center">
         <span className="h-11 w-1.5 rounded-b sm:h-14 lg:h-20 xl:h-24" style={{ backgroundColor: strapColor }} aria-hidden="true" />
-        <Image src={front} width={200} height={142} alt="S Projects Project Management System. Something new is about to go live. Are you ready? Coming soon."
+        <Image unoptimized src={front.url} width={200} height={142} alt={front.alt}
           className="h-auto w-[48%] rotate-6 rounded-md shadow-lg" />
       </div>
       {enabled && (
-        <div className="pointer-events-auto absolute inset-0" aria-hidden="true">
-          <Lanyard frontImage={front} backImage={back} orientation="landscape" size={0.41}
-            strapLength={0.55} strapColor={strapColor} finish="matte" breeze={0.15} />
+        <div className="pointer-events-auto absolute -inset-x-10 -bottom-20 top-0 sm:-inset-x-20 lg:-inset-x-28 lg:-bottom-24" aria-hidden="true">
+          <Lanyard frontImage={front.url} backImage={back.url} orientation="landscape" size={0.32}
+            strapLength={0.43} strapColor={strapColor} finish="matte"
+            gravity={0.78} damping={0.24} elasticity={0.64} breeze={0.22} />
         </div>
       )}
     </div>

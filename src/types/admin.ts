@@ -13,7 +13,18 @@ export interface Section { id: string; template: Template; name: string; badge: 
 export interface Plan { id: string; name: string; price: string; tagline: string; features: string[]; visible: boolean; featured: boolean }
 export interface Testimonial { id: string; name: string; company: string; quote: string; visible: boolean }
 export interface Faq { id: string; q: string; a: string }
+export interface LanyardSettings {
+  visible: boolean;
+  strapColor: string;
+  frontAssetId: string;
+  backAssetId: string;
+  frontTitle: string;
+  frontCopy: string;
+  backTitle: string;
+  backCopy: string;
+}
 export interface AdminState {
+  lanyard: LanyardSettings;
   leads: Lead[]; assets: Asset[]; sections: Section[]; publishedSections: Section[]; publishedAt: string;
   plans: Plan[]; testimonials: Testimonial[]; faqs: Faq[];
   hero: { promo: boolean; message: string; headline: string; subheadline: string; primary: string; secondary: string; video: string; guide: string };

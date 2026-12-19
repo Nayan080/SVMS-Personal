@@ -7,6 +7,7 @@ import { AdminStore, useAdmin } from './Store';
 import { Builder } from './Builder';
 import { LeadDialog, Leads } from './Leads';
 import { Feedback, HeroEditor, Media, PricingEditor, Seo } from './Content';
+import { LanyardEditor } from './LanyardEditor';
 import { Dialog, Field } from './UI';
 
 const pages = [
@@ -14,6 +15,7 @@ const pages = [
   { id: 'bookings', label: 'Demo Bookings', detail: 'Manage demo requests and follow-up', icon: Calendar },
   { id: 'builder', label: 'Page Builder', detail: 'Edit and preview the marketing page layout', icon: Layers3 },
   { id: 'hero', label: 'Hero & Promo', detail: 'Manage the first message visitors see', icon: Megaphone },
+  { id: 'lanyard', label: 'Lanyard', detail: 'Customize the homepage badge and strap', icon: Tags },
   { id: 'media', label: 'Media Library', detail: 'Organize images, videos, guides and logos', icon: Image },
   { id: 'pricing', label: 'Pricing Plans', detail: 'Maintain the four marketing plan cards', icon: Tags },
   { id: 'feedback', label: 'Testimonials & FAQ', detail: 'Manage customer stories and answers', icon: CircleHelp },
@@ -77,6 +79,7 @@ function Workspace() {
         {(page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
         {page === 'builder' && <Builder />}
         {page === 'hero' && <HeroEditor />}
+        {page === 'lanyard' && <LanyardEditor />}
         {page === 'media' && <Media />}
         {page === 'pricing' && <PricingEditor />}
         {page === 'feedback' && <Feedback />}

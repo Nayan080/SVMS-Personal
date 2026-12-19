@@ -2,6 +2,7 @@ import { FAQS } from './faq';
 import { PLANS } from './pricing';
 import { SITE } from './site';
 import type { AdminState, Asset, Section, Template } from '@/types/admin';
+import { defaultLanyard } from './lanyard';
 
 export function newSection(template: Template, id: string): Section {
   return { id, template, name: template, heading: template, badge: '', body: '', cta: '', assetId: '', background: 'White', align: 'Left', padding: 32, visible: true };
@@ -21,6 +22,7 @@ const assets: Asset[] = [
 const hero = { promo: false, message: '', headline: 'Visitor & Staff Ops. Fast. Secure. Digital.', subheadline: 'Replace paper registers with secure Android tablet check-ins, instant email and in-app host approvals, QR checkout, printed photo badges, and role-based web dashboards.', primary: 'Book a Free Demo', secondary: 'Try the Kiosk Simulator', video: SITE.videoUrl, guide: 'Web Portal User Guide' };
 
 export const adminSeed: AdminState = {
+  lanyard: defaultLanyard,
   leads: [], assets, publishedSections: [], publishedAt: '', hero,
   sections: [
     { ...newSection('Hero Banner', 'home-hero'), heading: hero.headline, body: hero.subheadline, cta: hero.primary, assetId: 'hero' },

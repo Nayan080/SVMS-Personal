@@ -1,17 +1,17 @@
 import { adminSeed } from '@/data/adminSeed';
 import type { AdminState } from '@/types/admin';
-
-const key = 'seguevisit-marketing-cms-v1';
+import { adminStorageEvent, adminStorageKey, defaultLanyard } from '@/data/lanyard';
 
 export const adminStorage = {
   read(): AdminState {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(adminStorageKey);
     if (!raw) return adminSeed;
     const saved: Partial<AdminState> = JSON.parse(raw);
-    return { ...adminSeed, ...saved };
+    return { ...adminSeed, ...saved, lanyard: { ...defaultLanyard, ...saved.lanyard } };
   },
   write(state: AdminState) {
-    localStorage.setItem(key, JSON.stringify(state));
+    localStorage.setItem(adminStorageKey, JSON.stringify(state));
+    window.dispatchEvent(new Event(adminStorageEvent));
   }
 };
 
