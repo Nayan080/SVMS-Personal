@@ -1,3 +1,4 @@
+import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import LogoLoop from '@/components/LogoLoop';
 import type { CSSProperties } from 'react';
@@ -7,7 +8,6 @@ import {
   ArrowRight,
   Award,
   Bell,
-  BellRing,
   BookOpen,
   Building2,
   Check,
@@ -21,6 +21,7 @@ import {
   ListChecks,
   Lock,
   MapPin,
+  MoveDownRight,
   Monitor,
   PieChart,
   Printer,
@@ -63,13 +64,6 @@ const BENEFIT_ICONS = {
   zap: Zap,
 };
 
-const TRUST_CARDS = [
-  { icon: ShieldCheck, val: 'Email OTP', lbl: '6-Digit 2FA' },
-  { icon: Printer, val: 'QL-810W', lbl: 'Badge Print' },
-  { icon: Users, val: '5 Roles', lbl: 'Strict RBAC' },
-  { icon: Sparkles, val: '7 Days', lbl: 'Free Trial' },
-];
-
 const TICKER_ITEMS = [
   { icon: Smartphone, label: 'Android Reception App' },
   { icon: Printer, label: 'Brother QL-810W Badges' },
@@ -81,278 +75,106 @@ const TICKER_ITEMS = [
   { icon: Building2, label: 'India & Australia Support' },
 ];
 
+const HERO_HEADLINE = [
+  ['Visitor', 'Management', '&'],
+  ['Staff', 'Attendance.'],
+  ['Simplified.'],
+] as const;
+
+const CAPABILITIES = [
+  { title: 'Reception', detail: 'Android reception app · QR visitor passes · Brother QL-810W badge printing' },
+  { title: 'Access & reporting', detail: '6-digit email OTP · 5-tier role access · Excel exports · Bulk CSV/XLS import · 4-digit kiosk lock · 180-day trusted device' },
+  { title: 'Trial & support', detail: '7-day free trial · India and Australia support' },
+];
+
 export default function HomePage() {
   return (
     <AnimatedPage className="flex-1">
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-surface-50 pt-24 pb-0 sm:pt-28 hero-intro">
+      <HomepageEntrance />
+      <section aria-labelledby="home-hero-title" className="home-hero relative overflow-hidden">
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-3 glow-wander-c absolute bottom-6 left-[34%] w-[460px] h-[460px] rounded-full pointer-events-none" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 sm:pb-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-600 border border-brand-200 bg-brand-50">
-                <span
-                  className="h-2 w-2 rounded-full bg-brand-500"
-                  style={{ boxShadow: '0 0 10px #fc6a02' }}
-                />
-                Your Smart Workplace Partner &middot; by SegueIT
-              </div>
-
-              <h1
-                aria-label="Visitor & Staff Ops. Fast. Secure. Digital."
-                className="text-4xl sm:text-5xl lg:text-[3.1rem] font-extrabold leading-[1.08] text-ink-800"
-              >
-                <span aria-hidden="true">
-                  {(['Visitor', '&', 'Staff', 'Ops.'] as const).map((word, idx) => (
-                    <span key={word}>
-                      <span className="split-mask">
-                        <span className="split-word" style={{ '--wi': idx } as CSSProperties}>
+        <div className="home-hero-grid relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="min-w-0">
+            <h1
+              id="home-hero-title"
+              data-entrance-heading
+              tabIndex={-1}
+              aria-label="Visitor Management & Staff Attendance. Simplified."
+              className="home-hero-title"
+            >
+              <span aria-hidden="true">
+                {HERO_HEADLINE.map((line, lineIndex) => (
+                  <span key={line[0]} className={lineIndex === 2 ? 'home-hero-accent' : 'block'}>
+                    {line.map((word, wordIndex) => (
+                      <span key={word}>
+                        <span
+                          className="split-word"
+                          data-entrance-word
+                          style={{ '--wi': [0, 3, 5][lineIndex] + wordIndex } as CSSProperties}
+                        >
                           {word}
                         </span>
+                        {wordIndex < line.length - 1 ? ' ' : ''}
                       </span>
-                      {idx < 3 ? ' ' : ''}
-                    </span>
-                  ))}
-                  <span className="block mt-1 hero-gradient-text">
-                    <span className="gradient-text__inner">
-                      <span className="gradient-shine-text">Fast. Secure. Digital.</span>
-                      <span className="gradient-text__glow gradient-shine-text">Fast. Secure. Digital.</span>
-                    </span>
+                    ))}
                   </span>
-                </span>
-              </h1>
-
-              <p className="text-base sm:text-lg text-ink-600 leading-relaxed max-w-xl">
-                Replace paper registers with secure Android tablet check-ins, instant email and in-app host approvals, QR checkout, printed photo badges, and role-based web dashboards.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Link href="/demo" className="cta-glow text-sm font-semibold">
-                  <span className="cta-glow-halo" aria-hidden="true" />
-                  <span className="cta-glow-face px-7 py-3.5">
-                    <span>Book a Free Demo</span> <ArrowRight className="w-4 h-4" />
-                  </span>
-                </Link>
-                <a
-                  href="#kiosk-demo"
-                  className="inline-flex items-center gap-2 rounded-full btn-secondary-segue px-6 py-3.5 text-sm font-semibold"
-                >
-                  <Tablet className="w-4 h-4" /> Try Interactive Kiosk
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                {TRUST_CARDS.map((tc) => {
-                  const Icon = tc.icon;
-                  return (
-                    <div key={tc.val} className="segue-card specular-card rounded-2xl p-3.5">
-                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500 mb-2">
-                        <Icon className="w-4 h-4" />
-                      </span>
-                      <p className="text-base font-bold text-ink-800 leading-tight">{tc.val}</p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-500 mt-0.5">
-                        {tc.lbl}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="lg:col-span-6 relative">
-              <div
-                className="absolute -inset-3 rounded-3xl pointer-events-none opacity-75"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(63,114,175,0.34), rgba(17,45,78,0.28))',
-                  filter: 'blur(26px)',
-                }}
-                aria-hidden="true"
-              />
-              <div className="relative z-10 segue-console tilt-console rounded-[20px] overflow-hidden">
-                <div
-                  className="px-4 py-3 flex items-center justify-between gap-2 border-b"
-                  style={{ background: '#2a2829', borderColor: 'rgba(219,226,239,0.16)' }}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#facc15]" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
-                    </div>
-                    <span className="text-xs font-semibold text-[#cbdce9] truncate">
-                      SegueVisit Reception Console
-                    </span>
-                  </div>
-                  <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#4ade80] shrink-0"
-                    style={{
-                      background: 'rgba(74,222,128,0.12)',
-                      border: '1px solid rgba(74,222,128,0.32)',
-                    }}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80] status-dot-pulse" />
-                    Kiosk Ready
-                  </span>
-                </div>
-
-                <div className="p-4 sm:p-5 space-y-3.5">
-                  <div
-                    className="relative rounded-xl overflow-hidden border"
-                    style={{ borderColor: 'rgba(219,226,239,0.16)' }}
-                  >
-                    <Image
-                      src="/images/hero-reception.jpg"
-                      alt="Modern office reception featuring a tablet visitor check-in kiosk on a pedestal stand"
-                      width={1440}
-                      height={810}
-                      priority
-                      className="w-full h-auto object-cover aspect-[16/9]"
-                    />
-                    <div
-                      className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 flex items-center justify-between gap-2"
-                      style={{
-                        background: 'linear-gradient(to top, rgba(7,17,30,0.9), rgba(7,17,30,0.15))',
-                      }}
-                    >
-                      <span className="text-[11px] font-semibold text-white">
-                        Reception Pedestal &middot; Dual-Mode App
-                      </span>
-                      <span
-                        className="rounded-md px-2 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
-                        style={{ background: 'rgba(126,180,232,0.18)' }}
-                      >
-                        Web + Android
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div
-                      className="rounded-xl p-3.5 border"
-                      style={{
-                        background: 'rgba(7,17,30,0.72)',
-                        borderColor: 'rgba(219,226,239,0.15)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] font-semibold text-[#a8a5a8] uppercase tracking-wider">
-                          Visitor Workflow
-                        </span>
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
-                          style={{ background: 'rgba(126,180,232,0.16)' }}
-                        >
-                          6 Steps
-                        </span>
-                      </div>
-                      <p className="text-sm font-bold text-white leading-snug">
-                        Photo, Host Approval &amp; QR
-                      </p>
-                      <p className="text-[11px] text-[#a8a5a8] mt-1">
-                        Email &amp; in-app alerts · Badge print
-                      </p>
-                      <div
-                        className="mt-2.5 h-[2px] w-full rounded-full overflow-hidden"
-                        style={{ background: 'rgba(219,226,239,0.12)' }}
-                        aria-hidden="true"
-                      >
-                        <div
-                          className="h-full w-full bar-grow"
-                          style={{ background: 'linear-gradient(90deg, #fc6a02, #5e97ff)' }}
-                        />
-                      </div>
-                    </div>
-                    <div
-                      className="rounded-xl p-3.5 border"
-                      style={{
-                        background: 'rgba(7,17,30,0.72)',
-                        borderColor: 'rgba(219,226,239,0.15)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] font-semibold text-[#a8a5a8] uppercase tracking-wider">
-                          Staff Attendance
-                        </span>
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
-                          style={{ background: 'rgba(56,189,248,0.16)' }}
-                        >
-                          4-State
-                        </span>
-                      </div>
-                      <p className="text-sm font-bold text-white leading-snug">
-                        QR Scan or Employee ID
-                      </p>
-                      <p className="text-[11px] text-[#a8a5a8] mt-1">
-                        Punch In/Out · Breaks · Late request
-                      </p>
-                      <div
-                        className="mt-2.5 h-[2px] w-full rounded-full overflow-hidden"
-                        style={{ background: 'rgba(219,226,239,0.12)' }}
-                        aria-hidden="true"
-                      >
-                        <div
-                          className="h-full w-full bar-grow"
-                          style={{
-                            background: 'linear-gradient(90deg, #1a6aff, #5e97ff)',
-                            animationDelay: '0.35s',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    className="signal-surface flex items-center gap-2.5 rounded-xl px-3 py-2 border text-[11px]"
-                    style={{
-                      background: 'rgba(7,17,30,0.62)',
-                      borderColor: 'rgba(219,226,239,0.14)',
-                    }}
-                    tabIndex={0}
-                  >
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#cbdce9] shrink-0">
-                      <Tablet className="w-3.5 h-3.5 text-[#5e97ff]" /> Tablet Kiosk
-                    </span>
-                    <span
-                      className="signal-track"
-                      style={{ '--signal-duration': '5s', '--signal-delay': '-1.1s', '--signal-repeat': 'infinite' } as CSSProperties}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="signal-pulse-target inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold text-[#5e97ff] shrink-0 border"
-                      style={{
-                        background: 'rgba(56,189,248,0.12)',
-                        borderColor: 'rgba(56,189,248,0.34)',
-                        animationDelay: '-1.1s',
-                      }}
-                    >
-                      <BellRing className="w-3 h-3 text-[#5e97ff]" /> Host Portal
-                    </span>
-                  </div>
-
-                  <div
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-[11px] text-[#cbdce9] border"
-                    style={{
-                      background: 'rgba(17,45,78,0.55)',
-                      borderColor: 'rgba(219,226,239,0.12)',
-                    }}
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#5e97ff]" />
-                      4-Digit Kiosk Lock &middot; 180-Day Trusted Device
-                    </span>
-                    <a href="#kiosk-demo" className="text-[#5e97ff] hover:text-white font-semibold underline">
-                      Open Simulator
-                    </a>
-                  </div>
-                </div>
-              </div>
+                ))}
+              </span>
+            </h1>
+            <p data-entrance-group="1" className="home-hero-summary">
+              Streamline visitor check-ins, manage staff attendance and simplify everyday workplace operations with SegueVisit.
+            </p>
+            <div data-entrance-group="2" className="home-hero-actions">
+              <Link href="/demo" className="home-hero-action btn-primary-segue">
+                Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <a href="#kiosk-demo" className="home-hero-action btn-secondary-segue">
+                Explore How It Works <MoveDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
+
+          <figure data-entrance-group="4" className="home-product-preview min-w-0">
+            <figcaption className="home-product-caption">
+              <Tablet className="h-4 w-4 shrink-0" aria-hidden="true" />
+              SegueVisit Reception Console
+            </figcaption>
+            <Image
+              src="/images/hero-reception.jpg"
+              alt="Tablet visitor check-in kiosk on a stand in a modern office reception"
+              width={1440}
+              height={810}
+              preload
+              sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-width: 768px) 704px, 100vw"
+              className="home-product-image"
+            />
+            <div className="home-product-modes">
+              <div>
+                <IdCard className="h-5 w-5" aria-hidden="true" />
+                <h2>Visitor management</h2>
+                <p>Check-in, host approval, photo badges and QR checkout</p>
+              </div>
+              <div>
+                <Users className="h-5 w-5" aria-hidden="true" />
+                <h2>Staff attendance</h2>
+                <p>QR or employee ID punch-in, breaks and late punch-out requests</p>
+              </div>
+            </div>
+          </figure>
         </div>
 
+        <div data-entrance-group="3" className="home-capabilities relative z-10">
+          <dl className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-[1fr_1.6fr_1fr] sm:gap-7 sm:px-6 lg:px-8">
+            {CAPABILITIES.map(({ title, detail }) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
         {/* Capability Ticker Band */}
         <div className="relative z-10 segue-ticker-band py-5">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -412,7 +234,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div data-reveal="right" className="lg:col-span-7 space-y-6">
+          <div data-reveal="right" className="home-reveal-inset lg:col-span-7 space-y-6">
             <span className="segue-eyebrow">About SegueVisit</span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800">
               Built for real-world reception &amp; security operations
@@ -616,7 +438,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div data-reveal="right" className="lg:col-span-6">
+            <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
               <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
                 <Image
                   src="/images/campus-atrium.jpg"

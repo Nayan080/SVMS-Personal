@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ reducedMotion: 'reduce' });
+
 test('preview pages and assets advertise noindex and omit sitemap URLs', async ({ page, request }) => {
   const response = await page.goto('/');
   expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
@@ -100,7 +102,8 @@ test('route entrance animates across navigation and respects reduced motion', as
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
   });
 
-  await page.goto('/');
+  await page.goto('/#how-it-works');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   const main = page.locator('main[data-animated-content]');
   await expect(main).toHaveAttribute('data-animation-observed', 'true');
   const pricing = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Pricing', exact: true });

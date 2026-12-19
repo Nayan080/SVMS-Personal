@@ -1,6 +1,7 @@
 'use client';
 
-import { type MouseEvent, useState, useSyncExternalStore } from 'react';
+import { type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
@@ -29,12 +30,29 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const isDark = useSyncExternalStore(subscribeToTheme, readTheme, () => false);
   const pathname = usePathname();
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      setOpen(false);
+      menuTrigger.current?.focus();
+    }
+
+    document.addEventListener('keydown', onEscape);
+    return () => document.removeEventListener('keydown', onEscape);
+  }, [open]);
+
 
   function toggleTheme(event: MouseEvent<HTMLButtonElement>) {
     const nextDark = !readTheme();
     const value = nextDark ? 'dark' : 'light';
     const commit = () => {
-      document.documentElement.setAttribute('data-theme', value);
+      flushSync(() => {
+        document.documentElement.setAttribute('data-theme', value);
+      });
       try {
         window.localStorage.setItem('seguevisit-theme', value);
       } catch {
@@ -86,24 +104,39 @@ export function Header() {
     });
   }
 
+  const themeToggle = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isDark}
+      onClick={toggleTheme}
+      aria-label="Toggle theme"
+      title="Switch light or dark theme"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-100 bg-surface-50 text-ink-800 hover:border-brand-500 transition-colors"
+    >
+      {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+    </button>
+  );
+
   return (
     <header id="site-header" className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
-      <div className="pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-4 sm:px-5 flex items-center justify-between gap-3">
+      <div className="pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-3 sm:px-5 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={() => setOpen(false)}
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-full pl-1"
+          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-full pl-1 shrink-0"
         >
-          <Logo />
+          <span className="inline-flex whitespace-nowrap" data-entrance-logo-target><Logo /></span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary">
+        <nav data-entrance-nav className="hidden lg:flex items-center gap-0.5 xl:gap-2" aria-label="Primary">
           {NAV_ITEMS.map((item) => {
             const active = item.match !== '' && pathname === item.match;
             return (
               <Link
                 key={item.label}
                 href={item.href}
+                aria-current={active ? 'page' : undefined}
                 className={`text-sm whitespace-nowrap segue-nav-link ${
                   active ? 'segue-nav-link-active' : 'font-medium'
                 }`}
@@ -114,7 +147,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div data-entrance-nav className="flex shrink-0 items-center gap-1 sm:gap-2">
           <a
             href={SITE.parentUrl}
             target="_blank"
@@ -124,31 +157,25 @@ export function Header() {
             SegueIT <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isDark}
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            title="Switch light or dark theme"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-100 bg-surface-50 text-ink-800 hover:border-brand-500 transition-colors"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <div className="hidden min-[400px]:block">
+            {themeToggle}
+          </div>
 
           <Link
             href="/demo"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full btn-primary-segue px-5 py-2.5 text-[12px] font-bold uppercase tracking-wider whitespace-nowrap"
+            className="inline-flex min-h-11 items-center rounded-full btn-primary-segue px-2.5 sm:px-5 text-xs sm:text-sm font-semibold whitespace-nowrap"
           >
-            Book Demo
+            Book a Demo
           </Link>
 
           <button
+            ref={menuTrigger}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={open}
-            className="lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-100 text-ink-800 hover:bg-surface-100"
+            aria-controls={open ? 'site-mobile-navigation' : undefined}
+            className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-100 text-ink-800 hover:bg-surface-100"
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -156,35 +183,32 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="pointer-events-auto lg:hidden mx-auto max-w-[1360px] mt-2 rounded-3xl segue-nav-pill px-4 py-4 space-y-1.5 pop-in">
+        <nav id="site-mobile-navigation" aria-label="Mobile navigation" className="pointer-events-auto lg:hidden mx-auto max-w-[1360px] mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-3xl segue-nav-pill p-3 space-y-1">
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.label}
               href={item.href}
+              aria-current={item.match === pathname ? 'page' : undefined}
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-3.5 py-2.5 text-sm font-medium text-ink-800 hover:bg-surface-100"
+              className="flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium text-ink-800 hover:bg-surface-100"
             >
               {item.label}
             </Link>
           ))}
-          <div className="pt-2.5 mt-1 flex flex-col gap-2 border-t border-gray-200">
-            <Link
-              href="/demo"
-              onClick={() => setOpen(false)}
-              className="w-full text-center rounded-xl btn-primary-segue px-4 py-2.5 text-sm font-semibold"
-            >
-              Book a Free Demo
-            </Link>
+          <div className="mt-1 flex items-center justify-between gap-2 border-t border-gray-200 pt-2">
             <a
               href={SITE.parentUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="w-full text-center rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-ink-800 hover:bg-surface-100"
+              className="flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium text-ink-800 hover:bg-surface-100"
             >
               Visit SegueIT
             </a>
+            <div className="min-[400px]:hidden">
+              {themeToggle}
+            </div>
           </div>
-        </div>
+        </nav>
       )}
     </header>
   );
