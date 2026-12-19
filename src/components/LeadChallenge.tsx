@@ -44,7 +44,7 @@ export function LeadChallenge({ onToken }: { onToken: (token: string) => void })
   }, [ready, onToken]);
 
   if (!siteKey) {
-    return <p role="status">The demo request form is temporarily unavailable. Please email info@segueit.com.</p>;
+    return null;
   }
 
   return (

@@ -72,3 +72,15 @@ Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and b
 4. **Host alert channels:** Marketing copy describes email and in-app host alerts. Confirm additional channels with the product team before updating the copy.
 
 **Lead form deployment.** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` before building, and configure `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `CRM_WEBHOOK_URL` on the server. Point all instances of the deployment at the same Redis database. The limit is 10 requests in a 10-minute window across both forms. For per-IP limits, set `LEADS_TRUSTED_IP_HEADER` to the single-IP header your trusted proxy overwrites on every request and prevent direct access that bypasses that proxy. Requests without a usable trusted IP share a fallback bucket. Use separate Redis databases for production and staging.
+
+**CRM demo request notification.** Configure the existing inbound webhook workflow to record the request and queue an internal email to `info@segueit.com` with subject **New SegueVisit demo request**. Map these webhook fields into the notification:
+
+| Email field | Webhook field |
+| --- | --- |
+| Visitor name | `crmContact.FIRST_NAME` |
+| Organization | `crmContact.COMPANY` |
+| Work email | `crmContact.EMAIL` |
+| Request details | `customFields.message`, `customFields.totalOffices`, `crmContact.PHONE`, `crmContact.ADDRESS` |
+| Request reference | `id`, `submittedAt`, `sourcePage` |
+
+Use the CRM's verified sender and keep the notification recipient fixed. Return a successful HTTP response only after the CRM accepts the lead and queues its notification. Before rollout, submit a request from each public form in staging and confirm the CRM receives both and the inbox gets the expected notifications.
