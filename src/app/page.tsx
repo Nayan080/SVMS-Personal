@@ -86,7 +86,6 @@ export default function HomePage() {
     <AnimatedPage className="flex-1">
       {/* Hero */}
       <section className="relative overflow-hidden bg-surface-50 pt-24 pb-0 sm:pt-28 hero-intro">
-        <div className="hero-grid-mask absolute inset-0 pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-3 glow-wander-c absolute bottom-6 left-[34%] w-[460px] h-[460px] rounded-full pointer-events-none" aria-hidden="true" />
