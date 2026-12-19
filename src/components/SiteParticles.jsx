@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import Particles from './Particles';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
-const dayColors = ['#3f72af', '#0891b2', '#7eb4e8'];
+const dayColors = ['#fc6a02', '#1a6aff', '#5e97ff'];
 const nightColors = ['#ffffff'];
 
 function subscribeToMotionPreference(onChange) {

@@ -38,7 +38,6 @@ import {
 import { KioskSimulator } from '@/components/KioskSimulator';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
-import { WalkthroughTranscript } from '@/components/WalkthroughTranscript';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
 import { BENEFITS, KEY_FEATURES } from '@/data/content';
 import { SITE } from '@/data/site';
@@ -97,7 +96,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-brand-600 border border-brand-200 bg-brand-50">
                 <span
                   className="h-2 w-2 rounded-full bg-brand-500"
-                  style={{ boxShadow: '0 0 10px #3f72af' }}
+                  style={{ boxShadow: '0 0 10px #fc6a02' }}
                 />
                 Your Smart Workplace Partner &middot; by SegueIT
               </div>
@@ -175,7 +174,7 @@ export default function HomePage() {
               <div className="relative z-10 segue-console tilt-console rounded-[20px] overflow-hidden">
                 <div
                   className="px-4 py-3 flex items-center justify-between gap-2 border-b"
-                  style={{ background: '#112d4e', borderColor: 'rgba(219,226,239,0.16)' }}
+                  style={{ background: '#2a2829', borderColor: 'rgba(219,226,239,0.16)' }}
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -183,7 +182,7 @@ export default function HomePage() {
                       <span className="h-2.5 w-2.5 rounded-full bg-[#facc15]" />
                       <span className="h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
                     </div>
-                    <span className="text-xs font-semibold text-[#dbe2ef] truncate">
+                    <span className="text-xs font-semibold text-[#cbdce9] truncate">
                       SegueVisit Reception Console
                     </span>
                   </div>
@@ -222,7 +221,7 @@ export default function HomePage() {
                         Reception Pedestal &middot; Dual-Mode App
                       </span>
                       <span
-                        className="rounded-md px-2 py-0.5 text-[10px] font-semibold text-[#7eb4e8]"
+                        className="rounded-md px-2 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
                         style={{ background: 'rgba(126,180,232,0.18)' }}
                       >
                         Web + Android
@@ -239,11 +238,11 @@ export default function HomePage() {
                       }}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-[#a8a5a8] uppercase tracking-wider">
                           Visitor Workflow
                         </span>
                         <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#7eb4e8]"
+                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
                           style={{ background: 'rgba(126,180,232,0.16)' }}
                         >
                           6 Steps
@@ -252,7 +251,7 @@ export default function HomePage() {
                       <p className="text-sm font-bold text-white leading-snug">
                         Photo, Host Approval &amp; QR
                       </p>
-                      <p className="text-[11px] text-[#94a3b8] mt-1">
+                      <p className="text-[11px] text-[#a8a5a8] mt-1">
                         Email &amp; in-app alerts · Badge print
                       </p>
                       <div
@@ -262,7 +261,7 @@ export default function HomePage() {
                       >
                         <div
                           className="h-full w-full bar-grow"
-                          style={{ background: 'linear-gradient(90deg, #3f72af, #7eb4e8)' }}
+                          style={{ background: 'linear-gradient(90deg, #fc6a02, #5e97ff)' }}
                         />
                       </div>
                     </div>
@@ -274,11 +273,11 @@ export default function HomePage() {
                       }}
                     >
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] font-semibold text-[#94a3b8] uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-[#a8a5a8] uppercase tracking-wider">
                           Staff Attendance
                         </span>
                         <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#38bdf8]"
+                          className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#5e97ff]"
                           style={{ background: 'rgba(56,189,248,0.16)' }}
                         >
                           4-State
@@ -287,7 +286,7 @@ export default function HomePage() {
                       <p className="text-sm font-bold text-white leading-snug">
                         QR Scan or Employee ID
                       </p>
-                      <p className="text-[11px] text-[#94a3b8] mt-1">
+                      <p className="text-[11px] text-[#a8a5a8] mt-1">
                         Punch In/Out · Breaks · Late request
                       </p>
                       <div
@@ -298,7 +297,7 @@ export default function HomePage() {
                         <div
                           className="h-full w-full bar-grow"
                           style={{
-                            background: 'linear-gradient(90deg, #0891b2, #38bdf8)',
+                            background: 'linear-gradient(90deg, #1a6aff, #5e97ff)',
                             animationDelay: '0.35s',
                           }}
                         />
@@ -314,8 +313,8 @@ export default function HomePage() {
                     }}
                     tabIndex={0}
                   >
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#dbe2ef] shrink-0">
-                      <Tablet className="w-3.5 h-3.5 text-[#7eb4e8]" /> Tablet Kiosk
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#cbdce9] shrink-0">
+                      <Tablet className="w-3.5 h-3.5 text-[#5e97ff]" /> Tablet Kiosk
                     </span>
                     <span
                       className="signal-track"
@@ -323,29 +322,29 @@ export default function HomePage() {
                       aria-hidden="true"
                     />
                     <span
-                      className="signal-pulse-target inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold text-[#7eb4e8] shrink-0 border"
+                      className="signal-pulse-target inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold text-[#5e97ff] shrink-0 border"
                       style={{
                         background: 'rgba(56,189,248,0.12)',
                         borderColor: 'rgba(56,189,248,0.34)',
                         animationDelay: '-1.1s',
                       }}
                     >
-                      <BellRing className="w-3 h-3 text-[#38bdf8]" /> Host Portal
+                      <BellRing className="w-3 h-3 text-[#5e97ff]" /> Host Portal
                     </span>
                   </div>
 
                   <div
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-[11px] text-[#dbe2ef] border"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-[11px] text-[#cbdce9] border"
                     style={{
                       background: 'rgba(17,45,78,0.55)',
                       borderColor: 'rgba(219,226,239,0.12)',
                     }}
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#38bdf8]" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#5e97ff]" />
                       4-Digit Kiosk Lock &middot; 180-Day Trusted Device
                     </span>
-                    <a href="#kiosk-demo" className="text-[#7eb4e8] hover:text-white font-semibold underline">
+                    <a href="#kiosk-demo" className="text-[#5e97ff] hover:text-white font-semibold underline">
                       Open Simulator
                     </a>
                   </div>
@@ -522,13 +521,13 @@ export default function HomePage() {
           <div data-reveal="scale" className="mt-12 rounded-3xl segue-console dark-grid p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-white">
             <div className="lg:col-span-5 space-y-3">
               <span
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#7eb4e8]"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-[#5e97ff]"
                 style={{ background: 'rgba(126,180,232,0.16)', border: '1px solid rgba(126,180,232,0.34)' }}
               >
                 <Film className="w-3.5 h-3.5" /> Product Walkthrough &middot; 1:24
               </span>
               <h3 className="text-2xl font-bold text-white">See SegueVisit in action</h3>
-              <p className="text-sm text-[#dbe2ef] leading-relaxed">
+              <p className="text-sm text-[#cbdce9] leading-relaxed">
                 Watch the 84-second overview of visitor check-in, host notifications, printed badges, and digital visit records.
               </p>
             </div>
@@ -545,7 +544,6 @@ export default function HomePage() {
                 <track kind="captions" src="/video/seguevisit-walkthrough.en.vtt" srcLang="en" label="English" />
                 Your browser does not support embedded MP4 playback.
               </video>
-              <WalkthroughTranscript />
             </div>
           </div>
         </div>
@@ -649,7 +647,7 @@ export default function HomePage() {
             <div className="mt-6 flex items-center justify-center gap-3.5">
               <span
                 className="inline-flex h-12 w-12 items-center justify-center rounded-full text-white font-bold text-lg shadow-md"
-                style={{ background: 'linear-gradient(135deg, #3f72af, #112d4e)' }}
+                style={{ background: 'linear-gradient(135deg, #fc6a02, #2a2829)' }}
               >
                 K
               </span>
@@ -677,7 +675,7 @@ export default function HomePage() {
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
               <div className="lg:col-span-5 space-y-5 text-white">
                 <span
-                  className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7eb4e8]"
+                  className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5e97ff]"
                   style={{ background: 'rgba(126,180,232,0.15)', border: '1px solid rgba(126,180,232,0.35)' }}
                 >
                   <Zap className="w-3.5 h-3.5" /> Ready to Modernize
@@ -685,10 +683,10 @@ export default function HomePage() {
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
                   Reserve your SegueVisit demo slot
                 </h2>
-                <p className="text-sm sm:text-base text-[#dbe2ef] leading-relaxed">
+                <p className="text-sm sm:text-base text-[#cbdce9] leading-relaxed">
                   Talk directly with our India or Australia team for a tailored walkthrough of the web dashboard, Android kiosk app, and hardware setup.
                 </p>
-                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-[#dbe2ef]">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-[#cbdce9]">
                   <span className="inline-flex items-center gap-1.5">
                     <Check className="w-3.5 h-3.5 text-[#4ade80]" /> Free 7-day trial
                   </span>
@@ -706,8 +704,8 @@ export default function HomePage() {
                       className="rounded-2xl p-3.5 border"
                       style={{ background: 'rgba(7,17,30,0.45)', borderColor: 'rgba(219,226,239,0.16)' }}
                     >
-                      <p className="text-xs font-bold text-[#7eb4e8]">{a.region}</p>
-                      <p className="text-xs text-[#dbe2ef] mt-0.5 leading-relaxed">{a.text}</p>
+                      <p className="text-xs font-bold text-[#5e97ff]">{a.region}</p>
+                      <p className="text-xs text-[#cbdce9] mt-0.5 leading-relaxed">{a.text}</p>
                     </div>
                   ))}
                 </div>
