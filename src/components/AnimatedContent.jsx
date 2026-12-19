@@ -45,6 +45,7 @@ const AnimatedContent = ({
   onStart,
   onComplete,
   onDisappearanceComplete,
+  enabled = true,
   as: Element = 'div',
   className = '',
   style,
@@ -58,7 +59,7 @@ const AnimatedContent = ({
 
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return undefined;
+    if (!el || !enabled || document.documentElement.hasAttribute('data-home-entrance')) return undefined;
 
     let scroller = container || document.getElementById('snap-main-container') || null;
     if (typeof scroller === 'string') scroller = document.querySelector(scroller);
@@ -175,6 +176,7 @@ const AnimatedContent = ({
 
     return () => motion.revert();
   }, [
+    enabled,
     container,
     distance,
     direction,

@@ -5,14 +5,14 @@ const baseURL = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests',
-  testMatch: '**/*.spec.ts',
+  testMatch: '**/*.spec.{ts,mjs}',
   use: {
     baseURL,
-    reducedMotion: 'reduce',
     channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || undefined,
   },
   webServer: {
-    command: `pnpm start --hostname 127.0.0.1 --port ${port}`,
+    command: `corepack pnpm start --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
+    env: { AI_CHAT_ENABLED: 'false' },
   },
 });

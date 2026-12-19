@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { entrance, introBootstrap } from '@/components/animation/entranceConfig';
+import '@/components/animation/entrance.css';
 import { SiteChrome } from '@/components/SiteChrome';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
@@ -47,10 +49,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const themeInitScript =
     "try{var t=window.localStorage.getItem('seguevisit-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}";
 
+  const entranceStyles = {
+    '--home-ease': `cubic-bezier(${entrance.ease.join(',')})`,
+    '--home-nav-delay': `${entrance.navDelay}ms`,
+    '--home-nav-duration': `${entrance.navDuration}ms`,
+    '--home-hero-duration': `${entrance.heroDuration}ms`,
+    '--home-word-stagger': `${entrance.wordStagger}ms`,
+    '--home-group-stagger': `${entrance.groupStagger}ms`,
+  } as React.CSSProperties;
+
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body className="site-shell font-sans min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      <body style={entranceStyles} className="site-shell font-sans min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + introBootstrap }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
