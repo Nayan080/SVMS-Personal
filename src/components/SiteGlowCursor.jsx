@@ -31,8 +31,8 @@ export function SiteGlowCursor() {
         pointerEvents: 'none',
         zIndex: 30,
       }}
-      color="#3f72af"
-      secondaryColor="#0891b2"
+      color="#fc6a02"
+      secondaryColor="#1a6aff"
       intensity={0.7}
       quality="low"
       maxDevicePixelRatio={1}

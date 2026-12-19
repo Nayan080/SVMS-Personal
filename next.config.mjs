@@ -77,6 +77,14 @@ const nextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      ...['/admin/:path*', '/segueit-admin-org/:path*'].map(source => ({
+        source,
+        headers: securityHeaders.map(header =>
+          header.key === 'Content-Security-Policy'
+            ? { ...header, value: header.value.replace("media-src 'self'", "media-src 'self' https:") }
+            : header
+        ),
+      })),
     ];
   },
 };
