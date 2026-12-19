@@ -2,8 +2,11 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
+import { SITE } from '@/data/site';
 import { LeadChallenge } from './LeadChallenge';
 import { CheckCircle2, Loader2 } from 'lucide-react';
+
+const demoEmail = 'mailto:' + SITE.email + '?subject=SegueVisit%20demo%20request';
 
 interface LeadFormProps {
   variant: 'home' | 'demo';
@@ -204,6 +207,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
         {isHome ? 'Request Demo' : 'Book a Demo'}
       </button>
+      <a href={demoEmail} className="inline-block text-sm underline">Email a demo request instead</a>
     </form>
   );
 }
