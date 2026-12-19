@@ -1,17 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 const intro = 'SegueVisit introduction';
-const headline = 'Visitor & Staff Ops. Fast. Secure. Digital.';
+const headline = 'Visitor Management & Staff Attendance. Simplified.';
 const logo = '[data-entrance-logo-target]';
 const stage = (page, value) => page.locator(`[data-entrance-stage="${value}"][open]`);
 
-for (const [width, height, theme] of [
-  [1440, 900, 'light'],
-  [1024, 768, 'dark'],
-  [768, 900, 'light'],
-  [390, 700, 'dark'],
-  [320, 640, 'light'],
-]) {
+const viewports = [[1440, 900], [1024, 768], [768, 900], [390, 700], [320, 640]];
+const configurations = viewports.flatMap(([width, height]) =>
+  ['light', 'dark'].map((theme) => [width, height, theme])
+);
+
+for (const [width, height, theme] of configurations) {
   test(`intro settles into the existing header at ${width}px in ${theme} mode`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.addInitScript((value) => localStorage.setItem('seguevisit-theme', value), theme);
@@ -24,8 +23,12 @@ for (const [width, height, theme] of [
     const original = await page.locator(logo).boundingBox();
     const destination = page.locator('.home-entrance-logo-destination');
     await expect(destination).toBeVisible();
-    const landingX = await destination.evaluate((element) => parseFloat(element.style.left));
-    expect(Math.abs(landingX - original.x)).toBeLessThan(1);
+    const landing = await destination.evaluate((element) => ({
+      x: parseFloat(element.style.left),
+      y: parseFloat(element.style.top),
+    }));
+    expect(Math.abs(landing.x - original.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(landing.y - original.y)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('dialog', { name: intro })).toHaveCount(0, { timeout: 8000 });
     const settled = await page.locator(logo).boundingBox();
     expect(Math.abs(settled.x - original.x)).toBeLessThan(1);
@@ -33,6 +36,15 @@ for (const [width, height, theme] of [
     await expect(page.getByRole('heading', { name: headline })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ask SegueAI' })).toBeVisible();
     await expect(page.locator('html')).not.toHaveAttribute('data-home-entrance', /.+/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    const hero = page.locator('main section').first();
+    const demo = hero.getByRole('link', { name: 'Book a Demo' });
+    await expect(demo).toHaveAttribute('href', '/demo');
+    await expect(demo).toBeInViewport();
+    const headerDemo = page.locator('#site-header').getByRole('link', { name: 'Book a Demo' });
+    await expect(headerDemo).toBeInViewport({ ratio: 1 });
+    await expect(headerDemo).toHaveAttribute('href', '/demo');
+    await expect(hero.getByRole('link', { name: 'Explore How It Works' })).toHaveAttribute('href', '#kiosk-demo');
   });
 }
 
@@ -87,6 +99,15 @@ test('viewport changes dismiss safely and mobile controls remain usable', async 
   const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Pricing' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  await expect(page.locator('#site-header').getByRole('link', { name: 'Book a Demo' })).toBeVisible();
+  await menu.press('Enter');
+  const themeSwitch = page.getByRole('switch', { name: 'Toggle theme' });
+  await themeSwitch.press('Space');
+  await expect(themeSwitch).toHaveAttribute('aria-checked', 'true');
   await page.locator('#site-header').getByRole('link', { name: 'Pricing', exact: true }).click();
   await expect(page).toHaveURL(/\/pricing$/);
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
@@ -96,13 +117,13 @@ test('simulator and mocked demo form remain usable after dismissing the entrance
   await page.route('**/api/leads', (route) => route.fulfill({ json: { ok: true, id: 'synthetic-demo' } }));
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Skip introduction' }).click();
-  await page.getByRole('link', { name: 'Try Interactive Kiosk' }).click();
+  await page.getByRole('link', { name: 'Explore How It Works' }).click();
   await page.getByRole('button', { name: 'Staff Attendance', exact: true }).click();
   await page.getByRole('textbox', { name: 'Employee ID or registered email' }).fill('SYNTHETIC-01');
   await page.getByRole('button', { name: 'Verify Profile' }).click();
   await page.getByRole('button', { name: 'Punch In', exact: true }).click();
   await expect(page.getByText(/Punch In recorded for Staff Member/)).toBeVisible();
-  await page.locator('#site-header').getByRole('link', { name: 'Book Demo', exact: true }).click();
+  await page.locator('#site-header').getByRole('link', { name: 'Book a Demo', exact: true }).click();
   await expect(page).toHaveURL(/\/demo$/);
   await page.getByLabel('Full name').fill('Synthetic Visitor');
   await page.getByLabel('Work email').fill('visitor@example.test');
