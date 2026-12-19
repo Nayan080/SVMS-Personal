@@ -23,6 +23,9 @@ export const introAttribute = 'data-home-entrance';
 
 // Runs once in the full document, before the visible site markup is parsed.
 export const introBootstrap = `
+  (() => {
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation?.type === 'reload' || navigation?.type === 'back_forward') return;
   if (location.pathname === '/' && !location.href.includes('#') &&
       !matchMedia('(prefers-reduced-motion: reduce)').matches &&
       document.documentElement.getAttribute('data-motion') !== 'reduce') {
@@ -33,4 +36,5 @@ export const introBootstrap = `
       }
     }, ${entrance.bootTimeout});
   }
+  })();
 `;
