@@ -88,7 +88,7 @@ function Gallery({ images, active }: { images: Screenshot[]; active: boolean }) 
 
   const Frame = active ? 'figure' : 'div';
   const Caption = active ? 'figcaption' : 'div';
-  return <Frame ref={figure}>
+  return <Frame ref={(node: HTMLElement | null) => { figure.current = node; }}>
     {!active ? <div className="h-[clamp(240px,42vw,440px)]" aria-hidden="true" /> : nearby ? <PinCluster pins={pins} value={image.src} defaultValue={image.src} onChange={setSelected}
       open={expanded} onOpenChange={setExpanded} radius={68} pinSize={44}
       ariaLabel="Product screenshots" className="growth-pin-gallery" showLines={false} showDetails={false}
