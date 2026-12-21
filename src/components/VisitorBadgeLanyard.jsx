@@ -141,7 +141,7 @@ function BadgeScene({ settings, assets }) {
         type="button"
         aria-label="Move lanyard horizontally. Drag the clasp or use the left and right arrow keys."
         title="Drag to move lanyard"
-        className="pointer-events-auto absolute left-1/2 top-0 z-10 grid h-10 w-14 -translate-x-1/2 touch-none cursor-grab justify-items-center rounded pt-1 active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+        className="pointer-events-auto absolute left-1/2 top-0 z-10 grid h-10 w-14 -translate-x-1/2 touch-none cursor-grab items-start justify-items-center rounded active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
         onPointerDown={event => {
           if (drag.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
           const bounds = rail();
@@ -159,7 +159,7 @@ function BadgeScene({ settings, assets }) {
           moveTo(next);
         }}
       >
-        <span aria-hidden="true" className="h-2 w-7 rounded-b-md bg-ink-600 shadow-sm sm:w-9" />
+        <span aria-hidden="true" className="h-2.5 w-7 rounded-b-md bg-ink-600 shadow-sm sm:w-9" />
       </button>
       <div className="lanyard-fallback absolute inset-x-0 top-0 flex flex-col items-center">
         <span className="h-11 w-1.5 rounded-b sm:h-14 lg:h-20 xl:h-24" style={{ backgroundColor: strapColor }} aria-hidden="true" />
