@@ -1,0 +1,40 @@
+name: Amplify Linux build
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amplify-build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SITE_INDEXING: disabled
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install the pinned pnpm version
+        run: npm install --global "$(node -p 'require("./package.json").packageManager')"
+      - name: Install using Amplify configuration
+        run: bash -e -c "$(node -p 'JSON.parse(require("node:fs").readFileSync("amplify.jsonc","utf8")).deploy.install')"
+      - run: pnpm run lint
+      - run: pnpm test
+      - name: Package using Amplify configuration
+        run: bash -e -c "$(node -p 'JSON.parse(require("node:fs").readFileSync("amplify.jsonc","utf8")).deploy.build')"
+      - name: Verify the deployment bundle
+        run: |
+          test -s .amplify/deployment-manifest.json
+          test -d .amplify/compute/default
+          test -d .amplify/static
