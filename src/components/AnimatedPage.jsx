@@ -9,6 +9,8 @@ export function AnimatedPage({ children, className }) {
   return (
     <AnimatedContent
       as="main"
+      id="main-content"
+      tabIndex={-1}
       enabled={!entranceActive}
       className={className}
       data-animated-content="page"

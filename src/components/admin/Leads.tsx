@@ -6,16 +6,18 @@ import { useAdmin } from './Store';
 import { Dialog, Field, Input, Lines, Pills } from './UI';
 
 export function LeadDialog({ lead, close }: { lead?: Lead; close: () => void }) {
-  const { update } = useAdmin();
+  const { update, notify } = useAdmin();
   const [draft, setDraft] = useState(() => lead ?? { id: '', name: '', email: '', company: '', source: 'Manual', region: 'India' as Region, status: 'New' as Status, notes: '', created: '' });
   function field<K extends keyof Lead>(key: K, value: Lead[K]) { setDraft(previous => ({ ...previous, [key]: value })); }
   return <Dialog title={lead ? 'Lead details' : 'Add lead'} close={close}>
     <form className="admin-stack" onSubmit={event => {
       event.preventDefault();
-      if (!draft.name.trim() || !draft.email.trim()) return;
+      if (!draft.name.trim() || !draft.email.trim()) {
+        notify('Enter the name and email before saving.');
+        return;
+      }
       const next = { ...draft, name: draft.name.trim(), email: draft.email.trim(), id: lead?.id ?? crypto.randomUUID(), created: lead?.created ?? new Date().toISOString() };
-      update(state => ({ ...state, leads: lead ? state.leads.map(item => item.id === lead.id ? next : item) : [next, ...state.leads] }), 'Lead saved');
-      close();
+      if (update(state => ({ ...state, leads: lead ? state.leads.map(item => item.id === lead.id ? next : item) : [next, ...state.leads] }), 'Lead saved')) close();
     }}>
       <Input label="Name" value={draft.name} change={v => field('name', v)} required />
       <Input label="Email" value={draft.email} change={v => field('email', v)} type="email" required />
