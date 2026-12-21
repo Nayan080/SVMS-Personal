@@ -4,6 +4,7 @@ import './globals.css';
 import { entrance, introBootstrap } from '@/components/animation/entranceConfig';
 import '@/components/animation/entrance.css';
 import { SiteChrome } from '@/components/SiteChrome';
+import { Footer } from '@/components/Footer';
 import { socialImage } from '@/lib/site-metadata';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
@@ -69,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <SiteChrome part="before" />
         {children}
-        <SiteChrome part="after" />
+        <SiteChrome part="after"><Footer /></SiteChrome>
       </body>
     </html>
   );
