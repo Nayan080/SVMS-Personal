@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/data/site';
 import { LeadChallenge } from './LeadChallenge';
@@ -20,6 +20,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
   const [success, setSuccess] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [challengeRevision, setChallengeRevision] = useState(0);
+  const submission = useRef<{ fingerprint: string; id: string } | null>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,12 +49,16 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
 
     if (submitting || !turnstileToken) return;
 
+    const fingerprint = JSON.stringify(body);
+    if (submission.current?.fingerprint !== fingerprint) {
+      submission.current = { fingerprint, id: crypto.randomUUID() };
+    }
     setSubmitting(true);
     try {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, turnstileToken }),
+        body: JSON.stringify({ ...body, requestId: submission.current.id, turnstileToken }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -65,6 +70,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         return;
       }
       setSuccess(true);
+      submission.current = null;
       form.reset();
     } catch {
       setError('Network error while submitting. Please try again or email info@segueit.com.');

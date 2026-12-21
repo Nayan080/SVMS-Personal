@@ -1,76 +1,91 @@
-import crypto from 'node:crypto';
-import { NextRequest, NextResponse } from 'next/server';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection';
+import { leadRequest } from '../../../lib/lead-schema.ts';
+import { claimLead, finishLead, leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection.ts';
 
-const leadSchema = z.object({
-  turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
-  sourcePage: z.enum(['/', '/demo']).default('/'),
-  fullName: z.string().trim().min(2, 'Full name is required.').max(120),
-  workEmail: z.string().trim().email('Please provide a valid work email.').max(180),
-  phone: z.string().trim().max(40).optional(),
-  companyName: z.string().trim().max(160).optional(),
-  totalOffices: z.number().int().min(1).max(10000).optional(),
-  address: z.string().trim().max(300).optional(),
-  message: z.string().trim().max(2000).optional(),
-});
+const schema = leadRequest.extend({ turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048) });
+const maxBodyBytes = 16 * 1024;
+const unavailable = 'The demo request form is temporarily unavailable. Please email info@segueit.com.';
+const deliveryError = 'Unable to confirm delivery. Please email info@segueit.com if you need assistance.';
 
-function protectionUnavailable() {
-  return NextResponse.json(
-    { error: 'The demo request form is temporarily unavailable. Please email info@segueit.com.' },
-    { status: 503 },
-  );
+const error = (message: string, status: number, headers?: HeadersInit) =>
+  Response.json({ error: message }, { status, headers });
+const accepted = (id: string, status: number) => Response.json({ ok: true, id, forwarded: true }, { status });
+
+async function readLeadBody(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return { status: 400 } as const;
+
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  let bytes = 0;
+  let text = '';
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxBodyBytes) return { status: 413 } as const;
+      text += decoder.decode(value, { stream: true });
+    }
+    return { data: JSON.parse(text + decoder.decode()) as unknown };
+  } catch {
+    return { status: 400 } as const;
+  } finally {
+    void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }
 
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
+  if (request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json') {
+    return error('Send an application/json request.', 415);
+  }
+  if (Number(request.headers.get('content-length')) > maxBodyBytes) {
+    return error('The submission is too large.', 413);
+  }
+
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secret) return protectionUnavailable();
+  const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
+  if (!secret || !webhookUrl) return error(unavailable, 503);
 
   try {
-    const retryAfter = await leadRetryAfter(leadClientIp(req.headers));
+    const retryAfter = await leadRetryAfter(leadClientIp(request.headers));
     if (retryAfter > 0) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please wait a few minutes and try again.' },
-        { status: 429, headers: { 'Retry-After': String(retryAfter) } },
-      );
+      return error('Too many requests. Please wait a few minutes and try again.', 429, { 'Retry-After': String(retryAfter) });
     }
   } catch {
-    return protectionUnavailable();
+    return error(unavailable, 503);
   }
 
-  let rawBody: unknown;
-  try {
-    rawBody = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+  const body = await readLeadBody(request);
+  if ('status' in body) {
+    return body.status === 413 ? error('The submission is too large.', 413) : error('Invalid JSON request body.', 400);
   }
-
-  const parsed = leadSchema.safeParse(rawBody);
+  const parsed = schema.safeParse(body.data);
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0]?.message || 'Please check your submitted details.';
-    return NextResponse.json(
-      { error: firstIssue, fieldErrors: parsed.error.flatten().fieldErrors },
-      { status: 400 },
-    );
+    return Response.json({
+      error: parsed.error.issues[0]?.message || 'Please check your submitted details.',
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    }, { status: 400 });
   }
 
+  const { requestId, turnstileToken, ...data } = parsed.data;
+  const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex');
   try {
-    if (!await verifyLeadChallenge(secret, parsed.data.turnstileToken)) {
-      return NextResponse.json(
-        { error: 'Verification failed or expired. Please complete the new check and try again.' },
-        { status: 400 },
-      );
+    if (!await verifyLeadChallenge(secret, turnstileToken)) {
+      return error('Verification failed or expired. Please complete the new check and try again.', 400);
     }
+    const state = await claimLead(requestId, fingerprint);
+    if (state === 'accepted') return accepted(requestId, 200);
+    if (state === 'conflict') return error('This submission reference belongs to different details.', 409);
+    if (state === 'pending') return error('This submission is being checked. Please try again shortly.', 409);
+    if (state === 'uncertain') return error(deliveryError, 502);
   } catch {
-    return protectionUnavailable();
+    return error(unavailable, 503);
   }
 
-  const data = parsed.data;
-  const submissionId = crypto.randomUUID();
-
-  // Normalized CRM payload correcting the original Wix Studio field mappings
   const payload = {
-    id: submissionId,
+    id: requestId,
     submittedAt: new Date().toISOString(),
     sourcePage: data.sourcePage,
     crmContact: {
@@ -86,19 +101,11 @@ export async function POST(req: NextRequest) {
     },
   };
 
-  const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
-  if (!webhookUrl) {
-    return NextResponse.json(
-      { error: 'The demo request form is temporarily unavailable. Please email info@segueit.com.' },
-      { status: 503 },
-    );
-  }
-
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Idempotency-Key': requestId };
   const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const deliveryError = 'Unable to deliver your request right now. Please email info@segueit.com.';
+  let delivered = false;
   try {
     const upstream = await fetch(webhookUrl, {
       method: 'POST',
@@ -107,12 +114,15 @@ export async function POST(req: NextRequest) {
       redirect: 'error',
       signal: AbortSignal.timeout(8000),
     });
-    if (!upstream.ok) {
-      return NextResponse.json({ error: deliveryError }, { status: 502 });
-    }
+    delivered = upstream.ok;
+    void upstream.body?.cancel().catch(() => {});
   } catch {
-    return NextResponse.json({ error: deliveryError }, { status: 502 });
+    // A timeout or disconnect can occur after the CRM accepted the request.
   }
-
-  return NextResponse.json({ ok: true, id: submissionId, forwarded: true }, { status: 201 });
+  try {
+    await finishLead(requestId, fingerprint, delivered ? 'accepted' : 'uncertain');
+  } catch {
+    // Keep the existing reservation to prevent automatically sending a duplicate.
+  }
+  return delivered ? accepted(requestId, 201) : error(deliveryError, 502);
 }

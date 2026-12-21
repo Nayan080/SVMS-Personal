@@ -11,8 +11,11 @@ export function AdminStore({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    try { setState(adminStorage.read()); } catch { setNotice('Saved workspace could not be loaded.'); }
-    setReady(true);
+    const timer = setTimeout(() => {
+      try { setState(adminStorage.read()); } catch { setNotice('Saved workspace could not be loaded.'); }
+      setReady(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
   useEffect(() => {
     if (!notice) return;

@@ -23,6 +23,14 @@ export function leadClientIp(headers: Headers): string | undefined {
 }
 
 export async function leadRetryAfter(ip?: string): Promise<number> {
+  const result = await redisCommand(['EVAL', rateLimitScript, 1, `seguevisit:leads:v1:${ip ?? 'unknown'}`, WINDOW_SECONDS, MAX_REQUESTS]);
+  if (typeof result !== 'number' || !Number.isInteger(result) || result < 0 || result > WINDOW_SECONDS) {
+    throw new Error('Invalid shared lead rate limiter response');
+  }
+  return result;
+}
+
+async function redisCommand(command: (string | number)[]): Promise<unknown> {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!url || !token) throw new Error('Shared lead rate limiter is not configured');
@@ -30,16 +38,45 @@ export async function leadRetryAfter(ip?: string): Promise<number> {
   const response = await fetch(url, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(['EVAL', rateLimitScript, 1, `seguevisit:leads:v1:${ip ?? 'unknown'}`, WINDOW_SECONDS, MAX_REQUESTS]),
+    body: JSON.stringify(command),
     redirect: 'error',
     signal: AbortSignal.timeout(3000),
   });
   if (!response.ok) throw new Error('Shared lead rate limiter unavailable');
   const { result } = await response.json();
-  if (!Number.isInteger(result) || result < 0 || result > WINDOW_SECONDS) {
-    throw new Error('Invalid shared lead rate limiter response');
-  }
   return result;
+}
+
+const claimScript = `
+local fingerprint = redis.call('HGET', KEYS[1], 'fingerprint')
+if fingerprint then
+  if fingerprint ~= ARGV[1] then return 'conflict' end
+  return redis.call('HGET', KEYS[1], 'state')
+end
+redis.call('HSET', KEYS[1], 'fingerprint', ARGV[1], 'state', 'pending')
+redis.call('EXPIRE', KEYS[1], ARGV[2])
+return 'claimed'
+`;
+
+const finishScript = `
+if redis.call('HGET', KEYS[1], 'fingerprint') ~= ARGV[1] then return 0 end
+redis.call('HSET', KEYS[1], 'state', ARGV[2])
+return 1
+`;
+
+const submissionKey = (id: string) => `seguevisit:lead-submission:v1:${id}`;
+
+export async function claimLead(id: string, fingerprint: string) {
+  const state = await redisCommand(['EVAL', claimScript, 1, submissionKey(id), fingerprint, 86400]);
+  if (state === 'claimed' || state === 'pending' || state === 'accepted' || state === 'uncertain' || state === 'conflict') {
+    return state;
+  }
+  throw new Error('Invalid lead submission state');
+}
+
+export async function finishLead(id: string, fingerprint: string, state: 'accepted' | 'uncertain') {
+  const result = await redisCommand(['EVAL', finishScript, 1, submissionKey(id), fingerprint, state]);
+  if (result !== 1) throw new Error('Could not record lead delivery state');
 }
 
 export async function verifyLeadChallenge(secret: string, token: string): Promise<boolean> {
