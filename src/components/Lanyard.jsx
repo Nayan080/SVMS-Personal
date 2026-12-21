@@ -204,7 +204,7 @@ const loadImage = (cache, url) => {
   if (cached) return cached;
   const promise = new Promise(resolve => {
     const image = new Image();
-    image.crossOrigin = 'anonymous';
+    if (!url.startsWith('data:')) image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
@@ -431,9 +431,9 @@ const paintFace = (canvas, image, color, fit) => {
   if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
 };
 
-const paintStrap = (canvas, image, color) => {
+const paintStrap = (canvas, image, color, label) => {
   const across = 192;
-  const along = image ? Math.max(64, Math.round((image.width / image.height) * across)) : across * 2;
+  const along = image ? Math.max(64, Math.round((image.width / image.height) * across)) : across * (label ? 12 : 2);
   canvas.width = across;
   canvas.height = along;
   const ctx = canvas.getContext('2d');
@@ -449,6 +449,17 @@ const paintStrap = (canvas, image, color) => {
     return along / across;
   }
   const ink = luminance(color) > 0.5 ? [0, 0, 0] : [1, 1, 1];
+  if (label) {
+    ctx.save();
+    ctx.translate(across / 2, along / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = toCss(ink);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 93px Arial';
+    ctx.fillText(label, 0, 0, along - 100);
+    ctx.restore();
+  }
   ctx.fillStyle = toCss(ink, 0.05);
   for (let y = 0; y < along; y += 4) ctx.fillRect(0, y, across, 1);
   ctx.fillStyle = toCss(ink, 0.2);
@@ -713,6 +724,7 @@ const Lanyard = ({
   anchor = 'center',
   strapLength = 0.5,
   strapImage,
+  strapText = '',
   strapColor = '#111111',
   strapWidth = 0.65,
   metal = 'silver',
@@ -742,6 +754,7 @@ const Lanyard = ({
     anchor,
     strapLength,
     strapImage,
+    strapText,
     strapColor,
     strapWidth,
     metal,
@@ -773,6 +786,10 @@ const Lanyard = ({
     canvas.className = 'lanyard-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
+    const hitArea = document.createElement('div');
+    hitArea.className = 'lanyard-hit-area';
+    hitArea.setAttribute('aria-hidden', 'true');
+    container.appendChild(hitArea);
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const scene = new THREE.Scene();
@@ -783,7 +800,7 @@ const Lanyard = ({
     keyLight.position.set(-2.5, 4, 6);
     const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
     fillLight.position.set(3, -1, 4);
-    scene.add(keyLight, fillLight);
+    scene.add(keyLight, fillLight, new THREE.AmbientLight(0xffffff, 0.25));
 
     const imageCache = new Map();
     const images = { front: null, back: null, strap: null };
@@ -903,7 +920,7 @@ const Lanyard = ({
 
     const repaintStrap = () => {
       const s = settingsRef.current;
-      tileRatio = paintStrap(strapCanvas, images.strap, parseColor(s.strapColor, [0.07, 0.07, 0.07]));
+      tileRatio = paintStrap(strapCanvas, images.strap, parseColor(s.strapColor, [0.07, 0.07, 0.07]), s.strapText);
       weave.repeat.set(2, 2 * tileRatio);
       strapTexture.dispose();
       strapTexture.needsUpdate = true;
@@ -982,7 +999,7 @@ const Lanyard = ({
       }
       const faceKey = `${layoutKey}|${s.cardColor}|${s.imageFit}`;
       if (faceKey !== applied.faceKey) paintFaces();
-      if (s.strapColor !== applied.strapColor) repaintStrap();
+      if (s.strapColor !== applied.strapColor || s.strapText !== applied.strapText) repaintStrap();
 
       const finish = FINISHES[s.finish] || FINISHES.glossy;
       const card = parseColor(s.cardColor, [1, 1, 1]);
@@ -1008,9 +1025,8 @@ const Lanyard = ({
         clampMesh.geometry.dispose();
         clampMesh.geometry = buildClampGeometry(strapScale);
       }
-      canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
 
-      applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
+      applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapText: s.strapText, strapScale };
       start();
     };
 
@@ -1093,11 +1109,23 @@ const Lanyard = ({
       clampGroup.position.copy(hang);
     };
 
+    const corner = new THREE.Vector3();
     const render = () => {
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       renderer.render(scene, camera);
+      if (!settingsRef.current.interactive) {
+        hitArea.style.pointerEvents = 'none';
+        return;
+      }
+      const points = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => {
+        corner.set(x * layout.width / 2, y * layout.height / 2, 0)
+          .applyMatrix4(cardGroup.matrixWorld).project(camera);
+        return `${(corner.x + 1) * 50}% ${(1 - corner.y) * 50}%`;
+      });
+      hitArea.style.clipPath = `polygon(${points.join(',')})`;
+      hitArea.style.pointerEvents = 'auto';
     };
 
     const physics = () => {
@@ -1171,7 +1199,7 @@ const Lanyard = ({
     };
 
     const setCursor = value => {
-      if (canvas.style.cursor !== value) canvas.style.cursor = value;
+      if (hitArea.style.cursor !== value) hitArea.style.cursor = value;
     };
 
     const flip = point => {
@@ -1187,11 +1215,12 @@ const Lanyard = ({
     };
 
     const onPointerDown = event => {
-      if (!settingsRef.current.interactive || event.button > 0) return;
+      if (!settingsRef.current.interactive || event.button > 0 || sim.grab) return;
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
       sim.grab = {
+        pointerId: event.pointerId,
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
         reach: hit.distance,
@@ -1199,7 +1228,7 @@ const Lanyard = ({
         target: hit.point.clone()
       };
       press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
-      canvas.setPointerCapture?.(event.pointerId);
+      hitArea.setPointerCapture?.(event.pointerId);
       setCursor('grabbing');
       event.preventDefault();
       start();
@@ -1209,6 +1238,7 @@ const Lanyard = ({
       if (!settingsRef.current.interactive) return;
       toPointer(event);
       if (sim.grab) {
+        if (sim.grab.pointerId !== event.pointerId) return;
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
         start();
@@ -1220,11 +1250,11 @@ const Lanyard = ({
     };
 
     const onPointerUp = event => {
-      if (!sim.grab) return;
+      if (sim.grab?.pointerId !== event.pointerId) return;
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
       press = null;
-      canvas.releasePointerCapture?.(event.pointerId);
+      if (hitArea.hasPointerCapture?.(event.pointerId)) hitArea.releasePointerCapture(event.pointerId);
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');
       start();
     };
@@ -1235,12 +1265,21 @@ const Lanyard = ({
       if (pickCard()) event.preventDefault();
     };
 
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
-    canvas.addEventListener('lostpointercapture', onPointerUp);
-    canvas.addEventListener('touchstart', onTouchStart, { passive: false });
+    const inputEvents = { pointerdown: onPointerDown, pointermove: onPointerMove, pointerup: onPointerUp,
+      pointercancel: onPointerUp, lostpointercapture: onPointerUp, touchstart: onTouchStart };
+    for (const [name, handler] of Object.entries(inputEvents)) hitArea.addEventListener(name, handler, { passive: false });
+    const onContextLost = () => {
+      canvas.hidden = true;
+      hitArea.hidden = true;
+      if (sim.grab) onPointerUp({ type: 'pointercancel', pointerId: sim.grab.pointerId });
+    };
+    const onContextRestored = () => {
+      canvas.hidden = false;
+      hitArea.hidden = false;
+      start();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
@@ -1273,17 +1312,16 @@ const Lanyard = ({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
-      canvas.removeEventListener('lostpointercapture', onPointerUp);
-      canvas.removeEventListener('touchstart', onTouchStart);
+      for (const [name, handler] of Object.entries(inputEvents)) hitArea.removeEventListener(name, handler);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
       environment.dispose();
       renderer.dispose();
+      renderer.forceContextLoss();
+      hitArea.remove();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
   }, []);

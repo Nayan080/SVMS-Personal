@@ -217,7 +217,7 @@
 }
 
 .btn-primary-segue {
-  background: linear-gradient(135deg, #fc6a02, #c94001);
+  background: linear-gradient(135deg, #c94001, #9a3412);
   color: #ffffff;
   position: relative;
   overflow: hidden;
@@ -231,14 +231,13 @@
   inset: 0;
   left: -100%;
   width: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04), transparent);
   transition: left 0.5s ease;
 }
 
 .btn-primary-segue:hover {
   transform: translateY(-2px);
   box-shadow: 0 14px 32px rgba(252, 106, 2, 0.48);
-  filter: brightness(1.06);
 }
 
 .btn-primary-segue:hover::before {
@@ -257,7 +256,7 @@
 
 .btn-secondary-segue:hover {
   border-color: #fc6a02;
-  color: #fc6a02;
+  color: #9a3412;
   background: rgba(252, 106, 2, 0.08);
   transform: translateY(-2px);
 }
@@ -873,13 +872,13 @@ html[data-motion='reduce'].motion-ready [data-reveal],
 
 #site-header :is(a, button):focus-visible,
 .home-hero-action:focus-visible {
-  outline: 2px solid #3f72af;
+  outline: 2px solid #1a6aff;
   outline-offset: 3px;
 }
 
 [data-theme='dark'] #site-header :is(a, button):focus-visible,
 [data-theme='dark'] .home-hero-action:focus-visible {
-  outline-color: #7eb4e8;
+  outline-color: #5e97ff;
 }
 
 .home-hero {

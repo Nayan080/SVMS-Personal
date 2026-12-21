@@ -52,10 +52,23 @@ function BadgeScene({ settings, assets }) {
 
   const align = useCallback(() => {
     const bounds = rail();
-    if (!bounds || position.current === null || !scene.current) return;
-    const baseCenter = bounds.center - offset.current;
-    offset.current = bounds.left + position.current * bounds.width - baseCenter;
-    scene.current.style.transform = `translateX(${offset.current}px)`;
+    const item = scene.current;
+    const navbar = document.querySelector('[data-lanyard-rail]');
+    if (!bounds || !item || !navbar) return;
+    if (position.current !== null) {
+      const baseCenter = bounds.center - offset.current;
+      offset.current = bounds.left + position.current * bounds.width - baseCenter;
+    }
+    // Keep the clasp on the navbar's bottom edge in the two-column hero.
+    // On stacked layouts the badge belongs to the console, below the hero copy.
+    let layoutTop = 0;
+    for (let node = item; node instanceof HTMLElement; node = node.offsetParent) {
+      layoutTop += node.offsetTop;
+    }
+    const y = window.matchMedia('(min-width: 1024px)').matches
+      ? navbar.getBoundingClientRect().bottom - layoutTop
+      : 0;
+    item.style.transform = `translate(${offset.current}px, ${y}px)`;
   }, [rail]);
 
   const moveTo = useCallback(next => {
@@ -77,6 +90,8 @@ function BadgeScene({ settings, assets }) {
     if (scene.current) observer?.observe(scene.current);
     const nav = document.querySelector('[data-lanyard-rail]');
     if (nav) observer?.observe(nav);
+    if (scene.current?.offsetParent) observer?.observe(scene.current.offsetParent);
+    align();
     window.addEventListener('resize', align);
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', stop);
@@ -120,7 +135,7 @@ function BadgeScene({ settings, assets }) {
   return (
     <div
       ref={scene}
-      className="pointer-events-none absolute right-1 top-1 z-20 h-[160px] w-[174px] sm:right-3 sm:h-[216px] sm:w-[240px] lg:-top-12 lg:right-3 lg:h-[270px] lg:w-[290px] xl:-top-16 xl:right-8 xl:h-[308px] xl:w-[330px] [&:has(canvas)_.lanyard-fallback]:opacity-0"
+      className="pointer-events-none absolute right-1 top-1 z-30 h-[160px] w-[174px] sm:right-3 sm:h-[216px] sm:w-[240px] lg:-top-12 lg:right-3 lg:h-[270px] lg:w-[290px] xl:-top-16 xl:right-8 xl:h-[308px] xl:w-[330px] [&:has(canvas:not([hidden]))_.lanyard-fallback]:opacity-0"
     >
       <button
         type="button"
@@ -152,9 +167,10 @@ function BadgeScene({ settings, assets }) {
           className="h-auto w-[48%] rotate-6 rounded-md shadow-lg" />
       </div>
       {enabled && (
-        <div className="pointer-events-auto absolute -inset-x-10 -bottom-20 top-0 sm:-inset-x-20 lg:-inset-x-28 lg:-bottom-24" aria-hidden="true">
+        <div className="pointer-events-none absolute -inset-x-10 -bottom-20 top-0 sm:-inset-x-20 lg:-inset-x-28 lg:-bottom-24" aria-hidden="true">
           <Lanyard frontImage={front.url} backImage={back.url} orientation="landscape" size={0.32}
             strapLength={0.43} strapColor={strapColor} finish="matte"
+            strapText="S PROJECTS • COMING SOON • SEGUEIT"
             gravity={0.78} damping={0.24} elasticity={0.64} breeze={0.22} />
         </div>
       )}
