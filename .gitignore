@@ -16,3 +16,7 @@ next-env.d.ts
 # Playwright reports
 /test-results/
 /playwright-report/
+
+# Amplify Gen 3 generated output and local credentials
+/.amplify/
+/.secrets/
