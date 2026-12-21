@@ -1,15 +1,15 @@
-import { adminConfig, adminUser } from '@/lib/admin/access';
+import { adminAccess, adminConfig } from '@/lib/admin/access';
+import { adminJson as json, adminSameOrigin } from '@/lib/admin/config';
 import { changeWorkspace, loadWorkspace } from '@/lib/admin/database';
 import { workspaceMutation } from '@/lib/admin/content';
-
-const headers = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
 
 export async function GET() {
   if (!adminConfig()) return json({ error: 'Workspace unavailable.' }, 404);
   try {
-    const user = await adminUser();
-    if (!user) return json({ error: 'Sign in with an authorized admin account.' }, 401);
+    const access = await adminAccess();
+    if (access.status === 'forbidden') return json({ error: 'CMS access required.' }, 403);
+    if (access.status !== 'authorized') return json({ error: 'Sign in required.' }, 401);
+    const { user } = access;
     return json({ ...await loadWorkspace(), role: user.role });
   } catch {
     return json({ error: 'Unable to load the shared workspace. Try again.' }, 503);
@@ -19,10 +19,12 @@ export async function GET() {
 export async function PUT(request: Request) {
   const config = adminConfig();
   if (!config) return json({ error: 'Workspace unavailable.' }, 404);
-  if (request.headers.get('origin') !== config.origin) return json({ error: 'Request origin is not allowed.' }, 403);
+  if (!adminSameOrigin(request.headers, config)) return json({ error: 'Request origin is not allowed.' }, 403);
   try {
-    const user = await adminUser();
-    if (!user) return json({ error: 'Sign in with an authorized admin account.' }, 401);
+    const access = await adminAccess();
+    if (access.status === 'forbidden') return json({ error: 'CMS access required.' }, 403);
+    if (access.status !== 'authorized') return json({ error: 'Sign in required.' }, 401);
+    const { user } = access;
     const reader = request.body?.getReader();
     if (!reader || request.headers.get('content-type')?.split(';')[0] !== 'application/json') return json({ error: 'Expected JSON.' }, 415);
     const decoder = new TextDecoder();

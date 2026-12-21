@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BarChart3, Calendar, ChevronLeft, ChevronRight, CircleHelp, Globe, Image, Layers3, Megaphone, Menu, Moon, Plus, Sun, Tags } from 'lucide-react';
-import { signOut } from '@/app/admin/session';
 import { Logo } from '@/components/Logo';
 import { regions, type Region } from '@/types/admin';
 import { AdminStore, useAdmin } from './Store';
@@ -72,7 +71,7 @@ function Workspace() {
             const next = dark ? 'light' : 'dark';
             document.documentElement.dataset.theme = next;
             try { localStorage.setItem('seguevisit-theme', next); } catch { notify('Theme could not be saved.'); }
-          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action={signOut}><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
+          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action="/api/admin/auth/logout" method="post"><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
         </div>
       </header>
       <main className="admin-content">

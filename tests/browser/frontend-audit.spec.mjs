@@ -11,29 +11,11 @@ test('keyboard users can bypass the public navigation', async ({ page }) => {
   await expect(page.locator('#main-content')).toBeFocused();
 });
 
-test('a failed admin save preserves the draft and announces the error inside the dialog', async ({ page }) => {
-  await page.addInitScript(() => {
-    const setItem = Storage.prototype.setItem;
-    window.blockWorkspaceWrite = true;
-    Storage.prototype.setItem = function (key, value) {
-      if (window.blockWorkspaceWrite && key === 'seguevisit-marketing-cms-v1') {
-        throw new DOMException('Storage full', 'QuotaExceededError');
-      }
-      setItem.call(this, key, value);
-    };
+for (const path of ['/admin', '/segueit-admin-org']) {
+  test(`unconfigured development Admin route fails closed at ${path}`, async ({ page }) => {
+    const response = await page.goto(localAdminURL + path);
+    expect(response.status()).toBe(404);
+    expect(response.headers()['cache-control']).toMatch(/no-store/);
+    await expect(page.getByRole('navigation', { name: 'CMS navigation' })).toHaveCount(0);
   });
-  await page.goto(localAdminURL + '/admin#bookings');
-  await page.getByRole('button', { name: 'Add Lead', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add lead' });
-  await dialog.getByLabel('Name', { exact: true }).fill('QA Contact');
-  await dialog.getByLabel('Email', { exact: true }).fill('qa@example.test');
-  await dialog.getByRole('button', { name: 'Save lead' }).click();
-  await expect(dialog.getByRole('status')).toHaveText(/Unable to save/);
-  await expect(dialog.getByLabel('Name', { exact: true })).toHaveValue('QA Contact');
-  await page.evaluate(() => { window.blockWorkspaceWrite = false; });
-  await dialog.getByRole('button', { name: 'Save lead' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'QA Contact' })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole('button', { name: 'QA Contact' })).toBeVisible();
-});
+}
