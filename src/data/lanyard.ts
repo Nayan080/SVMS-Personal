@@ -37,7 +37,7 @@ export function lanyardFace(settings: LanyardSettings, assets: Asset[], side: 'f
   const lines = copy.slice(0, 120).match(/.{1,30}(?:\s|$)|.{1,30}/g) ?? [];
   const text = lines.slice(0, 5).map((line, index) =>
     '<text x="225" y="' + (141 + index * 27) + '">' + escapeText(line.trim()) + '</text>').join('');
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="450" height="320" viewBox="0 0 450 320">' +
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 450 320">' +
     '<rect width="450" height="320" fill="#fff"/><rect y="307" width="450" height="13" fill="' + color + '"/>' +
     '<g text-anchor="middle" font-family="Arial,sans-serif" font-size="23" fill="#142340">' +
     '<text x="225" y="91" font-size="30" font-weight="bold">' + escapeText(title.slice(0, 28)) +
