@@ -57,10 +57,11 @@ function ScreenshotPreview({ image }: { image: Screenshot }) {
   );
 }
 
-function Gallery({ images }: { images: Screenshot[] }) {
+function Gallery({ images, active }: { images: Screenshot[]; active: boolean }) {
   const figure = useRef<HTMLElement>(null);
   const [nearby, setNearby] = useState(false);
   useEffect(() => {
+    if (!active) return;
     if (!figure.current || !window.IntersectionObserver) {
       setNearby(true);
       return;
@@ -73,7 +74,7 @@ function Gallery({ images }: { images: Screenshot[] }) {
     }, { rootMargin: '500px' });
     observer.observe(figure.current);
     return () => observer.disconnect();
-  }, []);
+  }, [active]);
   const [selected, setSelected] = useState(images[0].src);
   const [expanded, setExpanded] = useState(false);
   const image = images.find(item => item.src === selected) ?? images[0];
@@ -85,35 +86,37 @@ function Gallery({ images }: { images: Screenshot[] }) {
     icon: <Image src={item.src} alt="" width={42} height={42} className="h-[42px] w-[42px] rounded-full object-cover" />,
   }));
 
-  return <figure ref={figure}>
-    {nearby ? <PinCluster pins={pins} value={image.src} defaultValue={image.src} onChange={setSelected}
+  const Frame = active ? 'figure' : 'div';
+  const Caption = active ? 'figcaption' : 'div';
+  return <Frame ref={figure}>
+    {!active ? <div className="h-[clamp(240px,42vw,440px)]" aria-hidden="true" /> : nearby ? <PinCluster pins={pins} value={image.src} defaultValue={image.src} onChange={setSelected}
       open={expanded} onOpenChange={setExpanded} radius={68} pinSize={44}
       ariaLabel="Product screenshots" className="growth-pin-gallery" showLines={false} showDetails={false}
       surfaceColor="#19191b" inkColor="#fafafa">
       <ScreenshotPreview key={image.src} image={image} />
     </PinCluster> : <GallerySkeleton />}
-    <figcaption className="mt-3 grid items-start gap-2 text-sm text-zinc-300 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <Caption className="mt-3 grid items-start gap-2 text-sm text-zinc-300 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="grid min-w-0" aria-live="polite">
         {images.map(item => (
           <span key={item.src} aria-hidden={item !== image} className={`col-start-1 row-start-1 ${item === image ? '' : 'invisible'}`}>{item.caption}</span>
         ))}
       </div>
       <a href={image.src} target="_blank" rel="noreferrer" className="w-fit text-blue-300 underline underline-offset-4">Open full screenshot</a>
-    </figcaption>
-  </figure>;
+    </Caption>
+  </Frame>;
 }
 
-function Preview({ stage }: { stage: Stage }) {
+function Preview({ stage, active }: { stage: Stage; active: boolean }) {
   const card = 'min-w-0 rounded-xl border border-zinc-700 bg-[#17171c] p-4';
   const tile = 'rounded-lg bg-[#111115] px-3 py-2 text-sm text-zinc-200';
-  if (stage.id === 'v1-ui') return v1Screenshots.length ? <Gallery key={stage.id} images={v1Screenshots} /> : (
+  if (stage.id === 'v1-ui') return v1Screenshots.length ? <Gallery key={stage.id} images={v1Screenshots} active={active} /> : (
     <div className={card}>
       <h4 className="font-semibold">V1 product views</h4>
       <p className="mt-2 text-sm text-zinc-300">See the original dashboard, staff directory, department setup, and device accounts on the SegueVisit site.</p>
       <a className="mt-4 inline-block rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-blue-300 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2" href="https://www.seguevisit.com/">View original V1 screenshots</a>
     </div>
   );
-  if (stage.id === 'v2-ui') return v2Screenshots.length ? <Gallery key={stage.id} images={v2Screenshots} /> : (
+  if (stage.id === 'v2-ui') return v2Screenshots.length ? <Gallery key={stage.id} images={v2Screenshots} active={active} /> : (
     <div className={card}>
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Module preview</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{['Visitor & Kiosks', 'Attendance & Shifts', 'Leave Management', 'Onboarding & Exits', 'QR Asset Audits', 'Talent & Perf'].map(label => <div className={tile} key={label}>{label}</div>)}</div>
@@ -135,19 +138,28 @@ function Preview({ stage }: { stage: Stage }) {
 
 export function GrowthTree() {
   const [selectedId, setSelectedId] = useState<string>(v2Screenshots.length ? 'v2-ui' : 'v1-ui');
-  const stage = stages.find(item => item.id === selectedId) ?? stages[1];
   const agents = stages.map(item => ({ id: item.id, name: item.name, task: item.date, icon: item.icon, color: item.color }));
   return (
     <div className="mt-8 grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <div className="mx-auto w-full max-w-[380px]"><AgentRelay agents={agents} label="SVMS Core" width={380} spacing={12} duration={720} value={selectedId} onChange={setSelectedId} /></div>
-      <article className="min-w-0 rounded-2xl border border-zinc-700 bg-[#111115] p-4 sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 0 0, #1a6aff22, transparent 50%), radial-gradient(circle at 100% 100%, #fc6a021b, transparent 48%), radial-gradient(#ffffff16 1px, transparent 1px)', backgroundSize: 'auto, auto, 14px 14px' }}>
-        <div aria-live="polite" aria-atomic="true">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-zinc-300">{stage.date}</span><span className="rounded-full border px-2.5 py-1" style={{ color: stage.color }}>{stage.badge}</span></div>
-          <h3 className="mt-3 text-2xl font-bold">{stage.name}</h3>
-          <p className="mb-5 mt-2 text-sm text-zinc-300">{stage.subtitle}</p>
-        </div>
-        <Preview stage={stage} />
-        <ul className="mt-5 grid gap-3 text-sm text-zinc-200 sm:grid-cols-2">{stage.highlights.map(item => <li key={item} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0" style={{ color: stage.color }} aria-hidden="true" />{item}</li>)}</ul>
+      <article className="grid min-w-0 rounded-2xl border border-zinc-700 bg-[#111115] p-4 sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 0 0, #1a6aff22, transparent 50%), radial-gradient(circle at 100% 100%, #fc6a021b, transparent 48%), radial-gradient(#ffffff16 1px, transparent 1px)', backgroundSize: 'auto, auto, 14px 14px' }}>
+        <p className="sr-only" role="status">{stages.find(stage => stage.id === selectedId)?.name} preview selected</p>
+        {/* The four previews share a grid cell sized by the tallest preview. */}
+        {stages.map(stage => {
+          const active = stage.id === selectedId;
+          return (
+            <div key={stage.id} aria-hidden={!active} inert={!active}
+              className={`col-start-1 row-start-1 min-w-0 self-start ${active ? '' : 'invisible'}`}>
+              <div>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-zinc-300">{stage.date}</span><span className="rounded-full border px-2.5 py-1" style={{ color: stage.color }}>{stage.badge}</span></div>
+                <h3 className="mt-3 text-2xl font-bold">{stage.name}</h3>
+                <p className="mb-5 mt-2 text-sm text-zinc-300">{stage.subtitle}</p>
+              </div>
+              <Preview stage={stage} active={active} />
+              <ul className="mt-5 grid gap-3 text-sm text-zinc-200 sm:grid-cols-2">{stage.highlights.map(item => <li key={item} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0" style={{ color: stage.color }} aria-hidden="true" />{item}</li>)}</ul>
+            </div>
+          );
+        })}
       </article>
     </div>
   );
