@@ -1,3 +1,5 @@
+import { mediaAssets } from '../lib/media-assets.mjs';
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.seguevisit.com').replace(/\/$/, '');
 
 export const SITE = {
@@ -12,7 +14,7 @@ export const SITE = {
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.segueit.svmsfrontend',
   webGuideUrl: '/guides/web-portal-user-guide.pdf',
   appGuideUrl: '/guides/tablet-reception-app-guide.pdf',
-  videoUrl: '/video/seguevisit-walkthrough.mp4',
+  videoUrl: '/' + mediaAssets.walkthrough.key,
   phones: [
     { label: '(+91) 9211478018', href: 'tel:+919211478018', region: 'India' },
     { label: '(+61) 02-51400001', href: 'tel:+61251400001', region: 'Australia' },

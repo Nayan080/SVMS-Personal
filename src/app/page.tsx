@@ -3,7 +3,9 @@ import { AnimatedPage } from '@/components/AnimatedPage';
 import LogoLoop from '@/components/LogoLoop';
 import { VisitorBadgeLanyard } from '@/components/VisitorBadgeLanyard';
 import type { CSSProperties } from 'react';
-import Image from 'next/image';
+import { MediaImage } from '@/components/MediaImage';
+import { WalkthroughVideo } from '@/components/WalkthroughVideo';
+import { mediaSource } from '@/lib/media';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -40,6 +42,7 @@ import {
 import { KioskSimulator } from '@/components/KioskSimulator';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
+import { HERO_HEADLINE, HOME_HERO } from '@/data/home-hero';
 import { GrowthChart } from '@/components/GrowthChart';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
 import { BENEFITS, KEY_FEATURES } from '@/data/content';
@@ -77,11 +80,7 @@ const TICKER_ITEMS = [
   { icon: Building2, label: 'India & Australia Support' },
 ];
 
-const HERO_HEADLINE = [
-  ['Visitor', 'Management', '&'],
-  ['Staff', 'Attendance.'],
-  ['Simplified.'],
-] as const;
+
 
 const CAPABILITIES = [
   { title: 'Reception', detail: 'Android reception app · QR visitor passes · Brother QL-810W badge printing' },
@@ -126,14 +125,14 @@ export default function HomePage() {
               </span>
             </h1>
             <p data-entrance-group="1" className="home-hero-summary">
-              Streamline visitor check-ins, manage staff attendance and simplify everyday workplace operations with SegueVisit.
+              {HOME_HERO.subheadline}
             </p>
             <div data-entrance-group="2" className="home-hero-actions">
               <Link href="/demo" className="home-hero-action btn-primary-segue">
-                Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {HOME_HERO.primary} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a href="#kiosk-demo" className="home-hero-action btn-secondary-segue">
-                Explore How It Works <MoveDownRight className="h-4 w-4" aria-hidden="true" />
+                {HOME_HERO.secondary} <MoveDownRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -144,8 +143,8 @@ export default function HomePage() {
               <Tablet className="h-4 w-4 shrink-0" aria-hidden="true" />
               SegueVisit Reception Console
             </figcaption>
-            <Image
-              src="/images/hero-reception.jpg"
+            <MediaImage
+              {...mediaSource('hero')}
               alt="Tablet visitor check-in kiosk on a stand in a modern office reception"
               width={1440}
               height={810}
@@ -229,8 +228,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div data-reveal="left" className="lg:col-span-5">
             <div className="rounded-3xl overflow-hidden border border-brand-100 shadow-xl bg-white">
-              <Image
-                src="/images/kiosk-hardware.jpg"
+              <MediaImage
+                {...mediaSource('hardware')}
                 alt="Reception tablet paired with a compact thermal label printer on a stone counter"
                 width={1200}
                 height={900}
@@ -358,18 +357,7 @@ export default function HomePage() {
               </p>
             </div>
             <div className="lg:col-span-7">
-              <video
-                controls
-                preload="metadata"
-                poster="/images/hero-reception.jpg"
-                title="SegueVisit product walkthrough video"
-                className="w-full rounded-2xl border bg-black aspect-video"
-                style={{ borderColor: 'rgba(219,226,239,0.2)' }}
-              >
-                <source src={SITE.videoUrl} type="video/mp4" />
-                <track kind="captions" src="/video/seguevisit-walkthrough.en.vtt" srcLang="en" label="English" />
-                Your browser does not support embedded MP4 playback.
-              </video>
+              <WalkthroughVideo />
             </div>
           </div>
         </div>
@@ -446,8 +434,8 @@ export default function HomePage() {
 
             <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
               <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                <Image
-                  src="/images/campus-atrium.jpg"
+                <MediaImage
+                  {...mediaSource('campus')}
                   alt="Sunlit modern college reception atrium (illustrative visual)"
                   width={1440}
                   height={810}

@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { leadRequest } from '../../../lib/lead-schema.ts';
+import { getZeptoMailConfig, sendZeptoMailEmail } from '../../../lib/email/zeptomail.ts';
+import { buildCustomerConfirmationEmail, buildOwnerLeadNotificationEmail } from '../../../lib/email/templates.ts';
 import { claimLead, finishLead, leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection.ts';
 
 const schema = leadRequest.extend({
@@ -48,7 +50,11 @@ export async function POST(request: Request) {
 
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
-  if (!secret || !webhookUrl) return error(unavailable, 503);
+  const crmEnabled = Boolean(webhookUrl);
+  const zeptoState = getZeptoMailConfig();
+  if (!secret || (!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
+    return error(unavailable, 503);
+  }
 
   try {
     const retryAfter = await leadRetryAfter(leadClientIp(request.headers));
@@ -86,45 +92,100 @@ export async function POST(request: Request) {
     return error(unavailable, 503);
   }
 
-  const payload = {
-    id: requestId,
-    submittedAt: new Date().toISOString(),
-    sourcePage: data.sourcePage,
-    crmContact: {
-      FIRST_NAME: data.fullName,
-      EMAIL: data.workEmail,
-      PHONE: data.phone ?? null,
-      COMPANY: data.companyName ?? null,
-      ADDRESS: data.address ?? null,
-    },
-    customFields: {
-      totalOffices: data.totalOffices ?? null,
-      message: data.message ?? null,
-    },
-  };
+  const submittedAt = new Date().toISOString();
+  const enquiryReference = `SV-${requestId.slice(0, 8).toUpperCase()}`;
 
-  const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Idempotency-Key': requestId };
-  const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
-  if (token) headers.Authorization = `Bearer ${token}`;
+  let crmDelivered = false;
+  if (webhookUrl) {
+    const payload = {
+      id: requestId,
+      submittedAt,
+      sourcePage: data.sourcePage,
+      crmContact: {
+        FIRST_NAME: data.fullName,
+        EMAIL: data.workEmail,
+        PHONE: data.phone ?? null,
+        COMPANY: data.companyName ?? null,
+        ADDRESS: data.address ?? null,
+      },
+      customFields: {
+        totalOffices: data.totalOffices ?? null,
+        message: data.message ?? null,
+      },
+    };
 
-  let delivered = false;
-  try {
-    const upstream = await fetch(webhookUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      redirect: 'error',
-      signal: AbortSignal.timeout(8000),
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Idempotency-Key': requestId };
+    const token = process.env.CRM_WEBHOOK_TOKEN?.trim();
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    try {
+      const upstream = await fetch(webhookUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        redirect: 'error',
+        signal: AbortSignal.timeout(8000),
+      });
+      crmDelivered = upstream.ok;
+      if (!crmDelivered) console.error('Lead CRM delivery rejected', { requestId, status: upstream.status });
+      void upstream.body?.cancel().catch(() => {});
+    } catch {
+      console.error('Lead CRM delivery uncertain', { requestId, code: 'timeout_or_transport' });
+    }
+  }
+
+  let ownerEmailDelivered = false;
+  if (zeptoState.enabled && zeptoState.valid) {
+    const ownerTemplate = buildOwnerLeadNotificationEmail({
+      enquiryReference,
+      submittedAt,
+      sourcePage: data.sourcePage,
+      fullName: data.fullName,
+      workEmail: data.workEmail,
+      phone: data.phone,
+      companyName: data.companyName,
+      totalOffices: data.totalOffices,
+      address: data.address,
+      message: data.message,
     });
-    delivered = upstream.ok;
-    void upstream.body?.cancel().catch(() => {});
-  } catch {
-    // A timeout or disconnect can occur after the CRM accepted the request.
+    const ownerResult = await sendZeptoMailEmail(zeptoState.config, {
+      to: { address: zeptoState.config.ownerTo },
+      replyTo: { address: data.workEmail, name: data.fullName },
+      subject: ownerTemplate.subject,
+      htmlBody: ownerTemplate.htmlBody,
+      textBody: ownerTemplate.textBody,
+    });
+    ownerEmailDelivered = ownerResult.ok;
+    if (!ownerResult.ok) {
+      console.error('Lead owner notification email failed', { requestId, code: ownerResult.code, status: ownerResult.status });
+    }
   }
+
+  const primaryAccepted = crmDelivered || ownerEmailDelivered;
+  if (primaryAccepted && zeptoState.enabled && zeptoState.valid && zeptoState.config.customerConfirmationEnabled) {
+    const customerTemplate = buildCustomerConfirmationEmail({
+      fullName: data.fullName,
+      enquiryReference,
+    });
+    const confirmationResult = await sendZeptoMailEmail(zeptoState.config, {
+      to: { address: data.workEmail, name: data.fullName },
+      replyTo: { address: zeptoState.config.customerReplyTo, name: zeptoState.config.fromName },
+      subject: customerTemplate.subject,
+      htmlBody: customerTemplate.htmlBody,
+      textBody: customerTemplate.textBody,
+    });
+    if (!confirmationResult.ok) {
+      console.error('Lead customer confirmation email failed', {
+        requestId, code: confirmationResult.code,
+        status: confirmationResult.status,
+      });
+    }
+  }
+
   try {
-    await finishLead(requestId, fingerprint, delivered ? 'accepted' : 'uncertain');
+    await finishLead(requestId, fingerprint, primaryAccepted ? 'accepted' : 'uncertain');
   } catch {
-    // Keep the existing reservation to prevent automatically sending a duplicate.
+    console.error('Lead reservation finalization failed', { requestId, primaryAccepted });
   }
-  return delivered ? accepted(requestId, 201) : error(deliveryError, 502);
+  return primaryAccepted ? accepted(requestId, 201) : error(deliveryError, 502);
 }

@@ -4,6 +4,7 @@ import './globals.css';
 import { entrance, introBootstrap } from '@/components/animation/entranceConfig';
 import '@/components/animation/entrance.css';
 import { SiteChrome } from '@/components/SiteChrome';
+import { socialImage } from '@/lib/site-metadata';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
 
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: `${SITE.tagline} | ${SITE.name}`,
     description: SITE.description,
-    images: [{ url: '/images/hero-reception.jpg', width: 1440, height: 810, alt: 'SegueVisit modern reception kiosk' }],
+    images: [socialImage],
   },
   twitter: {
     card: 'summary_large_image',
