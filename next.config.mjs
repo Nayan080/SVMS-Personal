@@ -85,6 +85,13 @@ const nextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      ...['/admin/:path*', '/segueit-admin-org/:path*', '/api/admin/:path*'].map(source => ({
+        source,
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      })),
       ...['/admin/:path*', '/segueit-admin-org/:path*'].map(source => ({
         source,
         headers: securityHeaders.map(header =>

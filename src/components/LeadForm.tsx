@@ -62,12 +62,19 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
     setFieldErrors({});
 
     const form = e.currentTarget;
+    const offices = form.elements.namedItem('totalOffices');
+    if (offices instanceof HTMLInputElement && offices.validity.badInput) {
+      focusFeedback.current = true;
+      showFieldErrors({ totalOffices: ['Enter a whole number from 1 to 10,000.'] });
+      setError('Please correct the highlighted fields.');
+      return;
+    }
     const fd = new FormData(form);
     const totalOfficesRaw = String(fd.get('totalOffices') || '').trim();
 
     const body = {
       sourcePage: isHome ? '/' : '/demo',
-      fullName: String(fd.get('fullName') || '').trim(),
+      fullName: String(fd.get('fullName') || ''),
       workEmail: String(fd.get('workEmail') || '').trim(),
       phone: String(fd.get('phone') || '').trim() || undefined,
       companyName: String(fd.get('companyName') || '').trim() || undefined,
@@ -84,7 +91,8 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       return;
     }
 
-    const fingerprint = JSON.stringify(body);
+    const details = { ...validation.data, sourcePage: body.sourcePage };
+    const fingerprint = JSON.stringify(details);
     if (submission.current?.fingerprint !== fingerprint) {
       submission.current = { fingerprint, id: crypto.randomUUID() };
     }
@@ -96,7 +104,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, requestId: submission.current.id, turnstileToken }),
+        body: JSON.stringify({ ...details, requestId: submission.current.id, turnstileToken }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
@@ -219,6 +227,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             {...fieldAttributes('totalOffices')}
             type="number"
             min={1}
+            max={10000}
             step={1}
             placeholder="e.g. 2"
             className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"

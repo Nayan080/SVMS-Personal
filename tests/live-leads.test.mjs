@@ -129,3 +129,22 @@ test('live lead route reserves concurrent requests and does not resend after an 
   assert.equal((await POST(request({ ...lead, turnstileToken: 'token-three' }))).status, 502);
   assert.equal(calls.length, 1);
 });
+
+test('cross-origin browser requests are rejected before upstream calls', async t => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => assert.fail('must reject before upstream calls'));
+  for (const headers of [
+    { Origin: 'https://evil.example' },
+    { Origin: 'http://localhost', 'Sec-Fetch-Site': 'cross-site' },
+  ]) {
+    assert.equal((await POST(request(fields(), 'application/json', headers))).status, 403);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('same-origin and Origin-less requests reach lead validation', async t => {
+  upstream(t);
+  for (const headers of [{ Origin: 'http://localhost' }, {}]) {
+    const response = await POST(request({}, 'application/json', headers));
+    assert.equal(response.status, 400);
+  }
+});
