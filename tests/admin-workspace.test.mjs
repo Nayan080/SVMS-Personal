@@ -4,9 +4,9 @@ import { adminContent, sharedContent, workspaceMutation } from '../src/lib/admin
 
 const draft = {
   assets: [{ id: 'photo', name: 'Reception', url: '/images/reception.jpg', category: 'Images', usage: 'Hero', alt: 'Reception' }],
-  sections: [], plans: [], testimonials: [], faqs: [],
+  sections: [], plans: [], planMatrix: [], testimonials: [], faqs: [],
   hero: { promo: false, message: '', headline: '', subheadline: '', primary: '', secondary: '', video: '', guide: '' },
-  seo: { title: '', description: '', india: '', australia: '', pixel: '', ga: '', emailAlert: false, autoReply: false, whatsapp: false },
+  seo: { title: '', description: '', email: 'info@example.test', pixel: '', ga: '', emailAlert: false, autoReply: false, whatsapp: false },
   lanyard: { visible: true, strapColor: '#142340', frontAssetId: '', backAssetId: '', frontTitle: '', frontCopy: '', backTitle: '', backCopy: '' },
 };
 
