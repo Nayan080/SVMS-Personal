@@ -10,7 +10,7 @@ import { readImage, safeUrl } from './storage';
 const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
 
 export function Builder() {
-  const { state, update, notify } = useAdmin();
+  const { state, update, notify, shared, workspace, pending, dirty, submit } = useAdmin();
   const [selected, select] = useState<string | undefined>(state.sections[0]?.id);
   const [history, setHistory] = useState<Section[][]>([]);
   const [device, setDevice] = useState<'Desktop' | 'Mobile'>('Desktop');
@@ -48,9 +48,17 @@ export function Builder() {
         if (previous && update(s => ({ ...s, sections: previous }), 'Change undone')) setHistory(history.slice(0, -1));
       }}>Undo</button>
       <button disabled={!state.publishedAt} aria-pressed={published} onClick={() => setPublished(!published)}>{published ? 'Show draft' : 'Published preview'}</button>
-      <button className="admin-primary" onClick={() => {
+      {shared && workspace?.role === 'publisher' && <>
+        <button className="admin-primary" disabled={pending || dirty} onClick={async () => {
+          if (await submit('publish')) setPublished(true);
+        }}>Publish workspace preview</button>
+        <button disabled={pending || dirty || !state.publishedAt} onClick={async () => {
+          if (await submit('restore')) setPublished(true);
+        }}>Restore previous publication</button>
+      </>}
+      {!shared && <button className="admin-primary" onClick={() => {
         if (update(s => ({ ...s, publishedSections: s.sections, publishedAt: new Date().toISOString() }), 'Published to this workspace preview')) setPublished(true);
-      }}>Publish</button>
+      }}>Publish</button>}
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-[200px_minmax(0,1fr)_260px]">
       <section className="admin-card admin-stack"><h2>Sections</h2>{state.sections.map((item, index) =>
@@ -66,7 +74,8 @@ export function Builder() {
       <section className="admin-card min-w-0"><div className="admin-muted mb-3 text-sm">● ● ● &nbsp; {published ? 'Published preview' : 'Home page canvas'}</div>
         <div className="mx-auto overflow-hidden rounded-xl border" style={{ maxWidth: device === 'Mobile' ? 375 : undefined }}>
           {canvas.filter(item => item.visible).map(item => {
-            const asset = state.assets.find(a => a.id === item.assetId);
+            const assets = published && workspace?.published ? workspace.published.assets : state.assets;
+            const asset = assets.find(a => a.id === item.assetId);
             const dark = item.background === 'Charcoal Dark' || item.background === 'Segue Orange';
             return <article key={item.id} onClick={() => { if (!published) select(item.id); }}
               style={{ background: fills[item.background], color: dark ? '#f7f8fa' : '#2a2829', padding: item.padding + 'px 16px', textAlign: item.align === 'Center' ? 'center' : 'left' }}
@@ -95,7 +104,7 @@ export function Builder() {
         <Lines label="Body text" value={section.body} change={body => patch(section.id, { body })} />
         <Input label="CTA label" value={section.cta} change={cta => patch(section.id, { cta })} />
         <Field label="Media Library image"><select value={section.assetId} onChange={e => patch(section.id, { assetId: e.target.value })}><option value="">None</option>{state.assets.filter(a => a.category === 'Images' || a.category === 'Logos').map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
-        <Field label="Upload section image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
+        {!shared && <Field label="Upload section image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
@@ -106,7 +115,7 @@ export function Builder() {
               return { ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
             }, 'Image added')) setHistory(old => [...old.slice(-39), state.sections]);
           } catch (error) { notify((error as Error).message); }
-        }} /></Field>
+        }} /></Field>}
         <Field label="Background"><select value={section.background} onChange={e => patch(section.id, { background: e.target.value as Section['background'] })}>{backgrounds.map(bg => <option key={bg}>{bg}</option>)}</select></Field>
         <Field label="Alignment"><select value={section.align} onChange={e => patch(section.id, { align: e.target.value as Section['align'] })}><option>Left</option><option>Center</option></select></Field>
         <Field label={'Vertical padding · ' + section.padding + 'px'}><input type="range" min={0} max={96} value={section.padding} onChange={e => patch(section.id, { padding: Number(e.target.value) })} /></Field>

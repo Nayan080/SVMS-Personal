@@ -19,7 +19,7 @@ export function LanyardEditor() {
   return (
     <form className="admin-card admin-stack" onSubmit={event => {
       event.preventDefault();
-      update(previous => ({ ...previous, lanyard: draft }), 'Lanyard settings saved in this browser');
+      update(previous => ({ ...previous, lanyard: draft }), 'Lanyard settings updated');
     }}>
       <div>
         <h2>Homepage Lanyard</h2>
