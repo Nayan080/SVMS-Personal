@@ -20,8 +20,9 @@ export function Builder() {
   const canvas = published ? state.publishedSections : state.sections;
 
   function change(sections: Section[]) {
+    if (!update(s => ({ ...s, sections }))) return false;
     setHistory(old => [...old.slice(-39), state.sections]);
-    update(s => ({ ...s, sections }));
+    return true;
   }
   function patch(id: string, changes: Partial<Section>) {
     change(state.sections.map(item => item.id === id ? { ...item, ...changes } : item));
@@ -33,7 +34,7 @@ export function Builder() {
   }
   function add(template: Template) {
     const item = newSection(template, crypto.randomUUID());
-    change([...state.sections, item]);
+    if (!change([...state.sections, item])) return;
     select(item.id);
     setAdding(false);
     setPublished(false);
@@ -44,13 +45,11 @@ export function Builder() {
       <Pills label="Canvas width" options={['Desktop', 'Mobile']} value={device} onChange={setDevice} />
       <button disabled={!history.length} onClick={() => {
         const previous = history.at(-1);
-        if (previous) update(s => ({ ...s, sections: previous }), 'Change undone');
-        setHistory(history.slice(0, -1));
+        if (previous && update(s => ({ ...s, sections: previous }), 'Change undone')) setHistory(history.slice(0, -1));
       }}>Undo</button>
       <button disabled={!state.publishedAt} aria-pressed={published} onClick={() => setPublished(!published)}>{published ? 'Show draft' : 'Published preview'}</button>
       <button className="admin-primary" onClick={() => {
-        update(s => ({ ...s, publishedSections: s.sections, publishedAt: new Date().toISOString() }), 'Published to this workspace preview');
-        setPublished(true);
+        if (update(s => ({ ...s, publishedSections: s.sections, publishedAt: new Date().toISOString() }), 'Published to this workspace preview')) setPublished(true);
       }}>Publish</button>
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-[200px_minmax(0,1fr)_260px]">
@@ -102,8 +101,10 @@ export function Builder() {
           try {
             const url = await readImage(file);
             const id = crypto.randomUUID();
-            setHistory(old => [...old.slice(-39), state.sections]);
-            update(s => ({ ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) }), 'Image added');
+            if (update(s => {
+              if (!s.sections.some(item => item.id === section.id)) throw new Error('Section no longer exists.');
+              return { ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
+            }, 'Image added')) setHistory(old => [...old.slice(-39), state.sections]);
           } catch (error) { notify((error as Error).message); }
         }} /></Field>
         <Field label="Background"><select value={section.background} onChange={e => patch(section.id, { background: e.target.value as Section['background'] })}>{backgrounds.map(bg => <option key={bg}>{bg}</option>)}</select></Field>
@@ -114,8 +115,8 @@ export function Builder() {
           const duplicate = { ...section, id: crypto.randomUUID(), name: section.name + ' copy' };
           const next = [...state.sections];
           next.splice(next.indexOf(section) + 1, 0, duplicate);
-          change(next); select(duplicate.id);
-        }}>Duplicate</button><button onClick={() => { change(state.sections.filter(item => item.id !== section.id)); select(undefined); }}>Delete</button></div>
+          if (change(next)) select(duplicate.id);
+        }}>Duplicate</button><button onClick={() => { if (change(state.sections.filter(item => item.id !== section.id))) select(undefined); }}>Delete</button></div>
       </> : <p className="admin-muted">Select a section to edit.</p>}</section>
     </div>
     {adding && <Dialog title="Add section" close={() => setAdding(false)}><div className="admin-stack">{templates.map(template => <button key={template} onClick={() => add(template)}>{template}</button>)}</div></Dialog>}

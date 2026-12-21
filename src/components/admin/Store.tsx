@@ -4,18 +4,26 @@ import { adminSeed } from '@/data/adminSeed';
 import type { AdminState } from '@/types/admin';
 import { adminStorage } from './storage';
 
-const Context = createContext<{ state: AdminState; update: (fn: (previous: AdminState) => AdminState, notice?: string) => void; notify: (message: string) => void } | null>(null);
+const Context = createContext<{ state: AdminState; update: (fn: (previous: AdminState) => AdminState, notice?: string) => boolean; notify: (message: string) => void; notice: string } | null>(null);
 
 export function AdminStore({ children }: { children: ReactNode }) {
   const [state, setState] = useState(adminSeed);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    const timer = setTimeout(() => {
+    function readWorkspace() {
       try { setState(adminStorage.read()); } catch { setNotice('Saved workspace could not be loaded.'); }
       setReady(true);
-    }, 0);
-    return () => clearTimeout(timer);
+    }
+    function onStorage(event: StorageEvent) {
+      if (event.storageArea === localStorage) readWorkspace();
+    }
+    const timer = setTimeout(readWorkspace, 0);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
   useEffect(() => {
     if (!notice) return;
@@ -24,17 +32,19 @@ export function AdminStore({ children }: { children: ReactNode }) {
   }, [notice]);
 
   function update(fn: (previous: AdminState) => AdminState, message?: string) {
-    const next = fn(state);
     try {
+      const next = fn(adminStorage.read());
       adminStorage.write(next);
       setState(next);
       if (message) setNotice(message);
+      return true;
     } catch {
       setNotice('Unable to save. Browser storage may be full or unavailable.');
+      return false;
     }
   }
 
-  return <Context.Provider value={{ state, update, notify: setNotice }}>
+  return <Context.Provider value={{ state, update, notify: setNotice, notice }}>
     {ready ? children : <p className="p-8">Loading workspace…</p>}
     {notice && <div role="status" className="admin-toast">{notice}</div>}
   </Context.Provider>;

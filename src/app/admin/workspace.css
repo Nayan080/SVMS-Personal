@@ -23,9 +23,11 @@
 .admin-root input:is([type='checkbox'],[type='range']) { accent-color:#c94001; }
 .admin-dialog { width:min(460px,calc(100% - 2rem)); max-height:calc(100dvh - 2rem); margin:auto; padding:1.2rem; border:1px solid var(--color-border-light); border-radius:1rem; color:var(--color-text-primary); background:var(--color-bg-elevated); }
 .admin-dialog::backdrop { background:#0a0a0caa; }
+.admin-dialog { overflow:auto; overscroll-behavior:contain; }
 .admin-dialog:has(.admin-drawer) { margin:0 auto 0 0; max-height:100dvh; height:100dvh; width:min(320px,90vw); border-radius:0 1rem 1rem 0; }
 .admin-drawer nav { margin-top:1rem; }
 .admin-toast { position:fixed; right:1rem; bottom:1rem; z-index:40; background:var(--color-bg-elevated); color:var(--color-text-primary); border:1px solid var(--color-border-light); padding:.75rem 1rem; border-radius:.75rem; box-shadow:0 6px 26px #0002; }
+.admin-toast { max-width:calc(100% - 2rem); overflow-wrap:anywhere; }
 .admin-root .admin-mobile-menu { display:none; }
 .admin-root :is(td,th,article,div) { border-color:var(--color-border-subtle); }
 @media(max-width:767px) { .admin-sidebar { display:none; } .admin-root .admin-mobile-menu { display:inline-flex; } }
