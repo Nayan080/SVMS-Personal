@@ -35,6 +35,7 @@ Proposed keys are relative to AWS_S3_MEDIA_PREFIX. Eligibility identifies files 
 | src/components/Logo.tsx and src/app/icon.svg | Inline site brand and framework-served favicon | — | SVG / image/svg+xml | Inline / app route |
 | public/guides/web-portal-user-guide.pdf and tablet-reception-app-guide.pdf | FAQ and admin downloads, legacy Wix PDF redirect targets | — | application/pdf | Local, excluded from migration |
 | LogoLoop, animation components, GlowCursor and Particles | Inline icon ticker, procedural canvas and WebGL effects | — | Inline SVG / generated pixels | No media objects |
+| public/images/visitor-badge-front.svg and visitor-badge-back.svg | Homepage Three.js lanyard textures and admin lanyard editor | — | image/svg+xml | Local. Admin-provided artwork stays outside the migration allowlist. |
 | CSS, kiosk simulator and product walkthrough UI | CSS gradients, inline icons and rendered HTML | — | Generated UI | No separate background images, screenshots or thumbnails |
 | Admin browser storage | User-entered URLs and local preview data | — | User supplied | Outside migration allowlist |
 | Wix / external CDNs | Legacy Wix paths redirect to local PDF guides. Current image and video references have no Wix or third-party CDN source. Next.js handles the Inter font separately. | — | — | Outside migration allowlist |
@@ -78,4 +79,4 @@ Run pnpm build and pnpm test:e2e for local mode. For remote fixtures, export NEX
 
 ### Existing lint finding
 
-Repository-wide ESLint reports react-hooks/set-state-in-effect at src/components/admin/Store.tsx:14. The admin store calls setState synchronously in an effect while loading browser storage. The same error reproduces when linting the file from the pre-integration commit 13481fa. The media integration leaves the admin store implementation intact.
+At the pre-integration commit 13481fa, ESLint reports react-hooks/set-state-in-effect at src/components/admin/Store.tsx:14 because the admin store calls setState synchronously in an effect while loading browser storage. The merged upstream commit de05c47 defers that update and resolves the error.

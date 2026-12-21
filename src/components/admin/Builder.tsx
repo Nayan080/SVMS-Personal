@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Image from 'next/image';
 import { newSection } from '@/data/adminSeed';
 import { backgrounds, templates, type Section, type Template } from '@/types/admin';
 import { useAdmin } from './Store';
@@ -81,7 +82,7 @@ export function Builder() {
                 const body = e.currentTarget.innerText.trim();
                 if (!published && body !== item.body) patch(item.id, { body });
               }}>{item.body}</p>
-              {asset && safeUrl(asset.url) && <img src={safeUrl(asset.url)} alt={asset.alt} className="my-3 max-h-40 max-w-full rounded-lg object-contain" />}
+              {asset && safeUrl(asset.url) && <Image unoptimized width={320} height={160} src={safeUrl(asset.url)} alt={asset.alt} className="my-3 h-auto max-h-40 w-auto max-w-full rounded-lg object-contain" />}
               {item.cta && <span className="inline-block rounded-full bg-brand-600 px-3 py-1 font-semibold text-white">{item.cta}</span>}
             </article>;
           })}

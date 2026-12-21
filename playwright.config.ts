@@ -11,7 +11,7 @@ export default defineConfig({
     channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || undefined,
   },
   webServer: {
-    command: `corepack pnpm start --hostname 127.0.0.1 --port ${port}`,
+    command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
     env: { AI_CHAT_ENABLED: 'false' },
   },

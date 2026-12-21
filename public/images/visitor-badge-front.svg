@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="450" height="320" viewBox="0 0 450 320">
+  <defs><linearGradient id="headline"><stop stop-color="#1a6aff"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs>
+  <rect width="450" height="320" fill="#fff"/>
+  <path d="M176 58h-49a13 13 0 0 0 0 26h36a13 13 0 0 1 0 26h-49" fill="none" stroke="#142340" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="176" cy="58" r="8" fill="#fff" stroke="#d42c36" stroke-width="4"/>
+  <circle cx="114" cy="110" r="8" fill="#fff" stroke="#d42c36" stroke-width="4"/>
+  <g text-anchor="middle" font-family="Arial,sans-serif" fill="#142340">
+    <text x="250" y="99" font-size="42" font-weight="700">Projects</text>
+    <text x="225" y="140" font-size="13" letter-spacing="3">PROJECT MANAGEMENT SYSTEM</text>
+    <text x="225" y="187" font-size="20">Something new is about to go live.</text>
+    <text x="225" y="232" font-size="43" font-weight="700" fill="url(#headline)">Are you ready?</text>
+    <rect x="141" y="251" width="168" height="35" rx="17.5" fill="#142340"/>
+    <circle cx="159" cy="268.5" r="4" fill="#ff555d"/>
+    <text x="233" y="274" font-size="14" font-weight="700" letter-spacing="2" fill="#fff">COMING SOON</text>
+  </g>
+  <rect y="315" width="450" height="5" fill="url(#headline)"/>
+</svg>

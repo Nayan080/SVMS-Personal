@@ -40,9 +40,11 @@ export function WorkflowTabs() {
             <p className="text-xs font-semibold uppercase tracking-wider text-brand-700 mb-2">How SegueVisit Works</p>
             <h2 className="text-3xl sm:text-4xl font-bold text-ink-950">Clean, repeatable workflows from gate to dashboard</h2>
           </div>
-          <div className="inline-flex rounded-full bg-surface-100 p-1 border border-gray-200 self-start">
+          <div role="group" aria-label="Workflow type" className="inline-flex rounded-full bg-surface-100 p-1 border border-gray-200 self-start">
             <button
               type="button"
+              aria-pressed={tab === 'visitor'}
+              aria-controls="workflow-steps"
               onClick={() => setTab('visitor')}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                 tab === 'visitor' ? 'btn-primary-segue' : 'text-ink-600 hover:text-ink-950'
@@ -52,6 +54,8 @@ export function WorkflowTabs() {
             </button>
             <button
               type="button"
+              aria-pressed={tab === 'staff'}
+              aria-controls="workflow-steps"
               onClick={() => setTab('staff')}
               className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                 tab === 'staff' ? 'btn-primary-segue' : 'text-ink-600 hover:text-ink-950'
@@ -62,7 +66,7 @@ export function WorkflowTabs() {
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 sm:grid-cols-2 ${tab === 'visitor' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-5`}>
+        <div id="workflow-steps" className={`grid grid-cols-1 sm:grid-cols-2 ${tab === 'visitor' ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-5`}>
           {steps.map((s, idx) => {
             const Icon = ICONS[s.icon];
             return (

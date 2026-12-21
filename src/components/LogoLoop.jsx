@@ -983,6 +983,8 @@ export const LogoLoop = memo(
                     {item.node}
                   </span>
                 ) : (
+                  // Caller-supplied srcSet is part of the library API.
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={item.src}
                     srcSet={item.srcSet}

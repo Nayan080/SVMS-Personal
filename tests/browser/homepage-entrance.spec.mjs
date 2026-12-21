@@ -66,11 +66,33 @@ test('skip and Escape restore keyboard focus and scrolling, then chat works', as
   await expect(page.getByRole('dialog', { name: 'Ask SegueAI' })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('dialog', { name: intro })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(hero).toBeFocused();
   await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+});
+
+test('refresh during the intro clears the overlay and keeps the homepage usable', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(stage(page, 'drawing')).toBeVisible();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-home-entrance', /.+/);
+  await expect(page.getByRole('dialog', { name: intro })).toHaveCount(0);
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+  await page.locator('#site-header').getByRole('link', { name: 'Book a Demo' }).click();
+  await expect(page).toHaveURL(/\/demo$/);
+});
+
+test('refresh preserves the homepage scroll position without replaying the intro', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Skip introduction' }).click();
+  await page.evaluate(() => window.scrollTo({ top: 950, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(900);
+  await expect(page.locator('html')).not.toHaveAttribute('data-home-entrance', /.+/);
+  await expect(page.getByRole('dialog', { name: intro })).toHaveCount(0);
 });
 
 test('direct anchors, client navigation, and reduced motion bypass the intro', async ({ page }) => {

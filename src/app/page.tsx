@@ -1,6 +1,7 @@
 import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import LogoLoop from '@/components/LogoLoop';
+import { VisitorBadgeLanyard } from '@/components/VisitorBadgeLanyard';
 import type { CSSProperties } from 'react';
 import { MediaImage } from '@/components/MediaImage';
 import { WalkthroughVideo } from '@/components/WalkthroughVideo';
@@ -138,7 +139,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          <figure data-entrance-group="4" className="home-product-preview min-w-0">
+          <div data-entrance-group="4" className="relative min-w-0">
+          <figure className="home-product-preview">
             <figcaption className="home-product-caption">
               <Tablet className="h-4 w-4 shrink-0" aria-hidden="true" />
               SegueVisit Reception Console
@@ -165,6 +167,8 @@ export default function HomePage() {
               </div>
             </div>
           </figure>
+          <VisitorBadgeLanyard />
+          </div>
         </div>
 
         <div data-entrance-group="3" className="home-capabilities relative z-10">
