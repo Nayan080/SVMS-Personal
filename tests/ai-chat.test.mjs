@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createChatHandler } from '../src/lib/ai/handler.ts';
 
-const env = { NODE_ENV: 'test', AI_CHAT_ENABLED: 'true', ANTHROPIC_API_KEY: 'synthetic' };
+const env = { NODE_ENV: 'test', AI_CHAT_ENABLED: 'true', GROQ_API_KEY: 'synthetic' };
 const endpoint = 'http://localhost/api/ai/chat';
 const messages = [{ role: 'user', content: 'What is SegueVisit?' }];
 const statusRequest = new Request(endpoint);
@@ -27,7 +27,7 @@ async function events(response) {
 test('configuration fails closed and test injection is disabled in production', async () => {
   for (const overrides of [
     { AI_CHAT_ENABLED: 'false' },
-    { ANTHROPIC_API_KEY: '' },
+    { GROQ_API_KEY: '' },
     { AI_MAX_OUTPUT_TOKENS: '999999' },
     { NODE_ENV: 'production', AI_PRODUCTION_APPROVED: 'true', AI_TRUST_INGRESS: 'true', NEXT_PUBLIC_SITE_URL: 'https://www.seguevisit.com' },
   ]) {
