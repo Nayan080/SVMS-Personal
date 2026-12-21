@@ -127,9 +127,10 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(8000),
       });
       crmDelivered = upstream.ok;
+      if (!crmDelivered) console.error('Lead CRM delivery rejected', { requestId, status: upstream.status });
       void upstream.body?.cancel().catch(() => {});
     } catch {
-      // A timeout or disconnect can occur after the CRM accepted the request.
+      console.error('Lead CRM delivery uncertain', { requestId, code: 'timeout_or_transport' });
     }
   }
 
@@ -156,7 +157,7 @@ export async function POST(request: Request) {
     });
     ownerEmailDelivered = ownerResult.ok;
     if (!ownerResult.ok) {
-      console.error('Lead owner notification email failed', { code: ownerResult.code, status: ownerResult.status });
+      console.error('Lead owner notification email failed', { requestId, code: ownerResult.code, status: ownerResult.status });
     }
   }
 
@@ -175,7 +176,7 @@ export async function POST(request: Request) {
     });
     if (!confirmationResult.ok) {
       console.error('Lead customer confirmation email failed', {
-        code: confirmationResult.code,
+        requestId, code: confirmationResult.code,
         status: confirmationResult.status,
       });
     }
@@ -184,7 +185,7 @@ export async function POST(request: Request) {
   try {
     await finishLead(requestId, fingerprint, primaryAccepted ? 'accepted' : 'uncertain');
   } catch {
-    // Keep the existing reservation to prevent automatically sending a duplicate.
+    console.error('Lead reservation finalization failed', { requestId, primaryAccepted });
   }
   return primaryAccepted ? accepted(requestId, 201) : error(deliveryError, 502);
 }

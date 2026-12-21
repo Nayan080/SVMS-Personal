@@ -209,7 +209,7 @@ export function createChatHandler(env = process.env, testProvider?: ChatProvider
       },
     });
     return new Response(stream, {
-      headers: { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Accel-Buffering': 'no' },
+      headers: { 'Cache-Control': 'no-store, no-cache, no-transform', 'Content-Type': 'application/x-ndjson; charset=utf-8', 'X-Accel-Buffering': 'no' },
     });
   }
 
