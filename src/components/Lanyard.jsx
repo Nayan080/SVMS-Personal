@@ -24,6 +24,7 @@ const RING_TUBE = 0.0135;
 const EYELET_RADIUS = 0.036;
 const CLAMP_BODY = 0.15;
 const FACE_WIDTH = 1024;
+const MAX_CANVAS_PIXELS = 1_500_000;
 
 const FINISHES = {
   glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
@@ -428,7 +429,10 @@ const paintFace = (canvas, image, color, fit) => {
   if (!ctx) return;
   ctx.fillStyle = toCss(color);
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (image) drawFitted(ctx, image, canvas.width, canvas.height, fit);
+  if (image) {
+    ctx.imageSmoothingQuality = 'high';
+    drawFitted(ctx, image, canvas.width, canvas.height, fit);
+  }
 };
 
 const paintStrap = (canvas, image, color, label) => {
@@ -444,6 +448,7 @@ const paintStrap = (canvas, image, color, label) => {
     ctx.save();
     ctx.translate(across, 0);
     ctx.rotate(Math.PI / 2);
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(image, 0, 0, along, across);
     ctx.restore();
     return along / across;
@@ -1284,7 +1289,11 @@ const Lanyard = ({
     const resize = () => {
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // Supersample text and thin edges on standard displays while bounding GPU work.
+      const targetRatio = Math.min(2.5, Math.max(1.5, window.devicePixelRatio || 1));
+      const pixelBudgetRatio = Math.sqrt(MAX_CANVAS_PIXELS / (view.width * view.height));
+      const ratio = Math.min(targetRatio, pixelBudgetRatio);
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setSize(view.width, view.height, false);
       apply();
       render();
