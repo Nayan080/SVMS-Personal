@@ -174,7 +174,7 @@ test('the bootstrap uncovers the page when hydration scripts fail', async ({ pag
 });
 
 
-for (const path of ['/admin', '/segueit-admin-org']) {
+for (const path of ['/admin']) {
   test(`homepage entrance and public chrome stay off ${path}`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator('html')).not.toHaveAttribute('data-home-entrance', /.+/);

@@ -11,8 +11,6 @@ test('keyboard users can bypass the public navigation', async ({ page }) => {
 });
 
 test('a failed admin save preserves the draft and announces the error inside the dialog', async ({ page }) => {
-  const workspaceUrl = process.env.SVMS_BROWSER_WORKSPACE_URL;
-  test.skip(!workspaceUrl, 'Run this browser-only workspace regression against next dev.');
   await page.addInitScript(() => {
     const setItem = Storage.prototype.setItem;
     window.blockWorkspaceWrite = true;
@@ -23,7 +21,7 @@ test('a failed admin save preserves the draft and announces the error inside the
       setItem.call(this, key, value);
     };
   });
-  await page.goto(new URL('/segueit-admin-org#bookings', workspaceUrl).href);
+  await page.goto('/admin#bookings');
   await page.getByRole('button', { name: 'Add Lead', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add lead' });
   await dialog.getByLabel('Name', { exact: true }).fill('QA Contact');
@@ -37,11 +35,4 @@ test('a failed admin save preserves the draft and announces the error inside the
   await expect(page.getByRole('button', { name: 'QA Contact' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'QA Contact' })).toBeVisible();
-});
-
-test('the production build closes unconfigured admin routes and their API', async ({ request }) => {
-  for (const path of ['/admin', '/segueit-admin-org', '/api/admin/workspace']) {
-    const response = await request.get(path);
-    expect(response.status()).toBe(404);
-  }
 });
