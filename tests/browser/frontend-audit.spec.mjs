@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { localAdminURL } from '../../playwright.config.ts';
 
 test('keyboard users can bypass the public navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -21,7 +22,7 @@ test('a failed admin save preserves the draft and announces the error inside the
       setItem.call(this, key, value);
     };
   });
-  await page.goto('/admin#bookings');
+  await page.goto(localAdminURL + '/admin#bookings');
   await page.getByRole('button', { name: 'Add Lead', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add lead' });
   await dialog.getByLabel('Name', { exact: true }).fill('QA Contact');
