@@ -118,7 +118,7 @@ export default function PinCluster({
     };
     if (!Object.prototype.hasOwnProperty.call(next, e.key)) return;
     e.preventDefault();
-    buttons[next[e.key] % buttons.length]?.focus();
+    buttons[next[e.key] % buttons.length]?.focus({ preventScroll: true });
   };
   return (
     <div
@@ -144,10 +144,9 @@ export default function PinCluster({
             ref={trigger}
             onClick={() => shift(!active)}
             initial={false}
-            animate={{ width: active ? 32 : 68 + Math.min(3, pins.length) * 17, height: active ? 32 : 46 }}
             whileTap={disabled || reduced ? undefined : { scale: 0.93 }}
             transition={spring}
-            style={{ background: surfaceColor }}
+            style={{ background: surfaceColor, width: active ? 36 : 68 + Math.min(3, pins.length) * 17, height: active ? 36 : 46 }}
           >
             <AnimatePresence initial={false}>
               {active ? (
