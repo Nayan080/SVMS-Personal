@@ -84,3 +84,5 @@ Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and b
 | Request reference | `id`, `submittedAt`, `sourcePage` |
 
 Use the CRM's verified sender and keep the notification recipient fixed. Return a successful HTTP response only after the CRM accepts the lead and queues its notification. Before rollout, submit a request from each public form in staging and confirm the CRM receives both and the inbox gets the expected notifications.
+
+The live forms send JSON up to 16 KiB and reuse a submission UUID when retrying the same details on the current form. Shared Redis reserves that UUID for 24 hours. The CRM receives it in both the payload `id` and the `Idempotency-Key` header. Configure CRM deduplication on that identifier. When the CRM outcome is uncertain, reconcile by that ID before manually resending.
