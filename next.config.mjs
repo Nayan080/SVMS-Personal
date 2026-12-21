@@ -1,9 +1,13 @@
+import { getMediaConfig, mediaImagePatterns } from './src/lib/media-config.mjs';
 import { getIndexingConfig } from './src/lib/indexing.mjs';
 
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development';
 
 const { indexable } = getIndexingConfig();
+
+const media = getMediaConfig(process.env.NEXT_PUBLIC_MEDIA_PROVIDER, process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
+const mediaSourcePolicy = "media-src 'self'" + (media.base ? ' ' + media.base.origin : '');
 
 const securityHeaders = [
   ...(!indexable ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
@@ -35,7 +39,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
-      "media-src 'self'",
+      mediaSourcePolicy,
       "connect-src 'self'",
       "frame-src https://challenges.cloudflare.com",
       "frame-ancestors 'none'",
@@ -47,6 +51,10 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  images: {
+    remotePatterns: mediaImagePatterns(media),
+    maximumRedirects: 0,
+  },
   async redirects() {
     return [
       {
@@ -81,7 +89,7 @@ const nextConfig = {
         source,
         headers: securityHeaders.map(header =>
           header.key === 'Content-Security-Policy'
-            ? { ...header, value: header.value.replace("media-src 'self'", "media-src 'self' https:") }
+            ? { ...header, value: header.value.replace(mediaSourcePolicy, "media-src 'self' https:") }
             : header
         ),
       })),
