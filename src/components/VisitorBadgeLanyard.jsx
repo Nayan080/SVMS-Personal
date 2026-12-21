@@ -1,8 +1,8 @@
 'use client';
 
-import { validateAdminStorage } from '@/lib/admin-schema';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import { introAttribute } from './animation/entranceConfig';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminStorageEvent, adminStorageKey, defaultLanyard, lanyardFace } from '@/data/lanyard';
 
@@ -11,18 +11,28 @@ const Lanyard = dynamic(() => import('./Lanyard'), { ssr: false });
 export function VisitorBadgeLanyard() {
   const [workspace, setWorkspace] = useState({ settings: defaultLanyard, assets: [] });
   useEffect(() => {
-    function read() {
+    let revision = 0;
+    async function read() {
+      const current = ++revision;
       try {
-        const saved = validateAdminStorage(localStorage.getItem(adminStorageKey));
+        const raw = localStorage.getItem(adminStorageKey);
+        if (!raw) {
+          setWorkspace(previous => previous.settings === defaultLanyard ? previous : { settings: defaultLanyard, assets: [] });
+          return;
+        }
+        const { validateAdminStorage } = await import('@/lib/admin-schema');
+        if (current !== revision) return;
+        const saved = validateAdminStorage(raw);
         setWorkspace({ settings: { ...defaultLanyard, ...saved.lanyard }, assets: saved.assets ?? [] });
       } catch {
-        setWorkspace({ settings: defaultLanyard, assets: [] });
+        if (current === revision) setWorkspace({ settings: defaultLanyard, assets: [] });
       }
     }
     read();
     window.addEventListener('storage', read);
     window.addEventListener(adminStorageEvent, read);
     return () => {
+      revision++;
       window.removeEventListener('storage', read);
       window.removeEventListener(adminStorageEvent, read);
     };
@@ -113,22 +123,38 @@ function BadgeScene({ settings, assets }) {
     if (!target || !window.WebGL2RenderingContext || !window.IntersectionObserver) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let nearby = false;
-    const update = () => setEnabled(nearby && !motion.matches &&
-      document.documentElement.dataset.motion !== 'reduce');
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        nearby = true;
-        update();
-        observer.disconnect();
+    let cancelWarmup;
+    const update = () => {
+      cancelWarmup?.();
+      cancelWarmup = undefined;
+      if (motion.matches || document.documentElement.dataset.motion === 'reduce') {
+        setEnabled(false);
+        return;
       }
+      if (!nearby || document.documentElement.hasAttribute(introAttribute)) return;
+      // Keep the static badge usable while navigation and the hero finish loading.
+      const timer = window.setTimeout(() => {
+        if ('requestIdleCallback' in window) {
+          const idle = window.requestIdleCallback(() => setEnabled(true), { timeout: 1500 });
+          cancelWarmup = () => window.cancelIdleCallback(idle);
+        } else {
+          setEnabled(true);
+        }
+      }, 500);
+      cancelWarmup = () => window.clearTimeout(timer);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      update();
     }, { rootMargin: '150px' });
     const preferenceObserver = new MutationObserver(update);
-    preferenceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
+    preferenceObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion', introAttribute] });
     observer.observe(target);
     motion.addEventListener('change', update);
     return () => {
       observer.disconnect();
       preferenceObserver.disconnect();
+      cancelWarmup?.();
       motion.removeEventListener('change', update);
     };
   }, []);
