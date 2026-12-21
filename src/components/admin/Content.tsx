@@ -40,7 +40,7 @@ function MediaPreview({ asset }: { asset: Asset }) {
 }
 
 export function Media() {
-  const { state, update, notify } = useAdmin();
+  const { state, update, notify, shared } = useAdmin();
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<Asset>();
@@ -57,7 +57,7 @@ export function Media() {
   const shown = state.assets.filter(a => (category === 'All' || a.category === category) && [a.name, a.usage, a.alt].some(v => v.toLowerCase().includes(search.toLowerCase())));
   return <div className="admin-stack">
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{['All', ...categories].map(c => <div key={c} className="admin-card"><div className="admin-muted text-sm">{c === 'All' ? 'Total assets' : c}</div><strong>{state.assets.filter(a => c === 'All' || c === a.category).length}</strong></div>)}</div>
-    <section className="admin-card admin-stack"><div className="flex justify-between gap-2"><h2>Media Library</h2><button className="admin-primary" onClick={() => openDraft({ id: '', name: '', url: '', category: 'Images', usage: '', alt: '' })}>Upload</button></div>
+    <section className="admin-card admin-stack"><div className="flex justify-between gap-2"><h2>Media Library</h2><button className="admin-primary" onClick={() => openDraft({ id: '', name: '', url: '', category: 'Images', usage: '', alt: '' })}>{shared ? 'Add media URL' : 'Upload'}</button></div>
       <Input label="Search assets" value={search} change={setSearch} /><Pills label="Asset category" options={['All', ...categories]} value={category} onChange={setCategory} />
     </section>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shown.map(asset => <article key={asset.id} className="admin-card admin-stack min-w-0">
@@ -67,19 +67,20 @@ export function Media() {
         try { await navigator.clipboard.writeText(url); notify('URL copied'); } catch { setCopy(url); }
       }}>Copy URL</button><button onClick={() => openDraft(asset)}>Preview / Edit</button><button onClick={() => setRemove(asset)}>Delete</button></div>
     </article>)}</div>{!shown.length && <p className="admin-muted">No matching assets.</p>}
-    {draft && <Dialog title={draft.id ? 'Preview / Edit asset' : 'Upload asset'} close={() => openDraft()}>
+    {draft && <Dialog title={draft.id ? 'Preview / Edit asset' : shared ? 'Add media URL' : 'Upload asset'} close={() => openDraft()}>
       <form className="admin-stack" aria-busy={reading} onSubmit={e => {
         e.preventDefault();
         if (reading) return;
         const url = safeUrl(draft.url.trim());
         if (!draft.name.trim()) { notify('Enter an asset name.'); return; }
+        if (shared && !(url.startsWith('/') || url.startsWith('https://'))) { notify('Use a site-relative path or an HTTPS media URL.'); return; }
         if (!url || (url.startsWith('data:') && !['Images', 'Logos'].includes(draft.category))) { notify('Enter a valid media URL or select a supported image.'); return; }
         const asset = { ...draft, name: draft.name.trim(), url, id: draft.id || crypto.randomUUID() };
         if (update(s => ({ ...s, assets: draft.id ? s.assets.map(a => a.id === asset.id ? asset : a) : [...s.assets, asset] }), 'Asset saved')) openDraft();
       }}>
         <MediaPreview asset={draft} />
         <Input label="Asset name" value={draft.name} change={v => field('name', v)} required />
-        <Field label="Local image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
+        {!shared && <Field label="Local image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
           const operation = ++revision.current;
@@ -92,7 +93,7 @@ export function Media() {
           } finally {
             if (revision.current === operation) setReading(false);
           }
-        }} /></Field>
+        }} /></Field>}
         <Input label="External or site URL" value={draft.url.startsWith('data:') ? '' : draft.url} change={v => {
           revision.current += 1;
           setReading(false);
@@ -127,7 +128,7 @@ export function PricingEditor() {
 }
 
 export function Feedback() {
-  const { state, update, notify } = useAdmin();
+  const { state, update, notify, shared } = useAdmin();
   const [adding, setAdding] = useState<'testimonial' | 'FAQ'>();
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
