@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { adminSeed } from '@/data/adminSeed';
 import { adminContent, sharedContent, type Workspace, type WorkspaceMutation } from '@/lib/admin/content';
 import type { AdminState } from '@/types/admin';
+import { adminStorageKey } from '@/data/lanyard';
 import { adminStorage } from './storage';
 
 type Store = {
@@ -53,7 +54,7 @@ export function AdminStore({ children, shared = false }: { children: ReactNode; 
       setReady(true);
     }
     function onStorage(event: StorageEvent) {
-      if (event.storageArea === localStorage) readWorkspace();
+      if (event.storageArea === localStorage && (event.key === adminStorageKey || event.key === null)) readWorkspace();
     }
     const timer = setTimeout(readWorkspace, 0);
     window.addEventListener('storage', onStorage);

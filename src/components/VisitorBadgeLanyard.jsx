@@ -1,5 +1,6 @@
 'use client';
 
+import { validateAdminStorage } from '@/lib/admin-schema';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,7 +13,7 @@ export function VisitorBadgeLanyard() {
   useEffect(() => {
     function read() {
       try {
-        const saved = JSON.parse(localStorage.getItem(adminStorageKey) ?? '{}');
+        const saved = validateAdminStorage(localStorage.getItem(adminStorageKey));
         setWorkspace({ settings: { ...defaultLanyard, ...saved.lanyard }, assets: saved.assets ?? [] });
       } catch {
         setWorkspace({ settings: defaultLanyard, assets: [] });
