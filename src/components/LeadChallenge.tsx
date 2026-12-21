@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
+export const leadVerificationConfigured = Boolean(siteKey);
 
 type Turnstile = {
   render: (container: HTMLElement, options: {

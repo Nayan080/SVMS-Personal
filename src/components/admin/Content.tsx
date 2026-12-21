@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { categories, type AdminState, type Asset, type Category } from '@/types/admin';
 import { useAdmin } from './Store';
@@ -46,11 +46,18 @@ export function Media() {
   const [draft, setDraft] = useState<Asset>();
   const [remove, setRemove] = useState<Asset>();
   const [copy, setCopy] = useState('');
+  const [reading, setReading] = useState(false);
+  const revision = useRef(0);
+  function openDraft(asset?: Asset) {
+    revision.current += 1;
+    setReading(false);
+    setDraft(asset);
+  }
   const field = <K extends keyof Asset>(key: K, value: Asset[K]) => setDraft(old => old ? { ...old, [key]: value } : old);
   const shown = state.assets.filter(a => (category === 'All' || a.category === category) && [a.name, a.usage, a.alt].some(v => v.toLowerCase().includes(search.toLowerCase())));
   return <div className="admin-stack">
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">{['All', ...categories].map(c => <div key={c} className="admin-card"><div className="admin-muted text-sm">{c === 'All' ? 'Total assets' : c}</div><strong>{state.assets.filter(a => c === 'All' || c === a.category).length}</strong></div>)}</div>
-    <section className="admin-card admin-stack"><div className="flex justify-between gap-2"><h2>Media Library</h2><button className="admin-primary" onClick={() => setDraft({ id: '', name: '', url: '', category: 'Images', usage: '', alt: '' })}>Upload</button></div>
+    <section className="admin-card admin-stack"><div className="flex justify-between gap-2"><h2>Media Library</h2><button className="admin-primary" onClick={() => openDraft({ id: '', name: '', url: '', category: 'Images', usage: '', alt: '' })}>Upload</button></div>
       <Input label="Search assets" value={search} change={setSearch} /><Pills label="Asset category" options={['All', ...categories]} value={category} onChange={setCategory} />
     </section>
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{shown.map(asset => <article key={asset.id} className="admin-card admin-stack min-w-0">
@@ -58,34 +65,47 @@ export function Media() {
       <div className="flex flex-wrap gap-2"><button onClick={async () => {
         const url = new URL(asset.url, window.location.origin).href;
         try { await navigator.clipboard.writeText(url); notify('URL copied'); } catch { setCopy(url); }
-      }}>Copy URL</button><button onClick={() => setDraft(asset)}>Preview / Edit</button><button onClick={() => setRemove(asset)}>Delete</button></div>
+      }}>Copy URL</button><button onClick={() => openDraft(asset)}>Preview / Edit</button><button onClick={() => setRemove(asset)}>Delete</button></div>
     </article>)}</div>{!shown.length && <p className="admin-muted">No matching assets.</p>}
-    {draft && <Dialog title={draft.id ? 'Preview / Edit asset' : 'Upload asset'} close={() => setDraft(undefined)}>
-      <form className="admin-stack" onSubmit={e => {
+    {draft && <Dialog title={draft.id ? 'Preview / Edit asset' : 'Upload asset'} close={() => openDraft()}>
+      <form className="admin-stack" aria-busy={reading} onSubmit={e => {
         e.preventDefault();
+        if (reading) return;
         const url = safeUrl(draft.url.trim());
+        if (!draft.name.trim()) { notify('Enter an asset name.'); return; }
         if (!url || (url.startsWith('data:') && !['Images', 'Logos'].includes(draft.category))) { notify('Enter a valid media URL or select a supported image.'); return; }
-        const asset = { ...draft, url, id: draft.id || crypto.randomUUID() };
-        update(s => ({ ...s, assets: draft.id ? s.assets.map(a => a.id === asset.id ? asset : a) : [...s.assets, asset] }), 'Asset saved');
-        setDraft(undefined);
+        const asset = { ...draft, name: draft.name.trim(), url, id: draft.id || crypto.randomUUID() };
+        if (update(s => ({ ...s, assets: draft.id ? s.assets.map(a => a.id === asset.id ? asset : a) : [...s.assets, asset] }), 'Asset saved')) openDraft();
       }}>
         <MediaPreview asset={draft} />
         <Input label="Asset name" value={draft.name} change={v => field('name', v)} required />
         <Field label="Local image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
-          try { const url = await readImage(file); setDraft(current => current && { ...current, name: current.name || file.name, url, category: current.category === 'Logos' ? 'Logos' : 'Images' }); }
-          catch (error) { notify((error as Error).message); }
+          const operation = ++revision.current;
+          setReading(true);
+          try {
+            const url = await readImage(file);
+            if (revision.current === operation) setDraft(current => current && { ...current, name: current.name || file.name, url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+          } catch (error) {
+            if (revision.current === operation) notify(error instanceof Error ? error.message : 'Could not read the image.');
+          } finally {
+            if (revision.current === operation) setReading(false);
+          }
         }} /></Field>
-        <Input label="External or site URL" value={draft.url.startsWith('data:') ? '' : draft.url} change={v => field('url', v)} />
+        <Input label="External or site URL" value={draft.url.startsWith('data:') ? '' : draft.url} change={v => {
+          revision.current += 1;
+          setReading(false);
+          field('url', v);
+        }} />
         <Field label="Category"><select value={draft.category} onChange={e => field('category', e.target.value as Category)}>{categories.map(c => <option key={c}>{c}</option>)}</select></Field>
         <Input label="Section usage tag" value={draft.usage} change={v => field('usage', v)} />
         <Input label="Alt text" value={draft.alt} change={v => field('alt', v)} />
-        <button className="admin-primary" type="submit">Save asset</button>
+        <button className="admin-primary" type="submit" disabled={reading}>{reading ? 'Reading image…' : 'Save asset'}</button>
       </form>
     </Dialog>}
     {remove && <Dialog title="Delete asset?" close={() => setRemove(undefined)}><p className="mb-4">{remove.name} will be removed from the library and canvas.</p><button onClick={() => {
-      update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item) }), 'Asset removed'); setRemove(undefined);
+      if (update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item) }), 'Asset removed')) setRemove(undefined);
     }}>Delete asset</button></Dialog>}
     {copy && <Dialog title="Copy asset URL" close={() => setCopy('')}><Field label="Select and copy this URL"><input readOnly value={copy} onFocus={e => e.currentTarget.select()} /></Field></Dialog>}
   </div>;
@@ -107,7 +127,7 @@ export function PricingEditor() {
 }
 
 export function Feedback() {
-  const { state, update } = useAdmin();
+  const { state, update, notify } = useAdmin();
   const [adding, setAdding] = useState<'testimonial' | 'FAQ'>();
   const [title, setTitle] = useState('');
   const [company, setCompany] = useState('');
@@ -115,17 +135,21 @@ export function Feedback() {
   function open(kind: 'testimonial' | 'FAQ') { setTitle(''); setCompany(''); setBody(''); setAdding(kind); }
   return <div className="grid gap-4 lg:grid-cols-2">
     <section className="admin-card admin-stack"><div className="flex flex-wrap justify-between gap-2"><h2>Testimonials</h2><button onClick={() => open('testimonial')}>Add testimonial</button></div>
+      {!state.testimonials.length && <p className="admin-muted">No testimonials yet. Add one when you have approved customer copy.</p>}
       {state.testimonials.map(t => <article className="border-t pt-3" key={t.id}><h3 className="font-semibold">{t.name} · {t.company}</h3><p className="mb-2">{t.quote}</p><Check label="Show testimonial" value={t.visible} change={visible => update(s => ({ ...s, testimonials: s.testimonials.map(item => item.id === t.id ? { ...item, visible } : item) }))} /></article>)}
     </section>
     <section className="admin-card admin-stack"><div className="flex justify-between gap-2"><h2>FAQs</h2><button onClick={() => open('FAQ')}>Add FAQ</button></div>
+      {!state.faqs.length && <p className="admin-muted">No FAQs yet. Add a question and answer to get started.</p>}
       {state.faqs.map(f => <article className="border-t pt-3" key={f.id}><details><summary className="cursor-pointer font-semibold">{f.q}</summary><p className="my-2">{f.a}</p><button onClick={() => update(s => ({ ...s, faqs: s.faqs.filter(item => item.id !== f.id) }), 'FAQ deleted')}>Delete FAQ</button></details></article>)}
     </section>
     {adding && <Dialog title={'Add ' + adding} close={() => setAdding(undefined)}><form className="admin-stack" onSubmit={e => {
       e.preventDefault();
-      if (!title.trim() || !body.trim()) return;
+      if (!title.trim() || !body.trim() || (adding === 'testimonial' && !company.trim())) {
+        notify('Fill in all fields before saving.');
+        return;
+      }
       const id = crypto.randomUUID();
-      update(s => adding === 'FAQ' ? { ...s, faqs: [{ id, q: title.trim(), a: body.trim() }, ...s.faqs] } : { ...s, testimonials: [{ id, name: title.trim(), company: company.trim(), quote: body.trim(), visible: true }, ...s.testimonials] }, 'Entry added');
-      setAdding(undefined);
+      if (update(s => adding === 'FAQ' ? { ...s, faqs: [{ id, q: title.trim(), a: body.trim() }, ...s.faqs] } : { ...s, testimonials: [{ id, name: title.trim(), company: company.trim(), quote: body.trim(), visible: true }, ...s.testimonials] }, 'Entry added')) setAdding(undefined);
     }}><Input label={adding === 'FAQ' ? 'Question' : 'Name'} value={title} change={setTitle} required />
       {adding === 'testimonial' && <Input label="Company" value={company} change={setCompany} required />}
       <Field label={adding === 'FAQ' ? 'Answer' : 'Quote'}><textarea required value={body} onChange={e => setBody(e.target.value)} /></Field>

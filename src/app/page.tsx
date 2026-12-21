@@ -42,6 +42,7 @@ import {
 import { KioskSimulator } from '@/components/KioskSimulator';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
+import { GrowthChart } from '@/components/GrowthChart';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
 import { BENEFITS, KEY_FEATURES } from '@/data/content';
 import { SITE } from '@/data/site';
@@ -408,6 +409,7 @@ export default function HomePage() {
 
       {/* Verticals */}
       <VerticalsSection />
+      <GrowthChart />
 
       {/* Case Study: CBTC + Verified Testimonial */}
       <section id="success-stories" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">
