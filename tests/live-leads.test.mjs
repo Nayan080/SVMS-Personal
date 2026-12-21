@@ -70,6 +70,7 @@ test('live lead route rejects unsupported media, oversized requests and malforme
   assert.equal((await POST(request(' '.repeat(16385)))).status, 413);
   assert.equal((await POST(request('{'))).status, 400);
   assert.equal((await POST(request({ ...fields(), workEmail: 'invalid' }))).status, 400);
+  assert.equal((await POST(request({ ...fields(), unexpected: true }))).status, 400);
   assert.equal(calls.length, 0);
 });
 

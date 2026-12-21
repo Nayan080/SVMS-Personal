@@ -120,7 +120,7 @@ export function Header() {
 
   return (
     <header id="site-header" className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
-      <div className="pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-3 sm:px-5 flex items-center justify-between gap-2">
+      <div data-lanyard-rail className="pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-3 sm:px-5 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={() => setOpen(false)}

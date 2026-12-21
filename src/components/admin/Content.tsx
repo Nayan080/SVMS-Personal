@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Image from 'next/image';
 import { categories, type AdminState, type Asset, type Category } from '@/types/admin';
 import { useAdmin } from './Store';
 import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
@@ -33,7 +34,7 @@ export function HeroEditor() {
 function MediaPreview({ asset }: { asset: Asset }) {
   const url = safeUrl(asset.url);
   if (!url) return null;
-  if (asset.category === 'Images' || asset.category === 'Logos') return <img src={url} alt={asset.alt} className="h-28 w-full rounded-lg object-contain" />;
+  if (asset.category === 'Images' || asset.category === 'Logos') return <Image unoptimized width={320} height={112} src={url} alt={asset.alt} className="h-28 w-full rounded-lg object-contain" />;
   if (asset.category === 'Videos') return <video src={url} controls preload="none" className="h-28 w-full rounded-lg" />;
   return <a href={url} target="_blank" rel="noreferrer" className="underline">Open PDF guide</a>;
 }

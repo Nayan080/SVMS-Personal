@@ -3,7 +3,9 @@ import { z } from 'zod';
 import { leadRequest } from '../../../lib/lead-schema.ts';
 import { claimLead, finishLead, leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection.ts';
 
-const schema = leadRequest.extend({ turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048) });
+const schema = leadRequest.extend({
+  turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
+}).strict();
 const maxBodyBytes = 16 * 1024;
 const unavailable = 'The demo request form is temporarily unavailable. Please email info@segueit.com.';
 const deliveryError = 'Unable to confirm delivery. Please email info@segueit.com if you need assistance.';
