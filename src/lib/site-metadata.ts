@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { mediaSource } from '@/lib/media';
 import { SITE } from '@/data/site';
 
 export const socialImage = {
-  url: '/images/hero-reception.jpg',
+  url: mediaSource('hero').src,
   width: 1440,
   height: 810,
   alt: 'SegueVisit modern reception kiosk',

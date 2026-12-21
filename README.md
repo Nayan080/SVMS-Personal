@@ -84,3 +84,7 @@ Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and b
 | Request reference | `id`, `submittedAt`, `sourcePage` |
 
 Use the CRM's verified sender and keep the notification recipient fixed. Return a successful HTTP response only after the CRM accepts the lead and queues its notification. Before rollout, submit a request from each public form in staging and confirm the CRM receives both and the inbox gets the expected notifications.
+
+## Media delivery
+
+Media uses bundled assets by default. See [the S3 and CloudFront handover](docs/S3_INTEGRATION.md) for the inventory, remote mode, migration dry-run and deployment checks.

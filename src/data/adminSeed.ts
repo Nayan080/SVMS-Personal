@@ -1,3 +1,4 @@
+import { mediaSource } from '@/lib/media';
 import { FAQS } from './faq';
 import { PLANS } from './pricing';
 import { SITE } from './site';
@@ -8,9 +9,9 @@ export function newSection(template: Template, id: string): Section {
 }
 
 const assets: Asset[] = [
-  { id: 'hero', name: 'hero-reception.jpg', url: '/images/hero-reception.jpg', category: 'Images', usage: 'Hero', alt: 'Modern reception kiosk' },
-  { id: 'hardware', name: 'kiosk-hardware.jpg', url: '/images/kiosk-hardware.jpg', category: 'Images', usage: 'Hardware', alt: 'Reception kiosk hardware' },
-  { id: 'campus', name: 'campus-atrium.jpg', url: '/images/campus-atrium.jpg', category: 'Images', usage: 'Case study', alt: 'Illustrative campus atrium' },
+  { id: 'hero', name: 'hero-reception.jpg', url: mediaSource('hero').local, category: 'Images', usage: 'Hero', alt: 'Modern reception kiosk' },
+  { id: 'hardware', name: 'kiosk-hardware.jpg', url: mediaSource('hardware').local, category: 'Images', usage: 'Hardware', alt: 'Reception kiosk hardware' },
+  { id: 'campus', name: 'campus-atrium.jpg', url: mediaSource('campus').local, category: 'Images', usage: 'Case study', alt: 'Illustrative campus atrium' },
   { id: 'video', name: 'Walkthrough MP4', url: SITE.videoUrl, category: 'Videos', usage: 'Walkthrough', alt: 'SegueVisit walkthrough' },
   { id: 'web', name: 'Web Portal User Guide', url: SITE.webGuideUrl, category: 'PDF Guides', usage: 'Guides', alt: 'Web Portal User Guide' },
   { id: 'tablet', name: 'Tablet Reception App Guide', url: SITE.appGuideUrl, category: 'PDF Guides', usage: 'Guides', alt: 'Tablet Reception App Guide' },
