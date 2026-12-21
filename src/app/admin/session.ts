@@ -13,6 +13,9 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
   if (!config || (await headers()).get('origin') !== config.origin) return 'Sign-in is unavailable.';
   const input = credentials.safeParse({ email: form.get('email'), password: form.get('password') });
   if (!input.success) return 'Enter a valid work email and password.';
+  const jar = await cookies();
+  const expected = config.origin.startsWith('https:') ? adminCookieNames[0] : adminCookieNames[1];
+  let cookieSet = false;
 
   try {
     const response = await fetch(config.backend + '/auth/sign-in/email', {
@@ -22,8 +25,6 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
     });
     if (response.status === 429) return 'Too many sign-in attempts. Try again later.';
     if (!response.ok) return 'Sign-in failed. Check your credentials or contact an administrator.';
-    const jar = await cookies();
-    const expected = config.origin.startsWith('https:') ? adminCookieNames[0] : adminCookieNames[1];
     const session = response.headers.getSetCookie().find(cookie => cookie.startsWith(expected + '=') && !cookie.startsWith(expected + '=;'));
     if (!session) return 'The sign-in provider did not return a session.';
     const value = session.slice(expected.length + 1).split(';')[0];
@@ -32,11 +33,13 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
       httpOnly: true, secure: config.origin.startsWith('https:'), sameSite: 'lax', path: '/',
       maxAge: maxAge ? Number(maxAge) : undefined,
     });
+    cookieSet = true;
     if (!await adminUser()) {
       jar.delete(expected);
       return 'This account does not have CMS access.';
     }
   } catch {
+    if (cookieSet) jar.delete(expected);
     return 'Sign-in is temporarily unavailable.';
   }
   redirect('/segueit-admin-org');

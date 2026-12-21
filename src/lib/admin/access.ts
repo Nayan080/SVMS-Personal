@@ -13,7 +13,11 @@ export function adminConfig() {
   if (adminMode() !== 'amplify' || !backend || !key || !origin) return null;
   try {
     const site = new URL(origin);
-    if (site.origin !== origin || (site.protocol !== 'https:' && site.hostname !== 'localhost')) return null;
+    const auth = new URL(backend);
+    const isHttpLoopback = process.env.NODE_ENV === 'development' && site.protocol === 'http:' && site.hostname === 'localhost';
+    const backendIsHttpLoopback = isHttpLoopback && auth.protocol === 'http:' && auth.hostname === 'localhost';
+    if (site.origin !== origin || (site.protocol !== 'https:' && !isHttpLoopback)) return null;
+    if ((auth.protocol !== 'https:' && !backendIsHttpLoopback) || auth.username || auth.password || auth.search || auth.hash || auth.pathname !== '/') return null;
   } catch { return null; }
   return { backend: backend.replace(/\/$/, ''), key, origin };
 }
