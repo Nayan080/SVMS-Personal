@@ -12,29 +12,41 @@ const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff'
 export function Builder() {
   const { state, update, notify } = useAdmin();
   const [selected, select] = useState<string | undefined>(state.sections[0]?.id);
-  const [history, setHistory] = useState<Section[][]>([]);
+  const [history, setHistory] = useState<{ before: Section[]; after: Section[] }[]>([]);
   const [device, setDevice] = useState<'Desktop' | 'Mobile'>('Desktop');
   const [adding, setAdding] = useState(false);
   const [published, setPublished] = useState(false);
   const section = state.sections.find(item => item.id === selected);
   const canvas = published ? state.publishedSections : state.sections;
 
-  function change(sections: Section[]) {
-    if (!update(s => ({ ...s, sections }))) return false;
-    setHistory(old => [...old.slice(-39), state.sections]);
-    return true;
+  function change(edit: (s: typeof state) => typeof state, message?: string) {
+    let snapshot: { before: Section[]; after: Section[] } | undefined;
+    const saved = update(previous => {
+      const next = edit(previous);
+      snapshot = { before: previous.sections, after: next.sections };
+      return next;
+    }, message);
+    if (saved && snapshot) {
+      const entry = snapshot;
+      setHistory(old => [...old.slice(-39), entry]);
+    }
+    return saved;
   }
   function patch(id: string, changes: Partial<Section>) {
-    change(state.sections.map(item => item.id === id ? { ...item, ...changes } : item));
+    change(s => ({ ...s, sections: s.sections.map(item => item.id === id ? { ...item, ...changes } : item) }));
   }
-  function move(index: number, step: number) {
-    const next = [...state.sections];
-    [next[index], next[index + step]] = [next[index + step], next[index]];
-    change(next);
+  function move(id: string, step: number) {
+    change(s => {
+      const next = [...s.sections];
+      const index = next.findIndex(item => item.id === id);
+      if (index < 0 || !next[index + step]) return s;
+      [next[index], next[index + step]] = [next[index + step], next[index]];
+      return { ...s, sections: next };
+    });
   }
   function add(template: Template) {
     const item = newSection(template, crypto.randomUUID());
-    if (!change([...state.sections, item])) return;
+    if (!change(s => ({ ...s, sections: [...s.sections, item] }))) return;
     select(item.id);
     setAdding(false);
     setPublished(false);
@@ -45,7 +57,15 @@ export function Builder() {
       <Pills label="Canvas width" options={['Desktop', 'Mobile']} value={device} onChange={setDevice} />
       <button disabled={!history.length} onClick={() => {
         const previous = history.at(-1);
-        if (previous && update(s => ({ ...s, sections: previous }), 'Change undone')) setHistory(history.slice(0, -1));
+        if (!previous) return;
+        let stale = false;
+        if (update(s => {
+          stale = JSON.stringify(s.sections) !== JSON.stringify(previous.after);
+          return stale ? s : { ...s, sections: previous.before };
+        })) {
+          setHistory(stale ? [] : history.slice(0, -1));
+          notify(stale ? 'The sections changed in another tab. Undo history was cleared.' : 'Change undone');
+        }
       }}>Undo</button>
       <button disabled={!state.publishedAt} aria-pressed={published} onClick={() => setPublished(!published)}>{published ? 'Show draft' : 'Published preview'}</button>
       <button className="admin-primary" onClick={() => {
@@ -57,8 +77,8 @@ export function Builder() {
         <div className="grid gap-1" key={item.id}>
           <button aria-pressed={selected === item.id} onClick={() => { select(item.id); setPublished(false); }}>{item.name}</button>
           <div className="flex flex-wrap gap-1">
-            <button aria-label={'Move ' + item.name + ' up'} disabled={!index} onClick={() => move(index, -1)}>Up</button>
-            <button aria-label={'Move ' + item.name + ' down'} disabled={index + 1 === state.sections.length} onClick={() => move(index, 1)}>Down</button>
+            <button aria-label={'Move ' + item.name + ' up'} disabled={!index} onClick={() => move(item.id, -1)}>Up</button>
+            <button aria-label={'Move ' + item.name + ' down'} disabled={index + 1 === state.sections.length} onClick={() => move(item.id, 1)}>Down</button>
             <button aria-label={(item.visible ? 'Hide ' : 'Show ') + item.name} onClick={() => patch(item.id, { visible: !item.visible })}>{item.visible ? 'Hide' : 'Show'}</button>
           </div>
         </div>
@@ -101,10 +121,10 @@ export function Builder() {
           try {
             const url = await readImage(file);
             const id = crypto.randomUUID();
-            if (update(s => {
+            change(s => {
               if (!s.sections.some(item => item.id === section.id)) throw new Error('Section no longer exists.');
               return { ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
-            }, 'Image added')) setHistory(old => [...old.slice(-39), state.sections]);
+            }, 'Image added');
           } catch (error) { notify((error as Error).message); }
         }} /></Field>
         <Field label="Background"><select value={section.background} onChange={e => patch(section.id, { background: e.target.value as Section['background'] })}>{backgrounds.map(bg => <option key={bg}>{bg}</option>)}</select></Field>
@@ -113,10 +133,14 @@ export function Builder() {
         <Check label="Visible" value={section.visible} change={visible => patch(section.id, { visible })} />
         <div className="flex flex-wrap gap-2"><button onClick={() => {
           const duplicate = { ...section, id: crypto.randomUUID(), name: section.name + ' copy' };
-          const next = [...state.sections];
-          next.splice(next.indexOf(section) + 1, 0, duplicate);
-          if (change(next)) select(duplicate.id);
-        }}>Duplicate</button><button onClick={() => { if (change(state.sections.filter(item => item.id !== section.id))) select(undefined); }}>Delete</button></div>
+          if (change(s => {
+            const next = [...s.sections];
+            const index = next.findIndex(item => item.id === section.id);
+            if (index < 0) return s;
+            next.splice(index + 1, 0, { ...next[index], id: duplicate.id, name: next[index].name + ' copy' });
+          return { ...s, sections: next };
+          })) select(duplicate.id);
+        }}>Duplicate</button><button onClick={() => { if (change(s => ({ ...s, sections: s.sections.filter(item => item.id !== section.id) }))) select(undefined); }}>Delete</button></div>
       </> : <p className="admin-muted">Select a section to edit.</p>}</section>
     </div>
     {adding && <Dialog title="Add section" close={() => setAdding(false)}><div className="admin-stack">{templates.map(template => <button key={template} onClick={() => add(template)}>{template}</button>)}</div></Dialog>}

@@ -1,3 +1,5 @@
+import type { PricingPlan, PlanMatrixRow } from '@/data/pricing';
+
 export const statuses = ['New', 'Contacted', 'Scheduled', 'Converted', 'Closed'] as const;
 export const regions = ['India', 'Australia'] as const;
 export const categories = ['Images', 'Videos', 'PDF Guides', 'Logos'] as const;
@@ -10,7 +12,7 @@ export type Template = typeof templates[number];
 export interface Lead { id: string; name: string; email: string; company: string; region: Region; source: string; status: Status; notes: string; created: string }
 export interface Asset { id: string; name: string; url: string; category: Category; usage: string; alt: string }
 export interface Section { id: string; template: Template; name: string; badge: string; heading: string; body: string; cta: string; assetId: string; background: typeof backgrounds[number]; align: 'Left' | 'Center'; padding: number; visible: boolean }
-export interface Plan { id: string; name: string; price: string; tagline: string; features: string[]; visible: boolean; featured: boolean }
+export type Plan = PricingPlan;
 export interface Testimonial { id: string; name: string; company: string; quote: string; visible: boolean }
 export interface Faq { id: string; q: string; a: string }
 export interface LanyardSettings {
@@ -26,7 +28,7 @@ export interface LanyardSettings {
 export interface AdminState {
   lanyard: LanyardSettings;
   leads: Lead[]; assets: Asset[]; sections: Section[]; publishedSections: Section[]; publishedAt: string;
-  plans: Plan[]; testimonials: Testimonial[]; faqs: Faq[];
+  plans: Plan[]; planMatrix: PlanMatrixRow[]; testimonials: Testimonial[]; faqs: Faq[];
   hero: { promo: boolean; message: string; headline: string; subheadline: string; primary: string; secondary: string; video: string; guide: string };
-  seo: { title: string; description: string; india: string; australia: string; pixel: string; ga: string; emailAlert: boolean; autoReply: boolean; whatsapp: boolean };
+  seo: { title: string; description: string; email: string; pixel: string; ga: string; emailAlert: boolean; autoReply: boolean; whatsapp: boolean };
 }

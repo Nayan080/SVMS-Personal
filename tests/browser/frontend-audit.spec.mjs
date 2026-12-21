@@ -21,7 +21,7 @@ test('a failed admin save preserves the draft and announces the error inside the
       setItem.call(this, key, value);
     };
   });
-  await page.goto('/segueit-admin-org#bookings');
+  await page.goto('/admin#bookings');
   await page.getByRole('button', { name: 'Add Lead', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add lead' });
   await dialog.getByLabel('Name', { exact: true }).fill('QA Contact');

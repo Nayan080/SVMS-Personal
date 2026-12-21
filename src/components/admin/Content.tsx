@@ -105,7 +105,10 @@ export function Media() {
       </form>
     </Dialog>}
     {remove && <Dialog title="Delete asset?" close={() => setRemove(undefined)}><p className="mb-4">{remove.name} will be removed from the library and canvas.</p><button onClick={() => {
-      if (update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item) }), 'Asset removed')) setRemove(undefined);
+      if (update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
+        publishedSections: s.publishedSections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
+        lanyard: { ...s.lanyard, frontAssetId: s.lanyard.frontAssetId === remove.id ? '' : s.lanyard.frontAssetId,
+          backAssetId: s.lanyard.backAssetId === remove.id ? '' : s.lanyard.backAssetId } }), 'Asset removed')) setRemove(undefined);
     }}>Delete asset</button></Dialog>}
     {copy && <Dialog title="Copy asset URL" close={() => setCopy('')}><Field label="Select and copy this URL"><input readOnly value={copy} onFocus={e => e.currentTarget.select()} /></Field></Dialog>}
   </div>;
@@ -117,13 +120,30 @@ export function PricingEditor() {
     const patch = (next: Partial<typeof plan>) => update(s => ({ ...s, plans: s.plans.map(p => p.id === plan.id ? { ...p, ...next } : next.featured ? { ...p, featured: false } : p) }));
     return <article className="admin-card admin-stack" key={plan.id}><h2>{plan.name || 'Pricing plan'} {plan.featured && <span className="admin-muted text-sm">· Featured</span>}</h2>
       <Input label="Plan name" value={plan.name} change={name => patch({ name })} />
-      <Input label="Price label" value={plan.price} change={price => patch({ price })} />
-      <Input label="Tagline" value={plan.tagline} change={tagline => patch({ tagline })} />
+      <Input label="Price label" value={plan.priceLabel} change={priceLabel => patch({ priceLabel })} />
+      <Input label="Badge" value={plan.badge} change={badge => patch({ badge })} />
+      <Input label="Tagline" value={plan.desc} change={desc => patch({ desc })} />
       <Lines label="Features, one per line" value={plan.features.join('\n')} change={v => patch({ features: v.split('\n') })} />
       <Check label="Show plan" value={plan.visible} change={visible => patch({ visible })} />
       <Check label="Set as Featured" value={plan.featured} change={featured => patch({ featured })} />
     </article>;
-  })}</div>;
+  })}
+    <section className="admin-card admin-stack md:col-span-2">
+      <h2>Plan comparison</h2>
+      {state.planMatrix.map((row, rowIndex) => <fieldset key={row.label} className="grid gap-2 sm:grid-cols-2">
+        <legend>{row.label}</legend>
+        {state.plans.map((plan, column) => <Input key={plan.id} label={plan.name} value={row.vals[column] ?? ''} change={value => update(s => ({
+          ...s,
+          planMatrix: s.planMatrix.map((item, index) => {
+            if (index !== rowIndex) return item;
+            const vals = [...item.vals] as [string, string, string, string];
+            vals[column] = value;
+            return { ...item, vals };
+          }),
+        }))} />)}
+      </fieldset>)}
+    </section>
+  </div>;
 }
 
 export function Feedback() {
@@ -164,14 +184,13 @@ export function Seo() {
   return <div className="grid gap-4 lg:grid-cols-2"><section className="admin-card admin-stack"><h2>Site & SEO</h2>
     <Input label="Meta title" value={seo.title} change={v => change('title', v)} />
     <Lines label="Meta description" value={seo.description} change={v => change('description', v)} />
-    <Input label="India contact email" type="email" value={seo.india} change={v => change('india', v)} />
-    <Input label="Australia contact email" type="email" value={seo.australia} change={v => change('australia', v)} />
-    <Input label="Meta Pixel ID (optional)" value={seo.pixel} change={v => change('pixel', v)} />
-    <Input label="GA4 Measurement ID (optional)" value={seo.ga} change={v => change('ga', v)} />
+    <Input label="Contact email" type="email" value={seo.email} change={v => change('email', v)} />
+    <fieldset disabled className="admin-stack"><legend>Coming with backend</legend><Input label="Meta Pixel ID (optional)" value={seo.pixel} change={v => change('pixel', v)} />
+    <Input label="GA4 Measurement ID (optional)" value={seo.ga} change={v => change('ga', v)} /></fieldset>
   </section><section className="admin-card admin-stack self-start"><h2>Notifications</h2>
-    <p className="admin-muted">Preferences for a future delivery integration.</p>
+    <fieldset disabled className="admin-stack"><legend>Coming with backend</legend>
     <Check label="Email Alert on New Booking" value={seo.emailAlert} change={v => change('emailAlert', v)} />
     <Check label="Visitor Auto-Reply Email" value={seo.autoReply} change={v => change('autoReply', v)} />
-    <Check label="WhatsApp Notification" value={seo.whatsapp} change={v => change('whatsapp', v)} />
+    <Check label="WhatsApp Notification" value={seo.whatsapp} change={v => change('whatsapp', v)} /></fieldset>
   </section></div>;
 }

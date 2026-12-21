@@ -64,7 +64,7 @@ test('streams mocked multi-turn responses and confirms availability only after s
   });
   assert.equal((await chat.GET(statusRequest).json()).status, 'ready');
   const response = await chat.POST(request({ messages: replay }));
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('cache-control'), 'no-store, no-cache, no-transform');
   assert.deepEqual(await events(response), [{ text: 'Synthetic ' }, { text: 'response' }, { done: true }]);
   assert.equal((await chat.GET(statusRequest).json()).status, 'online');
 });

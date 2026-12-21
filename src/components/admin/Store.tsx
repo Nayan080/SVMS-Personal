@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { adminSeed } from '@/data/adminSeed';
 import type { AdminState } from '@/types/admin';
+import { adminStorageKey } from '@/data/lanyard';
 import { adminStorage } from './storage';
 
 const Context = createContext<{ state: AdminState; update: (fn: (previous: AdminState) => AdminState, notice?: string) => boolean; notify: (message: string) => void; notice: string } | null>(null);
@@ -16,7 +17,7 @@ export function AdminStore({ children }: { children: ReactNode }) {
       setReady(true);
     }
     function onStorage(event: StorageEvent) {
-      if (event.storageArea === localStorage) readWorkspace();
+      if (event.storageArea === localStorage && (event.key === adminStorageKey || event.key === null)) readWorkspace();
     }
     const timer = setTimeout(readWorkspace, 0);
     window.addEventListener('storage', onStorage);
