@@ -1028,3 +1028,18 @@ html[data-motion='reduce'].motion-ready [data-reveal],
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Loading surfaces share the page palette and keep their box during animation. */
+.svms-skeleton {
+  background: var(--color-bg-tertiary);
+  animation: svms-skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes svms-skeleton-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svms-skeleton { animation: none; }
+}

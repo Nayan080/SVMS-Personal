@@ -1,9 +1,17 @@
 'use client';
 import { useState } from 'react';
-import { CartesianGrid, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '../Skeleton';
 import { regions, statuses, type Lead, type Region, type Status } from '@/types/admin';
 import { useAdmin } from './Store';
 import { Dialog, Field, Input, Lines, Pills } from './UI';
+
+const TrendChart = dynamic(() => import('./LeadCharts').then(module => module.TrendChart), {
+  loading: () => <Skeleton label="Loading demo request chart" className="h-full rounded-lg" />,
+});
+const SourcesChart = dynamic(() => import('./LeadCharts').then(module => module.SourcesChart), {
+  loading: () => <Skeleton label="Loading lead sources chart" className="h-full rounded-lg" />,
+});
 
 export function LeadDialog({ lead, close }: { lead?: Lead; close: () => void }) {
   const { update, notify } = useAdmin();
@@ -70,8 +78,8 @@ export function Leads({ region, overview }: { region: Region | 'All Regions'; ov
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[['New Demo Requests', regional.filter(l => l.status === 'New').length], ['Demos Scheduled', regional.filter(l => l.status === 'Scheduled').length], ['Converted to Trial', regional.filter(l => l.status === 'Converted').length], ['Promo Banner', state.hero.promo ? 'Active' : 'Off']].map(([label, value]) =>
         <article className="admin-card" key={label}><p className="admin-muted text-sm">{label}</p><p className="mt-2 text-2xl font-bold">{value}</p></article>)}</div>
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <article className="admin-card min-w-0"><h2>Demo requests · last 7 days</h2><p className="admin-muted text-sm">India · orange / Australia · blue</p><div className="h-56"><ResponsiveContainer width="100%" height="100%"><LineChart data={trend}><CartesianGrid stroke="var(--color-border-light)" vertical={false} /><XAxis dataKey="day" tick={{ fill: 'var(--color-text-muted)' }} /><YAxis allowDecimals={false} width={30} tick={{ fill: 'var(--color-text-muted)' }} /><Tooltip contentStyle={{ background: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)' }} /><Line dataKey="India" stroke="#fc6a02" strokeWidth={2} /><Line dataKey="Australia" stroke="#1a6aff" strokeWidth={2} /></LineChart></ResponsiveContainer></div></article>
-        <article className="admin-card min-w-0"><h2>Lead sources</h2><div className="h-56">{sources.length ? <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={sources} dataKey="value" nameKey="name" innerRadius="52%" outerRadius="78%" label /><Tooltip contentStyle={{ background: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)' }} /></PieChart></ResponsiveContainer> : <p className="admin-muted pt-8">Lead sources appear after you add bookings.</p>}</div></article>
+        <article className="admin-card min-w-0"><h2>Demo requests · last 7 days</h2><p className="admin-muted text-sm">India · orange / Australia · blue</p><div className="h-56"><TrendChart trend={trend} /></div></article>
+        <article className="admin-card min-w-0"><h2>Lead sources</h2><div className="h-56">{sources.length ? <SourcesChart sources={sources} /> : <p className="admin-muted pt-8">Lead sources appear after you add bookings.</p>}</div></article>
       </div>
       <article className="admin-card"><h2>Follow Up Needed</h2>{regional.filter(l => l.status === 'New' || l.status === 'Contacted').slice(0, 5).map(l => <div className="flex flex-wrap items-center gap-2 border-t py-2" key={l.id}><span className="mr-auto min-w-0 break-all">{l.name} · {l.region}</span>{l.status === 'New' && <button onClick={() => status(l.id, 'Contacted')}>Mark Contacted</button>}<button onClick={() => status(l.id, 'Scheduled')}>Mark Scheduled</button></div>)}{!regional.some(l => l.status === 'New' || l.status === 'Contacted') && <p className="admin-muted">No leads need follow-up.</p>}</article>
     </>}
