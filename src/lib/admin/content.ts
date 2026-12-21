@@ -21,7 +21,7 @@ export const adminContent = z.strictObject({
     assetId: text, background: z.enum(backgrounds), align: z.enum(['Left', 'Center']), padding: z.number().int().min(0).max(96), visible: flag,
   })).max(100),
   plans: z.array(z.strictObject({ id: z.enum(['trial', 'staff', 'vms', 'combined']), name: text, badge: text, desc: text, priceLabel: text, features: z.array(text).max(50), visible: flag, featured: flag })).max(25),
-  planMatrix: z.array(z.strictObject({ label: text, vals: z.tuple([text, text, text, text]) })).max(100),
+  planMatrix: z.array(z.strictObject({ label: text, vals: z.tuple([text, text, text, text]).readonly() })).max(100),
   testimonials: z.array(z.strictObject({ id, name: text, company: text, quote: text, visible: flag })).max(150),
   faqs: z.array(z.strictObject({ id, q: text, a: text })).max(150),
   hero: z.strictObject({ promo: flag, message: text, headline: text, subheadline: text, primary: text, secondary: text, video: assetUrl.or(z.literal('')), guide: text }),
