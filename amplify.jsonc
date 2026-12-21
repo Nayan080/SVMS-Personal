@@ -4,5 +4,14 @@
     "install": "pnpm install --frozen-lockfile",
     "build": "pnpm dlx @aws-amplifygen3/adapter-nextjs@1.1.0",
     "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "SegueVisit Marketing CMS",
+      "emailAndPassword": {
+        "enabled": true,
+        "disableSignUp": true
+      }
+    }
   }
 }
