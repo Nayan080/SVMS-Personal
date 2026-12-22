@@ -10,7 +10,7 @@ const fixture = new URL('./fixtures/admin-upstreams.mjs', import.meta.url).href;
 
 async function against(port, enabled, verify) {
   const base = 'http://127.0.0.1:' + port;
-  const env = { ...process.env, ENABLE_ADMIN_PANEL:'false', TURNSTILE_SECRET_KEY:'', CRM_WEBHOOK_URL:'', SVMS_RUN_ADMIN_HTTP_FIXTURE:enabled ? '1' : '0' };
+  const env = { ...process.env, ENABLE_ADMIN_PANEL:'false', LEAD_EMAIL_ENABLED:'false', CRM_WEBHOOK_URL:'', SVMS_RUN_ADMIN_HTTP_FIXTURE:enabled ? '1' : '0' };
   try {
     await fetch(base, {signal:AbortSignal.timeout(1000)});
     throw new Error('Fixture port already in use: ' + port);

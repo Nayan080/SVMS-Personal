@@ -4,8 +4,8 @@
 
 When a visitor submits the **Book a Demo** form (`/` or `/demo`), `POST /api/leads` executes the following sequence:
 
-1. **Request & Content Validation**: Verifies `application/json`, body size (`<= 16 KiB`), and Zod schema (`leadRequest` + `turnstileToken`).
-2. **Rate Limiting & Bot Protection**: Checks Upstash Redis rate limiting (`leadRetryAfter`) and Cloudflare Turnstile (`verifyLeadChallenge`).
+1. **Request & Content Validation**: Verifies `application/json`, body size (`<= 16 KiB`), and Zod schema (`leadRequest` + `honeypot field`).
+2. **Rate Limiting & Bot Protection**: Checks Upstash Redis rate limiting (`leadRetryAfter`) and rejects a populated honeypot field.
 3. **Idempotency Claim**: Claims the submission in Upstash Redis (`claimLead(requestId, fingerprint)`), rejecting conflicting payloads (`409`) and replaying already-accepted submissions (`200`) without resending.
 4. **Primary Delivery**:
    - If `CRM_WEBHOOK_URL` is configured, sends the CRM webhook.
@@ -82,7 +82,7 @@ All ZeptoMail credentials are strictly server-side (never `NEXT_PUBLIC_*`):
 - **Mocked Node tests**: `npm test` runs `tests/zeptomail-leads.test.mjs` using mocked `fetch` responses and synthetic customer data.
 - **Live testing (when approved)**:
   1. Set `LEAD_EMAIL_ENABLED=true` and populate `ZEPTOMAIL_*` and `LEAD_EMAIL_*` in `.env.local`.
-  2. Submit the Book a Demo form on `/demo` with a valid Turnstile token.
+  2. Submit the Book a Demo form on `/demo`.
   3. Verify both emails arrive separately with expected `From`, `To`, `Reply-To`, and `Enquiry Reference`.
 
 ## 9. Production Configuration & Rollback

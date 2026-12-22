@@ -21,6 +21,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
   const [success, setSuccess] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [challengeRevision, setChallengeRevision] = useState(0);
+  const verificationEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submission = useRef<{ fingerprint: string; id: string } | null>(null);
   const activeRequest = useRef<AbortController | null>(null);
@@ -74,7 +75,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
 
     const body = {
       sourcePage: isHome ? '/' : '/demo',
-      fullName: String(fd.get('fullName') || ''),
+      fullName: String(fd.get('fullName') || '').trim(),
       workEmail: String(fd.get('workEmail') || '').trim(),
       phone: String(fd.get('phone') || '').trim() || undefined,
       companyName: String(fd.get('companyName') || '').trim() || undefined,
@@ -91,7 +92,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       return;
     }
 
-    if (!turnstileToken) {
+    if (verificationEnabled && !turnstileToken) {
       focusFeedback.current = true;
       setError('Complete security verification below before submitting, or use the email link.');
       return;
@@ -110,7 +111,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...details, requestId: submission.current.id, turnstileToken }),
+        body: JSON.stringify({ ...details, requestId: submission.current.id, website: String(fd.get('website') ?? ''), turnstileToken: turnstileToken || undefined }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
@@ -282,12 +283,16 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         <Link href="/terms-and-conditions" className="underline hover:text-ink-950">Terms</Link>.
       </p>
 
-      <LeadChallenge key={challengeRevision} id={`lead-submit-help-${variant}`} onToken={setTurnstileToken} />
+
+      <div hidden>
+        <label>Leave this field blank <input name="website" autoComplete="off" tabIndex={-1} /></label>
+      </div>
+      {verificationEnabled && <LeadChallenge key={challengeRevision} id={`lead-submit-help-${variant}`} onToken={setTurnstileToken} />}
 
       <button
         type="submit"
         disabled={submitting}
-        aria-describedby={`lead-submit-help-${variant}`}
+        aria-describedby={verificationEnabled ? `lead-submit-help-${variant}` : undefined}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-primary-segue py-3 text-sm font-semibold disabled:opacity-60 transition-colors shadow-sm"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}

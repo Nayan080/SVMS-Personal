@@ -22,9 +22,9 @@ const PinCluster = dynamic(() => import('./PinCluster'), { ssr: false, loading: 
 
 const stages = [
   { id: 'v1-foundation', name: 'V1 Foundation', date: 'Aug–Dec 2025', color: '#5e97ff', badge: '1 → 4 Core Flows', icon: <Layers3 size={19} />, subtitle: 'Started as a focused reception form for check-ins, host meetings, and basic staff attendance.', highlights: ['Digital visitor check-in/check-out API', 'Organization, Department & Staff directories', 'Staff attendance & remote punch-ins', 'Bulk CSV imports & Excel exports'] },
-  { id: 'v1-ui', name: 'V1 UI', date: 'Mar 2026 · V1 Live', color: '#10b981', badge: 'V1 Product Views', icon: <Monitor size={19} />, subtitle: 'The V1 product brought organization analytics, staff roles, departments, and reception device accounts together.', highlights: ['Dashboard with departments, employees, visits and pending counts', 'Staff directory with roles, filters and Excel attendance export', 'Departments and standardized Reasons of Visit setup', 'Reception device accounts secured with a secret code'] },
+  { id: 'v1-ui', name: 'V1 UI', date: 'Mar 2026 · V1 Live', color: '#1251cc', badge: 'V1 Product Views', icon: <Monitor size={19} />, subtitle: 'The V1 product brought organization analytics, staff roles, departments, and reception device accounts together.', highlights: ['Dashboard with departments, employees, visits and pending counts', 'Staff directory with roles, filters and Excel attendance export', 'Departments and standardized Reasons of Visit setup', 'Reception device accounts secured with a secret code'] },
   { id: 'v2', name: 'V2', date: 'Aug–Nov 2026', color: '#fc6a02', badge: '121 App Pages', icon: <Network size={19} />, subtitle: 'Complete architectural rebuild into a multi-tenant platform with self-service kiosks and workforce time tracking.', highlights: ['Multi-tenant Org, Location & RBAC architecture', 'Modern Web V2 portal with audit logs & self-cancel', 'Self-service QR, PIN & badge kiosk check-ins', 'Shift scheduling, holidays & payroll locks'] },
-  { id: 'v2-ui', name: 'V2 UI', date: 'Dec 2026', color: '#a855f7', badge: '39 V2 Modules', icon: <PanelsTopLeft size={19} />, subtitle: 'Expanded beyond the front desk into a unified modern UI covering employee lifecycle, assets, and talent.', highlights: ['HR Profiles, Leave & Shift Change approvals', 'New Joiner Onboarding & Offboarding exits', 'QR-tracked Company Assets & audits', 'Recruitment, KRAs, 360° feedback & PIPs'] },
+  { id: 'v2-ui', name: 'V2 UI', date: 'Dec 2026', color: '#c94001', badge: '39 V2 Modules', icon: <PanelsTopLeft size={19} />, subtitle: 'Expanded beyond the front desk into a unified modern UI covering employee lifecycle, assets, and talent.', highlights: ['HR Profiles, Leave & Shift Change approvals', 'New Joiner Onboarding & Offboarding exits', 'QR-tracked Company Assets & audits', 'Recruitment, KRAs, 360° feedback & PIPs'] },
 ] as const;
 
 type Stage = typeof stages[number];
@@ -92,35 +92,35 @@ function Gallery({ images, active }: { images: Screenshot[]; active: boolean }) 
     {!active ? <div className="growth-gallery-reserve" aria-hidden="true" /> : nearby ? <PinCluster pins={pins} value={image.src} defaultValue={image.src} onChange={setSelected}
       open={expanded} onOpenChange={setExpanded} radius={68} pinSize={44}
       ariaLabel="Product screenshots" className="growth-pin-gallery" showLines={false} showDetails={false}
-      surfaceColor="#19191b" inkColor="#fafafa">
+      surfaceColor="var(--color-bg-elevated)" inkColor="var(--color-text-primary)">
       <ScreenshotPreview key={image.src} image={image} />
     </PinCluster> : <GallerySkeleton />}
-    <Caption className="mt-3 grid items-start gap-2 text-sm text-zinc-300 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <Caption className="mt-3 grid items-start gap-2 text-sm text-ink-600 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div className="grid min-w-0" aria-live="polite">
         {images.map(item => (
           <span key={item.src} aria-hidden={item !== image} className={`col-start-1 row-start-1 ${item === image ? '' : 'invisible'}`}>{item.caption}</span>
         ))}
       </div>
-      <a href={image.src} target="_blank" rel="noreferrer" className="w-fit text-blue-300 underline underline-offset-4">Open full screenshot</a>
+      <a href={image.src} target="_blank" rel="noreferrer" className="w-fit font-semibold text-brand-700 underline underline-offset-4">Open full screenshot</a>
     </Caption>
   </Frame>;
 }
 
 function Preview({ stage, active }: { stage: Stage; active: boolean }) {
-  const card = 'min-w-0 rounded-xl border border-zinc-700 bg-[#17171c] p-4';
-  const tile = 'rounded-lg bg-[#111115] px-3 py-2 text-sm text-zinc-200';
+  const card = 'min-w-0 rounded-xl border border-brand-100 bg-surface-100 p-4';
+  const tile = 'rounded-lg bg-white px-3 py-2 text-sm text-ink-600';
   if (stage.id === 'v1-ui') return v1Screenshots.length ? <Gallery key={stage.id} images={v1Screenshots} active={active} /> : (
     <div className={card}>
       <h4 className="font-semibold">V1 product views</h4>
-      <p className="mt-2 text-sm text-zinc-300">See the original dashboard, staff directory, department setup, and device accounts on the SegueVisit site.</p>
-      <a className="mt-4 inline-block rounded-lg border border-zinc-600 px-3 py-2 text-sm font-semibold text-blue-300 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2" href="https://www.seguevisit.com/">View original V1 screenshots</a>
+      <p className="mt-2 text-sm text-ink-600">See the original dashboard, staff directory, department setup, and device accounts on the SegueVisit site.</p>
+      <a className="mt-4 inline-block rounded-lg border border-brand-200 px-3 py-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2" href="https://www.seguevisit.com/">View original V1 screenshots</a>
     </div>
   );
   if (stage.id === 'v2-ui') return v2Screenshots.length ? <Gallery key={stage.id} images={v2Screenshots} active={active} /> : (
     <div className={card}>
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Module preview</p>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-500">Module preview</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{['Visitor & Kiosks', 'Attendance & Shifts', 'Leave Management', 'Onboarding & Exits', 'QR Asset Audits', 'Talent & Perf'].map(label => <div className={tile} key={label}>{label}</div>)}</div>
-      <p className="mt-3 rounded-lg border border-purple-400/30 p-3 text-sm text-purple-200">Careers Portal + 360° Performance Reviews — Live in V2</p>
+      <p className="mt-3 rounded-lg border border-brand-200 p-3 text-sm text-brand-700">Careers Portal + 360° Performance Reviews — Live in V2</p>
     </div>
   );
   return (
@@ -142,7 +142,7 @@ export function GrowthTree() {
   return (
     <div className="mt-8 grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <div className="mx-auto w-full max-w-[380px]"><AgentRelay agents={agents} label="SVMS Core" width={380} spacing={12} duration={720} value={selectedId} onChange={setSelectedId} /></div>
-      <article className="grid min-w-0 rounded-2xl border border-zinc-700 bg-[#111115] p-4 sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 0 0, #1a6aff22, transparent 50%), radial-gradient(circle at 100% 100%, #fc6a021b, transparent 48%), radial-gradient(#ffffff16 1px, transparent 1px)', backgroundSize: 'auto, auto, 14px 14px' }}>
+      <article className="grid min-w-0 rounded-2xl border border-brand-100 bg-white p-4 shadow-sm sm:p-6">
         <p className="sr-only" role="status">{stages.find(stage => stage.id === selectedId)?.name} preview selected</p>
         {/* The four previews share a grid cell sized by the tallest preview. */}
         {stages.map(stage => {
@@ -151,14 +151,14 @@ export function GrowthTree() {
             <div key={stage.id} aria-hidden={!active} inert={!active}
               className={`col-start-1 row-start-1 flex min-w-0 flex-col ${active ? '' : 'invisible'}`}>
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-zinc-300">{stage.date}</span><span className="text-xs font-semibold uppercase tracking-wider text-[#ff8a3d]">{stage.badge}</span></div>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-ink-600">{stage.date}</span><span className="text-xs font-semibold uppercase tracking-wider text-brand-700">{stage.badge}</span></div>
                 <h3 className="mt-3 text-2xl font-bold">{stage.name}</h3>
-                <p className="mb-5 mt-2 text-sm text-zinc-300">{stage.subtitle}</p>
+                <p className="mb-5 mt-2 text-sm text-ink-600">{stage.subtitle}</p>
               </div>
               <div className={stage.id === 'v1-foundation' || stage.id === 'v2' ? 'my-auto' : undefined}>
                 <Preview stage={stage} active={active} />
               </div>
-              <ul className="mt-5 grid gap-3 text-sm text-zinc-200 sm:grid-cols-2">{stage.highlights.map(item => <li key={item} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0" style={{ color: stage.color }} aria-hidden="true" />{item}</li>)}</ul>
+              <ul className="mt-5 grid gap-3 text-sm text-ink-600 sm:grid-cols-2">{stage.highlights.map(item => <li key={item} className="flex items-start gap-2"><Check size={16} className="mt-0.5 shrink-0" style={{ color: stage.color }} aria-hidden="true" />{item}</li>)}</ul>
             </div>
           );
         })}

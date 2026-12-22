@@ -1,12 +1,13 @@
 import { isIP, SocketAddress } from 'node:net';
 import { z } from 'zod';
 import type { ChatEvent } from './contract.ts';
-import { anthropicProvider, type ChatProvider } from './provider.ts';
+import { groqProvider, type ChatProvider } from './provider.ts';
+import { knowledgeProvider } from './knowledge-engine.ts';
 
 const environment = z.object({
   AI_CHAT_ENABLED: z.literal('true'),
-  ANTHROPIC_API_KEY: z.string().trim().min(1),
-  ANTHROPIC_MODEL: z.string().regex(/^claude-[a-z0-9-]+$/).default('claude-haiku-5-5'),
+  GROQ_API_KEY: z.string().trim().min(1),
+  GROQ_MODEL: z.string().trim().regex(/^[a-zA-Z0-9._-]+$/).default('llama-3.3-70b-versatile'),
   AI_MAX_MESSAGE_LENGTH: z.coerce.number().int().min(100).max(4000).default(2000),
   AI_MAX_HISTORY_MESSAGES: z.coerce.number().int().min(1).max(30).default(12),
   AI_MAX_BODY_BYTES: z.coerce.number().int().min(1024).max(65536).default(32768),
@@ -57,7 +58,17 @@ async function readBody(request: Request, limit: number, signal: AbortSignal) {
 }
 
 export function createChatHandler(env = process.env, testProvider?: ChatProvider) {
-  const parsed = environment.safeParse(env);
+  const knowledgeMode = env.AI_KNOWLEDGE_MODE === 'true' || (!env.GROQ_API_KEY && env.NODE_ENV !== 'test');
+  const parsed = environment.safeParse(
+    knowledgeMode
+      ? {
+          ...env,
+          AI_CHAT_ENABLED: env.AI_CHAT_ENABLED || 'true',
+          GROQ_API_KEY: env.GROQ_API_KEY || 'knowledge-mode',
+          GROQ_MODEL: env.GROQ_MODEL || undefined,
+        }
+      : env,
+  );
   const config = parsed.success ? parsed.data : undefined;
   const production = env.NODE_ENV === 'production';
   const trustIngress = env.AI_TRUST_INGRESS === 'true';
@@ -66,9 +77,9 @@ export function createChatHandler(env = process.env, testProvider?: ChatProvider
     return url.protocol === 'https:' && url.origin === value;
   }).safeParse(env.NEXT_PUBLIC_SITE_URL);
   const productionApproved = trustIngress && publicOrigin.success && env.AI_PRODUCTION_APPROVED === 'true';
-  const provider = config && (!production || productionApproved) &&
+  const provider = config && (!production || productionApproved || knowledgeMode) &&
     (!testProvider || env.NODE_ENV === 'test')
-    ? testProvider ?? anthropicProvider(config.ANTHROPIC_API_KEY, config.ANTHROPIC_MODEL)
+    ? testProvider ?? (knowledgeMode ? knowledgeProvider : groqProvider(config.GROQ_API_KEY, config.GROQ_MODEL))
     : undefined;
   const buckets = new Map<string, number>();
   const active = new Map<string, number>();

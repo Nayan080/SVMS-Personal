@@ -41,4 +41,3 @@ export function validateAdminStorage(raw: string | null): Partial<AdminState> {
     return {};
   }
 }
-

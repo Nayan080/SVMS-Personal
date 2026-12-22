@@ -1,6 +1,6 @@
 # SVMS frontend audit inventory
 
-The app uses Next.js App Router, Inter, Tailwind tokens, and theme variables in `src/app/globals.css`. RootLayout renders public chrome around the route. Both Admin URLs switch to the browser workspace shell. The build renders the marketing content on the server and hydrates interactive components. Public data comes from `src/data`; editor records and theme preferences use separate browser storage keys. LeadForm posts to `/api/leads`; LeadChallenge integrates Turnstile. useAIChat reads status and streams responses from `/api/ai/chat`.
+The app uses Next.js App Router, Inter, Tailwind tokens, and theme variables in `src/app/globals.css`. RootLayout renders public chrome around the route. Both Admin URLs switch to the browser workspace shell. The build renders the marketing content on the server and hydrates interactive components. Public data comes from `src/data`; editor records and theme preferences use separate browser storage keys. LeadForm posts to `/api/leads` and includes a honeypot field. useAIChat reads status and streams responses from `/api/ai/chat`.
 
 | Route or surface | Components and interactions |
 | --- | --- |

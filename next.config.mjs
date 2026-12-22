@@ -3,6 +3,7 @@ import { getIndexingConfig } from './src/lib/indexing.mjs';
 
 /** @type {import('next').NextConfig} */
 const isDev = process.env.NODE_ENV === 'development';
+const turnstileSource = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ? ' https://challenges.cloudflare.com' : '';
 
 const { indexable } = getIndexingConfig();
 
@@ -35,13 +36,13 @@ const securityHeaders = [
     key: 'Content-Security-Policy',
     value: [
       "default-src 'self'",
-      isDev ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com" : "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}${turnstileSource}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https:",
       "font-src 'self' data:",
       mediaSourcePolicy,
-      "connect-src 'self' https://challenges.cloudflare.com",
-      "frame-src https://challenges.cloudflare.com",
+      `connect-src 'self'${turnstileSource}`,
+      `frame-src 'self'${turnstileSource}`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",

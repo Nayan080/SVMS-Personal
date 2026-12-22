@@ -55,7 +55,7 @@ for (const [width, height] of [[375, 812], [1440, 900]]) {
         posts++;
         expect(route.request().method()).toBe('POST');
         expect(route.request().postDataJSON()).toMatchObject({
-          fullName: 'Jordan Example', workEmail: 'jordan@example.test', sourcePage: path, turnstileToken: 'fixture-token',
+          fullName: 'Jordan Example', workEmail: 'jordan@example.test', sourcePage: path, website: '', ...(configured ? { turnstileToken: 'fixture-token' } : {}),
         });
         await route.fulfill({ status: 201, json: { ok: true, forwarded: true } });
       });
@@ -65,7 +65,7 @@ for (const [width, height] of [[375, 812], [1440, 900]]) {
       const form = page.locator('form').filter({ has: submit });
       const name = form.locator('[name="fullName"]');
       const email = form.locator('[name="workEmail"]');
-      await expect(form.getByText(configured ? /could not complete/ : /Online verification is unavailable/)).toBeVisible();
+      if (configured) await expect(form.getByText(/could not complete/)).toBeVisible();
       await expectUnobstructed(submit);
       await submit.click();
       await expect(name).toBeFocused();
@@ -74,16 +74,13 @@ for (const [width, height] of [[375, 812], [1440, 900]]) {
 
       await name.fill('Jordan Example');
       await email.fill('jordan@example.test');
-      await submit.click();
-      await expect(form.getByRole('alert')).toContainText('Complete security verification');
-      expect(posts).toBe(0);
-
-      if (!configured) {
-        await expect(form.getByRole('link', { name: 'Email a demo request instead' })).toHaveAttribute('href', /^mailto:/);
-        return;
+      if (configured) {
+        await submit.click();
+        await expect(form.getByRole('alert')).toContainText('Complete security verification');
+        expect(posts).toBe(0);
+        await form.getByRole('button', { name: 'Retry verification' }).click();
+        await expect(form.getByText('Security verification complete.')).toBeVisible();
       }
-      await form.getByRole('button', { name: 'Retry verification' }).click();
-      await expect(form.getByText('Security verification complete.')).toBeVisible();
       const request = page.waitForRequest(r => r.url().endsWith('/api/leads') && r.method() === 'POST');
       await submit.click();
       await request;

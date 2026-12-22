@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-lg font-bold text-ink-950">2. Information we handle</h2>
             <ul className="list-disc pl-5 space-y-1.5">
               <li><strong>Website inquiries.</strong> When you request a demo or contact us, we receive your name, work email, and any details you choose to provide, such as your phone number, organization, office count, address, or message. We use this information to respond to your request and follow up about the inquiry.</li>
-              <li><strong>Form security.</strong> The website uses Cloudflare Turnstile to check submissions and a shared rate limiter to prevent abuse. Verified inquiries are sent to our CRM.</li>
+              <li><strong>Form security.</strong> The website uses a honeypot and shared rate limiting to prevent abuse. Inquiries are sent through our configured delivery providers.</li>
               <li><strong>Visitor and staff records.</strong> Depending on the customer&rsquo;s deployment, SegueVisit may process visitor contact and check-in details, photographs, host decisions, staff identifiers, and attendance records.</li>
               <li><strong>Website simulator.</strong> The public kiosk simulator keeps demonstration entries in browser memory and resets on reload. Please use sample information when trying it.</li>
             </ul>

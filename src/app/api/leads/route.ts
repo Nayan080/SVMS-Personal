@@ -7,7 +7,8 @@ import { buildCustomerConfirmationEmail, buildOwnerLeadNotificationEmail } from 
 import { claimLead, finishLead, leadClientIp, leadRetryAfter, releaseLead, verifyLeadChallenge } from './protection.ts';
 
 const schema = leadRequest.extend({
-  turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
+  website: z.literal('', 'Invalid submission.').optional(),
+  turnstileToken: z.string().trim().min(1).max(2048).optional(),
 }).strict();
 const maxBodyBytes = 16 * 1024;
 const unavailable = 'The demo request form is temporarily unavailable. Please email info@segueit.com.';
@@ -58,14 +59,16 @@ export async function POST(request: Request) {
     }
   }
 
-  if (!storage && (process.env.NODE_ENV === 'production' || process.env.ENABLE_ADMIN_PANEL === 'true'
+  if (!storage && (process.env.ENABLE_ADMIN_PANEL === 'true'
     || process.env.ADMIN_BACKEND_MODE === 'docker-local')) return error(unavailable, 503);
 
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && !secret) return error(unavailable, 503);
+
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
   const crmEnabled = Boolean(webhookUrl);
   const zeptoState = getZeptoMailConfig();
-  if (!secret || (!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
+  if ((!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
     return error(unavailable, 503);
   }
   if (webhookUrl) {
@@ -99,11 +102,10 @@ export async function POST(request: Request) {
       fieldErrors: parsed.error.flatten().fieldErrors,
     }, { status: 400 });
   }
-
-  const { requestId, turnstileToken, ...data } = parsed.data;
+  const { requestId, website: _website, turnstileToken, ...data } = parsed.data;
   const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex');
   try {
-    if (!await verifyLeadChallenge(secret, turnstileToken)) {
+    if (secret && (!turnstileToken || !await verifyLeadChallenge(secret, turnstileToken))) {
       return error('Verification failed or expired. Please complete the new check and try again.', 400);
     }
     const state = await claimLead(requestId, fingerprint);
