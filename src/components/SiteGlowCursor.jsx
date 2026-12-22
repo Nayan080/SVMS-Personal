@@ -23,14 +23,7 @@ export function SiteGlowCursor() {
   return (
     <GlowCursor
       aria-hidden="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        width: '100vw',
-        height: '100vh',
-        pointerEvents: 'none',
-        zIndex: 30,
-      }}
+      className="site-glow-cursor"
       color="#fc6a02"
       secondaryColor="#1a6aff"
       intensity={0.7}

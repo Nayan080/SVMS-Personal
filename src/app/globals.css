@@ -828,16 +828,21 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   --seguev-accent: #ff8a3d;
 }
 
-/* Keep one viewport-sized decoration behind the page bands and controls. */
+/* Body surface, viewport effects, then the app content stacking context. */
 .site-shell {
   isolation: isolate;
 }
 
-.site-particles {
+.site-shell > :is(.site-particles, .site-glow-cursor) {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  width: auto;
+  height: auto;
+  z-index: 0;
   pointer-events: none;
+}
+
+.site-particles {
   opacity: 0.58;
 }
 
@@ -845,13 +850,13 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   opacity: 0.78;
 }
 
-.site-shell:has(> .site-particles) > main.bg-surface-50,
-.site-shell:has(> .site-particles) > main > section.bg-surface-50 {
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main.bg-surface-50,
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main > section.bg-surface-50 {
   background-color: color-mix(in srgb, var(--color-bg-primary) 70%, transparent) !important;
 }
 
-.site-shell:has(> .site-particles) > main > section.bg-surface-100,
-.site-shell:has(> .site-particles) > .segue-footer {
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main > section.bg-surface-100,
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > .segue-footer {
   background-color: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent) !important;
 }
 

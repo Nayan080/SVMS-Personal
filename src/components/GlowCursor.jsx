@@ -310,7 +310,6 @@ const GlowCursor = ({
   clickBurst = true,
   quality = 'high',
   theme = 'dark',
-  blendMode,
   maxDevicePixelRatio = 2,
   enabled = true,
   children,
@@ -942,11 +941,10 @@ const GlowCursor = ({
     };
   }, []);
 
-  const mode = blendMode ?? (theme === 'light' ? 'normal' : 'screen');
 
   return (
     <div ref={containerRef} className={`glow-cursor${className ? ` ${className}` : ''}`} style={style} {...rest}>
-      <canvas ref={canvasRef} className="glow-cursor__canvas" style={{ mixBlendMode: mode }} aria-hidden="true" />
+      <canvas ref={canvasRef} className="glow-cursor__canvas" aria-hidden="true" />
       {children && <div className="glow-cursor__content">{children}</div>}
     </div>
   );
