@@ -7,7 +7,7 @@ export function Footer({ email = SITE.email }: { email?: string }) {
   return (
     <footer className="mt-auto segue-footer">
       <div className="segue-footer-border" aria-hidden="true" />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-block focus:outline-none">
@@ -22,7 +22,7 @@ export function Footer({ email = SITE.email }: { email?: string }) {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label="SegueIT on LinkedIn"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white border border-brand-100 text-ink-800 hover:text-brand-500 hover:border-brand-500 transition-colors"
+                className="inline-flex h-11 w-11 items-center sm:h-9 sm:w-9 justify-center rounded-full bg-white border border-brand-100 text-ink-800 hover:text-brand-500 hover:border-brand-500 transition-colors"
               >
                 <Linkedin className="w-4 h-4" />
               </a>
@@ -31,7 +31,7 @@ export function Footer({ email = SITE.email }: { email?: string }) {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label="SegueIT on Instagram"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white border border-brand-100 text-ink-800 hover:text-brand-500 hover:border-brand-500 transition-colors"
+                className="inline-flex h-11 w-11 items-center sm:h-9 sm:w-9 justify-center rounded-full bg-white border border-brand-100 text-ink-800 hover:text-brand-500 hover:border-brand-500 transition-colors"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -71,8 +71,8 @@ export function Footer({ email = SITE.email }: { email?: string }) {
               ))}
               <li className="pt-1">
                 <a href={`mailto:${email}`} className="inline-flex items-center gap-2 hover:text-brand-500 transition-colors">
-                  <Mail className="w-3.5 h-3.5 text-brand-500" />
-                  {email}
+                  <Mail className="w-3.5 h-3.5 shrink-0 text-brand-500" />
+                  <span className="[overflow-wrap:anywhere]">{email}</span>
                 </a>
               </li>
             </ul>

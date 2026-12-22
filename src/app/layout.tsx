@@ -63,11 +63,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     '--home-hero-duration': `${entrance.heroDuration}ms`,
     '--home-word-stagger': `${entrance.wordStagger}ms`,
     '--home-group-stagger': `${entrance.groupStagger}ms`,
-  } as React.CSSProperties;
+  };
+  const entranceCss = `.site-shell{${Object.entries(entranceStyles).map(([name, value]) => `${name}:${value}`).join(';')}}`;
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body style={entranceStyles} className="site-shell font-sans min-h-screen selection:bg-brand-100 selection:text-brand-700">
+      <body className="site-shell font-sans min-h-screen selection:bg-brand-100 selection:text-brand-700">
+        <style>{entranceCss}</style>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript + introBootstrap }} />
         <script
           type="application/ld+json"

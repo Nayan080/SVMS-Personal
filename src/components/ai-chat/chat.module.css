@@ -144,7 +144,7 @@
   font-size: 1rem;
 }
 .composer textarea::placeholder { color: var(--chat-muted); }
-.send { width: 36px; height: 36px; background: #276da6; }
+.send { flex: none; width: 44px; height: 44px; background: #276da6; }
 .send:hover:enabled { background: #367fb7; }
 .send:disabled { opacity: .5; }
 .privacy { margin-top: .4rem; color: var(--chat-muted); font-size: .67rem; text-align: center; }

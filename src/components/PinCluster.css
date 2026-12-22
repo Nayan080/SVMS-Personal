@@ -25,10 +25,6 @@
   height: clamp(240px, 42vw, 440px);
 }
 
-/* Keep decorative homepage layers from widening the document on narrow screens. */
-main:has(> #growth-chart) {
-  overflow-x: clip;
-}
 .growth-pin-gallery .pin-orbit {
   top: 50%;
 }

@@ -384,7 +384,7 @@ export function KnowledgeBase({ toast }: { toast: (msg: string) => void }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <FileText size={16} />
-                    <span className="font-semibold">{doc.name}</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere] font-semibold">{doc.name}</span>
                     <Badge tone={doc.status === 'published' ? 'green' : doc.status === 'error' ? 'red' : 'amber'}>
                       {doc.status}
                     </Badge>
@@ -425,7 +425,7 @@ export function KnowledgeBase({ toast }: { toast: (msg: string) => void }) {
 
       <Card title="Test Ask SegueAI" note="Test how the chatbot answers using the built-in knowledge base and published documents.">
         <form onSubmit={handleTestQuery} className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[260px] flex-1">
+          <div className="min-w-0 flex-[1_1_16rem]">
             <Field label="Test Question">
               <input
                 className="admin-input"
@@ -447,7 +447,7 @@ export function KnowledgeBase({ toast }: { toast: (msg: string) => void }) {
                 {testResult.matched ? `Matched (${Math.round(testResult.confidence * 100)}%)` : 'Fallback'}
               </Badge>
             </div>
-            <pre className="whitespace-pre-wrap font-sans text-slate-800">{testResult.answer}</pre>
+            <pre className="whitespace-pre-wrap [overflow-wrap:anywhere] font-sans text-slate-800">{testResult.answer}</pre>
           </div>
         )}
       </Card>

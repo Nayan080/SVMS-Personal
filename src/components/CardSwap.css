@@ -69,6 +69,7 @@
   .card-swap-stage {
     --deck-gap-x: 11px;
     --deck-gap-y: 9px;
+    margin-inline: 1.5rem;
   }
 }
 

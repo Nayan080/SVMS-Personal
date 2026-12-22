@@ -85,7 +85,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
         </div>
         <Link
           href="/demo"
-          className="shrink-0 rounded-full bg-white border border-brand-200 px-4 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition-colors"
+          className="inline-flex min-h-10 items-center sm:min-h-0 shrink-0 rounded-full bg-white border border-brand-200 px-4 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100 transition-colors"
         >
           Request Custom Quote
         </Link>
@@ -94,6 +94,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
       <div className="mt-14 rounded-3xl bg-white border border-gray-200 overflow-hidden shadow-sm">
         <div className="px-6 py-5 border-b border-gray-100">
           <h2 className="text-lg font-bold text-ink-950">Plan comparison</h2>
+          <p className="mt-1 text-xs text-ink-600 sm:hidden">Scroll horizontally to compare all plans.</p>
         </div>
         <div tabIndex={0} role="region" aria-label="Pricing plan comparison table" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
           <table className="w-full text-left text-xs sm:text-sm">
