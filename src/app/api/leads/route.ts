@@ -3,11 +3,9 @@ import { z } from 'zod';
 import { leadRequest } from '../../../lib/lead-schema.ts';
 import { getZeptoMailConfig, sendZeptoMailEmail } from '../../../lib/email/zeptomail.ts';
 import { buildCustomerConfirmationEmail, buildOwnerLeadNotificationEmail } from '../../../lib/email/templates.ts';
-import { claimLead, finishLead, leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection.ts';
+import { claimLead, finishLead, leadClientIp, leadRetryAfter } from './protection.ts';
 
-const schema = leadRequest.extend({
-  turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
-}).strict();
+const schema = leadRequest.extend({ website: z.literal('', 'Invalid submission.').optional() }).strict();
 const maxBodyBytes = 16 * 1024;
 const unavailable = 'The demo request form is temporarily unavailable. Please email info@segueit.com.';
 const deliveryError = 'Unable to confirm delivery. Please email info@segueit.com if you need assistance.';
@@ -48,11 +46,10 @@ export async function POST(request: Request) {
     return error('The submission is too large.', 413);
   }
 
-  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
   const crmEnabled = Boolean(webhookUrl);
   const zeptoState = getZeptoMailConfig();
-  if (!secret || (!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
+  if ((!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
     return error(unavailable, 503);
   }
 
@@ -76,13 +73,9 @@ export async function POST(request: Request) {
       fieldErrors: parsed.error.flatten().fieldErrors,
     }, { status: 400 });
   }
-
-  const { requestId, turnstileToken, ...data } = parsed.data;
+  const { requestId, website: _website, ...data } = parsed.data;
   const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex');
   try {
-    if (!await verifyLeadChallenge(secret, turnstileToken)) {
-      return error('Verification failed or expired. Please complete the new check and try again.', 400);
-    }
     const state = await claimLead(requestId, fingerprint);
     if (state === 'accepted') return accepted(requestId, 200);
     if (state === 'conflict') return error('This submission reference belongs to different details.', 409);
@@ -127,9 +120,10 @@ export async function POST(request: Request) {
         signal: AbortSignal.timeout(8000),
       });
       crmDelivered = upstream.ok;
+      if (!crmDelivered) console.error('Lead CRM delivery rejected', { requestId, status: upstream.status });
       void upstream.body?.cancel().catch(() => {});
     } catch {
-      // A timeout or disconnect can occur after the CRM accepted the request.
+      console.error('Lead CRM delivery uncertain', { requestId, code: 'timeout_or_transport' });
     }
   }
 
@@ -156,7 +150,7 @@ export async function POST(request: Request) {
     });
     ownerEmailDelivered = ownerResult.ok;
     if (!ownerResult.ok) {
-      console.error('Lead owner notification email failed', { code: ownerResult.code, status: ownerResult.status });
+      console.error('Lead owner notification email failed', { requestId, code: ownerResult.code, status: ownerResult.status });
     }
   }
 
@@ -175,7 +169,7 @@ export async function POST(request: Request) {
     });
     if (!confirmationResult.ok) {
       console.error('Lead customer confirmation email failed', {
-        code: confirmationResult.code,
+        requestId, code: confirmationResult.code,
         status: confirmationResult.status,
       });
     }
@@ -184,7 +178,7 @@ export async function POST(request: Request) {
   try {
     await finishLead(requestId, fingerprint, primaryAccepted ? 'accepted' : 'uncertain');
   } catch {
-    // Keep the existing reservation to prevent automatically sending a duplicate.
+    console.error('Lead reservation finalization failed', { requestId, primaryAccepted });
   }
   return primaryAccepted ? accepted(requestId, 201) : error(deliveryError, 502);
 }

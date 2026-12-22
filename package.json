@@ -2,6 +2,7 @@
   "name": "seguevisit-web",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,6 +16,11 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.22.0",
+    "@aws-amplifygen3/auth-js": "1.0.0",
+    "@aws-amplifygen3/backend-client-js": "1.0.0",
+    "@aws-sdk/credential-providers": "3.1194.0",
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "gsap": "3.15.1",
     "lucide-react": "0.460.0",
     "motion": "15.0.3",

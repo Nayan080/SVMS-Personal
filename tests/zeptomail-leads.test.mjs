@@ -15,7 +15,6 @@ function validBody(overrides = {}) {
     message: 'Looking for a multi-site visitor management demo.',
     sourcePage: '/demo',
     requestId: '11111111-1111-4111-8111-111111111111',
-    turnstileToken: 'turnstile-ok',
     ...overrides,
   };
 }
@@ -83,7 +82,6 @@ function withEnv(vars, fn) {
 }
 
 const baseEmailEnv = {
-  TURNSTILE_SECRET_KEY: 'turnstile-secret',
   UPSTASH_REDIS_REST_URL: 'https://redis.example.test',
   UPSTASH_REDIS_REST_TOKEN: 'redis-token',
   CRM_WEBHOOK_URL: undefined,
@@ -165,9 +163,6 @@ test('email-only mode sends two separate emails with correct headers, recipients
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
     }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
-    }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls.push({
         headers: init.headers,
@@ -228,9 +223,6 @@ test('owner email failure returns 502 and does not send customer confirmation', 
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
     }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
-    }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls.push(JSON.parse(init.body));
       return Response.json({ error: { code: 'TM_4001', message: 'Invalid token' } }, { status: 401 });
@@ -258,9 +250,6 @@ test('customer confirmation failure after owner success preserves 201 and does n
     const target = String(url);
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
-    }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
     }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       callCount += 1;
@@ -294,9 +283,6 @@ test('duplicate submission replay returns 200 without resending emails, and chan
     const target = String(url);
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
-    }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
     }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls += 1;
@@ -333,9 +319,6 @@ test('combined CRM + ZeptoMail mode works and missing configuration returns 503'
     const target = String(url);
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
-    }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
     }
     if (target === 'https://crm.example.test/webhook') {
       crmCalls += 1;
@@ -375,9 +358,6 @@ test('provider timeout returns 502 and does not send customer confirmation', asy
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
     }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
-    }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls += 1;
       const err = new Error('The operation was aborted due to timeout');
@@ -408,9 +388,6 @@ test('concurrent duplicate requests only deliver once and reject second in-fligh
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
     }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: true });
-    }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls += 1;
       await new Promise((r) => setTimeout(r, 25));
@@ -434,19 +411,15 @@ test('concurrent duplicate requests only deliver once and reject second in-fligh
   }
 });
 
-test('Turnstile rejection returns 400 and rate limiting returns 429 with Retry-After in email-only mode', async () => {
+test('Honeypot rejection returns 400 and rate limiting returns 429 with Retry-After in email-only mode', async () => {
   const redis = createRedisMock();
   let zeptoCalls = 0;
-  let turnstileSuccess = false;
   const originalFetch = globalThis.fetch;
 
   globalThis.fetch = async (url, init) => {
     const target = String(url);
     if (target === 'https://redis.example.test') {
       return Response.json({ result: await redis.handle(JSON.parse(init.body)) });
-    }
-    if (target === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: turnstileSuccess });
     }
     if (target === 'https://api.zeptomail.in/v1.1/email') {
       zeptoCalls += 1;
@@ -457,11 +430,10 @@ test('Turnstile rejection returns 400 and rate limiting returns 429 with Retry-A
 
   try {
     await withEnv(baseEmailEnv, async () => {
-      const failedTurnstile = await POST(makeRequest(validBody()));
-      assert.equal(failedTurnstile.status, 400);
+      const rejectedBot = await POST(makeRequest({ ...validBody(), website: 'bot' }));
+      assert.equal(rejectedBot.status, 400);
       assert.equal(zeptoCalls, 0);
 
-      turnstileSuccess = true;
       for (let i = 0; i < 9; i += 1) {
         const res = await POST(makeRequest(validBody({
           requestId: `11111111-1111-4111-8111-11111111111${i}`,

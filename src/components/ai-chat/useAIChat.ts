@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChatEvent, ChatMessage, ChatStatus } from '@/lib/ai/contract';
+import type { ChatMessage, ChatStatus } from '@/lib/ai/contract';
 
 const endpoint = '/api/ai/chat';
 const fallback = 'Unable to get a response. Please try again.';
@@ -38,6 +38,10 @@ export function useAIChat() {
       if (!response.ok) throw new Error();
       const { status, maxMessageLength, maxHistory, maxBodyBytes } = await response.json();
       if (health.current !== controller) return;
+      if (!['unavailable', 'ready', 'online'].includes(status) ||
+          ![maxMessageLength, maxHistory, maxBodyBytes].every(value => Number.isSafeInteger(value) && value > 0)) {
+        throw new Error();
+      }
       setStatus(status);
       setLimits({ maxMessageLength, maxHistory, maxBodyBytes });
     } catch {
@@ -89,6 +93,7 @@ export function useAIChat() {
     }
 
     let result = '';
+    let message = fallback;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -100,7 +105,8 @@ export function useAIChat() {
       if (!response.ok) {
         if (response.status === 503) setStatus('unavailable');
         const error = await response.json().catch(() => null);
-        throw new Error(typeof error?.error === 'string' ? error.error : fallback);
+        if (typeof error?.error === 'string') message = error.error;
+        throw new Error(message);
       }
       if (!response.body) throw new Error(fallback);
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -115,15 +121,18 @@ export function useAIChat() {
           const lines = pending.split('\n');
           pending = lines.pop() ?? '';
           for (const line of lines) {
-            const event = JSON.parse(line) as ChatEvent;
-            if ('error' in event) {
+            const event: unknown = JSON.parse(line);
+            if (!event || typeof event !== 'object') throw new Error(fallback);
+            if ('error' in event && typeof event.error === 'string') {
               setStatus('unavailable');
-              throw new Error(event.error);
+              message = event.error;
+              throw new Error(message);
             }
-            if ('done' in event) {
+            if ('done' in event && event.done === true) {
               completed = true;
               break;
             }
+            if (!('text' in event) || typeof event.text !== 'string') throw new Error(fallback);
             result += event.text;
           }
           setAnswer(result);
@@ -138,9 +147,9 @@ export function useAIChat() {
       setQuestion('');
       setAnswer('');
       setStatus('online');
-    } catch (error) {
+    } catch {
       if (active.current !== controller) return;
-      setNotice(error instanceof Error && error.message ? error.message : fallback);
+      setNotice(message);
     } finally {
       if (active.current === controller) {
         active.current = null;

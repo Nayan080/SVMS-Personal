@@ -2,6 +2,12 @@ import { isIP } from 'node:net';
 
 const WINDOW_SECONDS = 600;
 const MAX_REQUESTS = 10;
+const localWindows = new Map<string, number[]>();
+const localSubmissions = new Map<string, { fingerprint: string; state: 'pending' | 'accepted' | 'uncertain'; expires: number }>();
+
+function localStoreEnabled() {
+  return process.env.NODE_ENV === 'development' && !process.env.UPSTASH_REDIS_REST_URL?.trim() && !process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+}
 
 // Redis runs the counter and its expiration atomically across all app instances.
 const rateLimitScript = `
@@ -23,6 +29,12 @@ export function leadClientIp(headers: Headers): string | undefined {
 }
 
 export async function leadRetryAfter(ip?: string): Promise<number> {
+  if (localStoreEnabled()) {
+    const key = ip ?? 'unknown'; const now = Date.now();
+    const recent = (localWindows.get(key) ?? []).filter(time => now - time < WINDOW_SECONDS * 1000);
+    if (recent.length >= MAX_REQUESTS) return Math.max(1, Math.ceil((recent[0] + WINDOW_SECONDS * 1000 - now) / 1000));
+    recent.push(now); localWindows.set(key, recent); return 0;
+  }
   const result = await redisCommand(['EVAL', rateLimitScript, 1, `seguevisit:leads:v1:${ip ?? 'unknown'}`, WINDOW_SECONDS, MAX_REQUESTS]);
   if (typeof result !== 'number' || !Number.isInteger(result) || result < 0 || result > WINDOW_SECONDS) {
     throw new Error('Invalid shared lead rate limiter response');
@@ -67,6 +79,11 @@ return 1
 const submissionKey = (id: string) => `seguevisit:lead-submission:v1:${id}`;
 
 export async function claimLead(id: string, fingerprint: string) {
+  if (localStoreEnabled()) {
+    const now = Date.now(); const old = localSubmissions.get(id);
+    if (old && old.expires > now) return old.fingerprint !== fingerprint ? 'conflict' : old.state;
+    localSubmissions.set(id, { fingerprint, state: 'pending', expires: now + 86400000 }); return 'claimed';
+  }
   const state = await redisCommand(['EVAL', claimScript, 1, submissionKey(id), fingerprint, 86400]);
   if (state === 'claimed' || state === 'pending' || state === 'accepted' || state === 'uncertain' || state === 'conflict') {
     return state;
@@ -75,21 +92,11 @@ export async function claimLead(id: string, fingerprint: string) {
 }
 
 export async function finishLead(id: string, fingerprint: string, state: 'accepted' | 'uncertain') {
+  if (localStoreEnabled()) {
+    const old = localSubmissions.get(id);
+    if (!old || old.fingerprint !== fingerprint) throw new Error('Could not record lead delivery state');
+    old.state = state; return;
+  }
   const result = await redisCommand(['EVAL', finishScript, 1, submissionKey(id), fingerprint, state]);
   if (result !== 1) throw new Error('Could not record lead delivery state');
-}
-
-export async function verifyLeadChallenge(secret: string, token: string): Promise<boolean> {
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body: new URLSearchParams({ secret, response: token }),
-    redirect: 'error',
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error('Turnstile unavailable');
-  const result = await response.json();
-  if (typeof result?.success !== 'boolean' || result['error-codes']?.includes('internal-error')) {
-    throw new Error('Turnstile verification unavailable');
-  }
-  return result.success;
 }

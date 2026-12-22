@@ -4,7 +4,8 @@ export interface PricingPlan {
   badge: string;
   featured: boolean;
   desc: string;
-  priceLabel: 'Free for 7 days' | 'Get in touch';
+  priceLabel: string;
+  visible: boolean;
   features: string[];
 }
 
@@ -13,6 +14,7 @@ export const PLANS: PricingPlan[] = [
     id: 'trial',
     name: 'Free 7-Day Trial',
     badge: 'For Small Offices',
+    visible: true,
     featured: false,
     desc: 'Explore core visitor and staff attendance workflows before committing.',
     priceLabel: 'Free for 7 days',
@@ -26,6 +28,7 @@ export const PLANS: PricingPlan[] = [
     id: 'staff',
     name: 'Staff Attendance Plan',
     badge: 'Attendance Only',
+    visible: true,
     featured: false,
     desc: 'Built for organizations that want to digitally manage daily staff attendance.',
     priceLabel: 'Get in touch',
@@ -41,6 +44,7 @@ export const PLANS: PricingPlan[] = [
     id: 'vms',
     name: 'VMS Plan',
     badge: 'Visitors Only',
+    visible: true,
     featured: false,
     desc: 'Designed for offices focused on secure, seamless visitor movement.',
     priceLabel: 'Get in touch',
@@ -56,6 +60,7 @@ export const PLANS: PricingPlan[] = [
     id: 'combined',
     name: 'Combined Plan (Staff + VMS)',
     badge: 'Complete Suite',
+    visible: true,
     featured: true,
     desc: 'Everything a growing organization needs to manage staff and visitors in one platform.',
     priceLabel: 'Get in touch',
@@ -69,7 +74,9 @@ export const PLANS: PricingPlan[] = [
   },
 ];
 
-export const PLAN_MATRIX = [
+export type PlanMatrixRow = { label: string; vals: readonly [string, string, string, string] };
+
+export const PLAN_MATRIX: PlanMatrixRow[] = [
   { label: 'Software Access', vals: ['7 days', 'Included', 'Included', 'Included'] },
   { label: 'QR & Credential Attendance', vals: ['Trial', 'Yes', '—', 'Yes'] },
   { label: 'Break Tracking & Late Punch-Out', vals: ['Trial', 'Yes', '—', 'Yes'] },
@@ -79,4 +86,4 @@ export const PLAN_MATRIX = [
   { label: 'Excel Report Exports', vals: ['Trial', 'Yes', 'Yes', 'Yes'] },
   { label: 'Bulk CSV/XLS Uploads', vals: ['Trial', 'Yes', 'Yes', 'Yes'] },
   { label: 'Hardware Kit', vals: ['Not included', 'Pending confirmation', 'Pending confirmation', 'Pending confirmation'] },
-] as const;
+];

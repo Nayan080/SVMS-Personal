@@ -4,7 +4,6 @@ import { afterEach, beforeEach, test } from 'node:test';
 import { POST } from '../src/app/api/leads/route.ts';
 
 const env = {
-  TURNSTILE_SECRET_KEY: 'test-turnstile',
   UPSTASH_REDIS_REST_URL: 'https://redis.example.test',
   UPSTASH_REDIS_REST_TOKEN: 'test-redis',
   CRM_WEBHOOK_URL: 'https://crm.example.test/leads',
@@ -25,7 +24,6 @@ afterEach(() => {
 const fields = () => ({
   requestId: randomUUID(), sourcePage: '/demo', fullName: 'Test Visitor',
   workEmail: 'visitor@example.test', companyName: 'Test Organization', message: 'Demo please',
-  turnstileToken: 'token-one',
 });
 function request(body, contentType = 'application/json', headers = {}) {
   return new Request('http://localhost/api/leads', {
@@ -51,9 +49,6 @@ function upstream(t, options = {}) {
       assert.equal(record.fingerprint, fingerprint);
       record.state = value;
       return Response.json({ result: 1 });
-    }
-    if (url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify') {
-      return Response.json({ success: options.challenge !== false });
     }
     assert.equal(url, env.CRM_WEBHOOK_URL);
     calls.push({ headers: new Headers(init.headers), payload: JSON.parse(init.body) });
@@ -88,9 +83,9 @@ test('live lead route keeps its shared rate limit and Retry-After', async t => {
   assert.equal(calls.length, 0);
 });
 
-test('live lead route rejects a failed Turnstile check before CRM delivery', async t => {
-  const calls = upstream(t, { challenge: false });
-  assert.equal((await POST(request(fields()))).status, 400);
+test('live lead route rejects a filled honeypot before CRM delivery', async t => {
+  const calls = upstream(t);
+  assert.equal((await POST(request({ ...fields(), website: 'bot' }))).status, 400);
   assert.equal(calls.length, 0);
 });
 
@@ -100,7 +95,7 @@ test('live lead route forwards once, returns its stable ID on replay, and reject
   const first = await POST(request(lead));
   assert.equal(first.status, 201);
   assert.equal((await first.json()).id, lead.requestId);
-  const again = await POST(request({ ...lead, turnstileToken: 'token-two' }));
+  const again = await POST(request({ ...lead }));
   assert.equal(again.status, 200);
   assert.equal((await again.json()).id, lead.requestId);
   assert.equal((await POST(request({ ...lead, message: 'Changed' }))).status, 409);
@@ -121,11 +116,11 @@ test('live lead route reserves concurrent requests and does not resend after an 
   const first = POST(request(lead));
   await entered;
   try {
-    assert.equal((await POST(request({ ...lead, turnstileToken: 'token-two' }))).status, 409);
+    assert.equal((await POST(request({ ...lead }))).status, 409);
   } finally {
     release();
   }
   assert.equal((await first).status, 502);
-  assert.equal((await POST(request({ ...lead, turnstileToken: 'token-three' }))).status, 502);
+  assert.equal((await POST(request({ ...lead }))).status, 502);
   assert.equal(calls.length, 1);
 });

@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 :root {
+  --admin-action: theme('colors.brand.600');
+  --admin-accent: theme('colors.brand.700');
+  --admin-tint: theme('colors.brand.50');
+  --admin-orange: theme('colors.brand.500');
+  --admin-blue: theme('colors.trust.500');
   --color-bg-primary: #f7f8fa;
   --color-bg-secondary: #f3f3f4;
   --color-bg-tertiary: #cbdce9;
@@ -17,6 +22,8 @@
 }
 
 [data-theme='dark'] {
+  --admin-accent: #ff8a3d;
+  --admin-tint: color-mix(in srgb, var(--admin-orange) 15%, var(--color-bg-elevated));
   --color-bg-primary: #0a0a0c;
   --color-bg-secondary: #121215;
   --color-bg-tertiary: #1c1a1b;
@@ -1020,4 +1027,19 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   .home-hero-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+}
+
+/* Loading surfaces share the page palette and keep their box during animation. */
+.svms-skeleton {
+  background: var(--color-bg-tertiary);
+  animation: svms-skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes svms-skeleton-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svms-skeleton { animation: none; }
 }

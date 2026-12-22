@@ -50,7 +50,7 @@ Staging and previews send `noindex, nofollow` and serve an empty sitemap by defa
 | `/faq` | Searchable 34-item FAQ with full `FAQPage` JSON-LD, `#guides` PDF downloads, numbered `01`/`02`/`03` role docs, and RBAC matrix |
 | `/privacy-policy` | Draft Privacy Policy with confirmation and legal approval notes |
 | `/terms-and-conditions` | Draft Terms & Conditions with confirmation and legal approval notes |
-| `/api/leads` | `POST` endpoint with Zod validation, server-side Turnstile verification, shared Redis rate limiting, and required CRM webhook acknowledgment |
+| `/api/leads` | `POST` endpoint with Zod validation, a server-validated honeypot, shared Redis rate limiting, and delivery acknowledgment from ZeptoMail or CRM |
 
 Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and both legacy Wix PDF URLs.
 
@@ -71,7 +71,7 @@ Permanent `308` redirects in `next.config.mjs` preserve `/home`, `/blank`, and b
 3. **CBTC photography (`public/images/campus-atrium.jpg`):** Replace the illustrative campus reception image with approved CBTC College photography and update its caption in `src/app/page.tsx`.
 4. **Host alert channels:** Marketing copy describes email and in-app host alerts. Confirm additional channels with the product team before updating the copy.
 
-**Lead form deployment.** Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` before building, and configure `TURNSTILE_SECRET_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `CRM_WEBHOOK_URL` on the server. Point all instances of the deployment at the same Redis database. The limit is 10 requests in a 10-minute window across both forms. For per-IP limits, set `LEADS_TRUSTED_IP_HEADER` to the single-IP header your trusted proxy overwrites on every request and prevent direct access that bypasses that proxy. Requests without a usable trusted IP share a fallback bucket. Use separate Redis databases for production and staging.
+**Lead form deployment.** Configure `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` on the server and configure ZeptoMail or a CRM webhook for delivery. Development uses in-memory protection when both Redis settings are absent. Point all instances of the deployment at the same Redis database. The limit is 10 requests in a 10-minute window across both forms. For per-IP limits, set `LEADS_TRUSTED_IP_HEADER` to the single-IP header your trusted proxy overwrites on every request and prevent direct access that bypasses that proxy. Requests without a usable trusted IP share a fallback bucket. Use separate Redis databases for production and staging.
 
 **CRM demo request notification.** Configure the existing inbound webhook workflow to record the request and queue an internal email to `info@segueit.com` with subject **New SegueVisit demo request**. Map these webhook fields into the notification:
 

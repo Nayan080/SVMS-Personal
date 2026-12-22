@@ -42,6 +42,8 @@ import {
 import { KioskSimulator } from '@/components/KioskSimulator';
 import { LeadForm } from '@/components/LeadForm';
 import { VerticalsSection } from '@/components/VerticalsSection';
+import { HERO_HEADLINE, HOME_HERO } from '@/data/home-hero';
+import { GrowthChart } from '@/components/GrowthChart';
 import { WorkflowTabs } from '@/components/WorkflowTabs';
 import { BENEFITS, KEY_FEATURES } from '@/data/content';
 import { SITE } from '@/data/site';
@@ -78,11 +80,7 @@ const TICKER_ITEMS = [
   { icon: Building2, label: 'India & Australia Support' },
 ];
 
-const HERO_HEADLINE = [
-  ['Visitor', 'Management', '&'],
-  ['Staff', 'Attendance.'],
-  ['Simplified.'],
-] as const;
+
 
 const CAPABILITIES = [
   { title: 'Reception', detail: 'Android reception app · QR visitor passes · Brother QL-810W badge printing' },
@@ -127,14 +125,14 @@ export default function HomePage() {
               </span>
             </h1>
             <p data-entrance-group="1" className="home-hero-summary">
-              Streamline visitor check-ins, manage staff attendance and simplify everyday workplace operations with SegueVisit.
+              {HOME_HERO.subheadline}
             </p>
             <div data-entrance-group="2" className="home-hero-actions">
               <Link href="/demo" className="home-hero-action btn-primary-segue">
-                Book a Demo <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {HOME_HERO.primary} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a href="#kiosk-demo" className="home-hero-action btn-secondary-segue">
-                Explore How It Works <MoveDownRight className="h-4 w-4" aria-hidden="true" />
+                {HOME_HERO.secondary} <MoveDownRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -408,6 +406,7 @@ export default function HomePage() {
 
       {/* Verticals */}
       <VerticalsSection />
+      <GrowthChart />
 
       {/* Case Study: CBTC + Verified Testimonial */}
       <section id="success-stories" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">

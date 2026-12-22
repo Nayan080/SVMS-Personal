@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { BarChart3, BookOpen, Calendar, ChevronLeft, ChevronRight, CircleHelp, Globe, Image, Layers3, Megaphone, Menu, Moon, Plus, Sun, Tags } from 'lucide-react';
+import { signOut } from '@/app/admin/session';
 import { Logo } from '@/components/Logo';
 import { regions, type Region } from '@/types/admin';
 import { AdminStore, useAdmin } from './Store';
@@ -32,26 +33,26 @@ function subscribe(change: () => void) {
 }
 
 function Workspace() {
-  const { state, notify } = useAdmin();
-  const [page, setPage] = useState<(typeof pages)[number]['id']>('overview');
+  const { state, notify, shared, workspace, dirty, pending, submit } = useAdmin();
+  const [page, setPage] = useState<(typeof pages)[number]['id']>(shared ? 'builder' : 'overview');
   const [region, setRegion] = useState<Region | 'All Regions'>('All Regions');
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [addLead, setAddLead] = useState(false);
   const dark = useSyncExternalStore(subscribe, theme, () => false);
   useEffect(() => {
-    const sync = () => setPage(pages.find(item => '#' + item.id === location.hash)?.id ?? 'overview');
+    const sync = () => setPage(pages.find((item, index) => (!shared || index >= 2) && '#' + item.id === location.hash)?.id ?? (shared ? 'builder' : 'overview'));
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
-  }, []);
+  }, [shared]);
   const active = pages.find(item => item.id === page) ?? pages[0];
   const newCount = state.leads.filter(l => l.status === 'New').length;
 
   function nav(compact = false) {
     return <nav aria-label="CMS navigation" className="admin-stack">
-      {[pages.slice(0, 2), pages.slice(2)].map((group, i) => <div key={i}>
-        {!compact && <p className="admin-muted mb-2 text-xs font-bold uppercase tracking-wide">{i ? 'Website Content' : 'Leads'}</p>}
+      {(shared ? [[], pages.slice(2)] : [pages.slice(0, 2), pages.slice(2)]).filter(group => group.length).map((group, i) => <div key={i}>
+        {!compact && <p className="admin-muted mb-2 text-xs font-bold uppercase tracking-wide">{shared || i ? 'Website Content' : 'Leads'}</p>}
         {group.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} title={label} aria-label={label + (id === 'bookings' ? ' (' + newCount + ' new)' : '')} aria-current={page === id ? 'page' : undefined} onClick={e => {
           e.preventDefault(); history.pushState(null, '', '#' + id); setPage(id); setDrawer(false); window.scrollTo(0, 0);
         }}><Icon size={18} className="shrink-0" />{!compact && <><span>{label}</span>{id === 'bookings' && <span className="admin-badge">{newCount}</span>}{id === 'builder' && <span className="admin-badge">Visual</span>}</>}</a>)}
@@ -68,17 +69,21 @@ function Workspace() {
     <div className="admin-main">
       <header className="admin-top">
         <div className="flex items-center gap-3"><button className="admin-mobile-menu" aria-label="Open navigation" onClick={() => setDrawer(true)}><Menu size={20} /></button><div><h1 className="text-xl font-bold sm:text-2xl">{active.label}</h1><p className="admin-muted text-sm">{active.detail}</p></div></div>
-        <div className="flex flex-wrap items-end gap-2"><Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>
+        <div className="flex flex-wrap items-end gap-2">{!shared && <Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>}
           <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={() => {
             const next = dark ? 'light' : 'dark';
             document.documentElement.dataset.theme = next;
             try { localStorage.setItem('seguevisit-theme', next); } catch { notify('Theme could not be saved.'); }
-          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button><button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>
+          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action={signOut}><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
         </div>
       </header>
       <main className="admin-content">
-        <p className="admin-muted mb-4 text-sm">Browser workspace · Leads and edits are stored on this device. Publish updates the local preview.</p>
-        {(page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
+        {shared ? <section aria-label="Shared draft" className="admin-card mb-4 flex flex-wrap items-center gap-3">
+          <p className="admin-muted text-sm" role="status">{pending ? 'Saving workspace…' : dirty ? 'Unsaved changes' : 'Shared draft saved'} · {workspace?.role}</p>
+          <button className="admin-primary" disabled={!dirty || pending} onClick={() => void submit('save')}>Save draft</button>
+          {dirty && !pending && <button onClick={() => location.reload()}>Reload workspace</button>}
+        </section> : <p className="admin-muted mb-4 text-sm">Browser workspace · Leads and edits are stored on this device. Publish updates the local preview.</p>}
+        {!shared && (page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
         {page === 'builder' && <Builder />}
         {page === 'hero' && <HeroEditor />}
         {page === 'lanyard' && <LanyardEditor />}
@@ -93,4 +98,4 @@ function Workspace() {
     {addLead && <LeadDialog close={() => setAddLead(false)} />}
   </div>;
 }
-export function AdminShell() { return <AdminStore><Workspace /></AdminStore>; }
+export function AdminShell({ shared = false }: { shared?: boolean }) { return <AdminStore shared={shared}><Workspace /></AdminStore>; }

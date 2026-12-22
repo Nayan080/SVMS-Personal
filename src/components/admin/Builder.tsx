@@ -10,30 +10,43 @@ import { readImage, safeUrl } from './storage';
 const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
 
 export function Builder() {
-  const { state, update, notify } = useAdmin();
+  const { state, update, notify, shared, workspace, pending, dirty, submit } = useAdmin();
   const [selected, select] = useState<string | undefined>(state.sections[0]?.id);
-  const [history, setHistory] = useState<Section[][]>([]);
+  const [history, setHistory] = useState<{ before: Section[]; after: Section[] }[]>([]);
   const [device, setDevice] = useState<'Desktop' | 'Mobile'>('Desktop');
   const [adding, setAdding] = useState(false);
   const [published, setPublished] = useState(false);
   const section = state.sections.find(item => item.id === selected);
   const canvas = published ? state.publishedSections : state.sections;
 
-  function change(sections: Section[]) {
-    setHistory(old => [...old.slice(-39), state.sections]);
-    update(s => ({ ...s, sections }));
+  function change(edit: (s: typeof state) => typeof state, message?: string) {
+    let snapshot: { before: Section[]; after: Section[] } | undefined;
+    const saved = update(previous => {
+      const next = edit(previous);
+      snapshot = { before: previous.sections, after: next.sections };
+      return next;
+    }, message);
+    if (saved && snapshot) {
+      const entry = snapshot;
+      setHistory(old => [...old.slice(-39), entry]);
+    }
+    return saved;
   }
   function patch(id: string, changes: Partial<Section>) {
-    change(state.sections.map(item => item.id === id ? { ...item, ...changes } : item));
+    change(s => ({ ...s, sections: s.sections.map(item => item.id === id ? { ...item, ...changes } : item) }));
   }
-  function move(index: number, step: number) {
-    const next = [...state.sections];
-    [next[index], next[index + step]] = [next[index + step], next[index]];
-    change(next);
+  function move(id: string, step: number) {
+    change(s => {
+      const next = [...s.sections];
+      const index = next.findIndex(item => item.id === id);
+      if (index < 0 || !next[index + step]) return s;
+      [next[index], next[index + step]] = [next[index + step], next[index]];
+      return { ...s, sections: next };
+    });
   }
   function add(template: Template) {
     const item = newSection(template, crypto.randomUUID());
-    change([...state.sections, item]);
+    if (!change(s => ({ ...s, sections: [...s.sections, item] }))) return;
     select(item.id);
     setAdding(false);
     setPublished(false);
@@ -44,22 +57,36 @@ export function Builder() {
       <Pills label="Canvas width" options={['Desktop', 'Mobile']} value={device} onChange={setDevice} />
       <button disabled={!history.length} onClick={() => {
         const previous = history.at(-1);
-        if (previous) update(s => ({ ...s, sections: previous }), 'Change undone');
-        setHistory(history.slice(0, -1));
+        if (!previous) return;
+        let stale = false;
+        if (update(s => {
+          stale = JSON.stringify(s.sections) !== JSON.stringify(previous.after);
+          return stale ? s : { ...s, sections: previous.before };
+        })) {
+          setHistory(stale ? [] : history.slice(0, -1));
+          notify(stale ? 'The sections changed in another tab. Undo history was cleared.' : 'Change undone');
+        }
       }}>Undo</button>
       <button disabled={!state.publishedAt} aria-pressed={published} onClick={() => setPublished(!published)}>{published ? 'Show draft' : 'Published preview'}</button>
-      <button className="admin-primary" onClick={() => {
-        update(s => ({ ...s, publishedSections: s.sections, publishedAt: new Date().toISOString() }), 'Published to this workspace preview');
-        setPublished(true);
-      }}>Publish</button>
+      {shared && workspace?.role === 'publisher' && <>
+        <button className="admin-primary" disabled={pending || dirty} onClick={async () => {
+          if (await submit('publish')) setPublished(true);
+        }}>Publish workspace preview</button>
+        <button disabled={pending || dirty || !state.publishedAt} onClick={async () => {
+          if (await submit('restore')) setPublished(true);
+        }}>Restore previous publication</button>
+      </>}
+      {!shared && <button className="admin-primary" onClick={() => {
+        if (update(s => ({ ...s, publishedSections: s.sections, publishedAt: new Date().toISOString() }), 'Published to this workspace preview')) setPublished(true);
+      }}>Publish</button>}
     </div>
     <div className="grid min-w-0 gap-4 xl:grid-cols-[200px_minmax(0,1fr)_260px]">
       <section className="admin-card admin-stack"><h2>Sections</h2>{state.sections.map((item, index) =>
         <div className="grid gap-1" key={item.id}>
           <button aria-pressed={selected === item.id} onClick={() => { select(item.id); setPublished(false); }}>{item.name}</button>
           <div className="flex flex-wrap gap-1">
-            <button aria-label={'Move ' + item.name + ' up'} disabled={!index} onClick={() => move(index, -1)}>Up</button>
-            <button aria-label={'Move ' + item.name + ' down'} disabled={index + 1 === state.sections.length} onClick={() => move(index, 1)}>Down</button>
+            <button aria-label={'Move ' + item.name + ' up'} disabled={!index} onClick={() => move(item.id, -1)}>Up</button>
+            <button aria-label={'Move ' + item.name + ' down'} disabled={index + 1 === state.sections.length} onClick={() => move(item.id, 1)}>Down</button>
             <button aria-label={(item.visible ? 'Hide ' : 'Show ') + item.name} onClick={() => patch(item.id, { visible: !item.visible })}>{item.visible ? 'Hide' : 'Show'}</button>
           </div>
         </div>
@@ -67,7 +94,8 @@ export function Builder() {
       <section className="admin-card min-w-0"><div className="admin-muted mb-3 text-sm">● ● ● &nbsp; {published ? 'Published preview' : 'Home page canvas'}</div>
         <div className="mx-auto overflow-hidden rounded-xl border" style={{ maxWidth: device === 'Mobile' ? 375 : undefined }}>
           {canvas.filter(item => item.visible).map(item => {
-            const asset = state.assets.find(a => a.id === item.assetId);
+            const assets = published && workspace?.published ? workspace.published.assets : state.assets;
+            const asset = assets.find(a => a.id === item.assetId);
             const dark = item.background === 'Charcoal Dark' || item.background === 'Segue Orange';
             return <article key={item.id} onClick={() => { if (!published) select(item.id); }}
               style={{ background: fills[item.background], color: dark ? '#f7f8fa' : '#2a2829', padding: item.padding + 'px 16px', textAlign: item.align === 'Center' ? 'center' : 'left' }}
@@ -96,26 +124,32 @@ export function Builder() {
         <Lines label="Body text" value={section.body} change={body => patch(section.id, { body })} />
         <Input label="CTA label" value={section.cta} change={cta => patch(section.id, { cta })} />
         <Field label="Media Library image"><select value={section.assetId} onChange={e => patch(section.id, { assetId: e.target.value })}><option value="">None</option>{state.assets.filter(a => a.category === 'Images' || a.category === 'Logos').map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
-        <Field label="Upload section image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
+        {!shared && <Field label="Upload section image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
           try {
             const url = await readImage(file);
             const id = crypto.randomUUID();
-            setHistory(old => [...old.slice(-39), state.sections]);
-            update(s => ({ ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) }), 'Image added');
+            change(s => {
+              if (!s.sections.some(item => item.id === section.id)) throw new Error('Section no longer exists.');
+              return { ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
+            }, 'Image added');
           } catch (error) { notify((error as Error).message); }
-        }} /></Field>
+        }} /></Field>}
         <Field label="Background"><select value={section.background} onChange={e => patch(section.id, { background: e.target.value as Section['background'] })}>{backgrounds.map(bg => <option key={bg}>{bg}</option>)}</select></Field>
         <Field label="Alignment"><select value={section.align} onChange={e => patch(section.id, { align: e.target.value as Section['align'] })}><option>Left</option><option>Center</option></select></Field>
         <Field label={'Vertical padding · ' + section.padding + 'px'}><input type="range" min={0} max={96} value={section.padding} onChange={e => patch(section.id, { padding: Number(e.target.value) })} /></Field>
         <Check label="Visible" value={section.visible} change={visible => patch(section.id, { visible })} />
         <div className="flex flex-wrap gap-2"><button onClick={() => {
           const duplicate = { ...section, id: crypto.randomUUID(), name: section.name + ' copy' };
-          const next = [...state.sections];
-          next.splice(next.indexOf(section) + 1, 0, duplicate);
-          change(next); select(duplicate.id);
-        }}>Duplicate</button><button onClick={() => { change(state.sections.filter(item => item.id !== section.id)); select(undefined); }}>Delete</button></div>
+          if (change(s => {
+            const next = [...s.sections];
+            const index = next.findIndex(item => item.id === section.id);
+            if (index < 0) return s;
+            next.splice(index + 1, 0, { ...next[index], id: duplicate.id, name: next[index].name + ' copy' });
+          return { ...s, sections: next };
+          })) select(duplicate.id);
+        }}>Duplicate</button><button onClick={() => { if (change(s => ({ ...s, sections: s.sections.filter(item => item.id !== section.id) }))) select(undefined); }}>Delete</button></div>
       </> : <p className="admin-muted">Select a section to edit.</p>}</section>
     </div>
     {adding && <Dialog title="Add section" close={() => setAdding(false)}><div className="admin-stack">{templates.map(template => <button key={template} onClick={() => add(template)}>{template}</button>)}</div></Dialog>}
