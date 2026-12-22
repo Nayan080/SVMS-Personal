@@ -76,7 +76,7 @@ export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
                   }}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     category === c.id
-                      ? 'bg-brand-500 text-white border-brand-500'
+                      ? 'bg-brand-600 text-white border-brand-600'
                       : 'bg-surface-50 text-ink-800 border-gray-200 hover:bg-surface-100'
                   }`}
                 >

@@ -453,7 +453,7 @@ export function KioskSimulator() {
                       type="button"
                       onClick={() => setVisitorTab('checkin')}
                       className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                        visitorTab === 'checkin' ? 'bg-brand-500 text-white' : 'text-gray-300 hover:text-white'
+                        visitorTab === 'checkin' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
                       }`}
                     >
                       Check-In
@@ -462,7 +462,7 @@ export function KioskSimulator() {
                       type="button"
                       onClick={() => setVisitorTab('status')}
                       className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                        visitorTab === 'status' ? 'bg-brand-500 text-white' : 'text-gray-300 hover:text-white'
+                        visitorTab === 'status' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
                       }`}
                     >
                       Status / Exit
@@ -592,7 +592,7 @@ export function KioskSimulator() {
 
                     <button
                       type="submit"
-                      className="w-full rounded-xl bg-brand-500 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition-colors shadow-sm"
+                      className="w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm"
                     >
                       Submit Check-In &amp; Notify Host
                     </button>
@@ -965,7 +965,7 @@ export function KioskSimulator() {
                         </div>
                         <button
                           type="submit"
-                          className="rounded-lg bg-brand-500 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-600"
+                          className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
                         >
                           Submit Late Punch-Out
                         </button>
@@ -1069,7 +1069,7 @@ export function KioskSimulator() {
                       text: `Simulated print job queued for ${badgeVisit.passCode} (Brother QL-810W over LAN IP).`,
                     })
                   }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-500 py-2.5 text-xs font-semibold text-white hover:bg-brand-600"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-white hover:bg-brand-700"
                 >
                   <Printer className="w-4 h-4" /> Print Badge
                 </button>

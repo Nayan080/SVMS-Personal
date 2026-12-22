@@ -95,7 +95,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
         <div className="px-6 py-5 border-b border-gray-100">
           <h2 className="text-lg font-bold text-ink-950">Plan comparison</h2>
         </div>
-        <div className="overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Pricing plan comparison table" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-surface-100 text-ink-800">
               <tr>
