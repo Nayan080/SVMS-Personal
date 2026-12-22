@@ -1,3 +1,6 @@
+import CardSwap, { Card } from '@/components/CardSwap';
+import { HeroCardImage, HeroCardImagesProvider } from '@/components/HeroCardImages';
+import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import LogoLoop from '@/components/LogoLoop';
@@ -137,33 +140,50 @@ export default function HomePage() {
           </div>
 
           <div data-entrance-group="4" className="relative min-w-0">
-          <figure className="home-product-preview">
-            <figcaption className="home-product-caption">
-              <Tablet className="h-4 w-4 shrink-0" aria-hidden="true" />
-              SegueVisit Reception Console
-            </figcaption>
-            <MediaImage
-              {...mediaSource('hero')}
-              alt="Tablet visitor check-in kiosk on a stand in a modern office reception"
-              width={1440}
-              height={810}
-              preload
-              sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-width: 768px) 704px, 100vw"
-              className="home-product-image"
-            />
-            <div className="home-product-modes">
-              <div>
-                <IdCard className="h-5 w-5" aria-hidden="true" />
-                <h2>Visitor management</h2>
-                <p>Check-in, host approval, photo badges and QR checkout</p>
-              </div>
-              <div>
-                <Users className="h-5 w-5" aria-hidden="true" />
-                <h2>Staff attendance</h2>
-                <p>QR or employee ID punch-in, breaks and late punch-out requests</p>
-              </div>
-            </div>
-          </figure>
+            <HeroCardImagesProvider>
+              <CardSwap theme="dark" width="100%" height="clamp(22rem, 62vw, 29rem)"
+                delay={4000} autoplay pauseOnHover draggable cardDistance={18} verticalDistance={15} skewAmount={4}
+              >
+                <Card>
+                  <div className="space-y-1 px-4 py-3 sm:px-5">
+                    <h2 className="flex items-center gap-2 text-sm font-bold sm:text-base">
+                      <Tablet className="h-5 w-5 shrink-0 text-[#7eb4e8]" aria-hidden="true" />
+                      SegueVisit Reception Console
+                    </h2>
+                    <p className="text-sm text-[#dbe2ef]">Visitor and staff check-ins from one reception kiosk.</p>
+                  </div>
+                  <HeroCardImage slot="reception" />
+                </Card>
+                <Card>
+                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
+                    <IdCard className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-bold sm:text-2xl">Visitor management</h2>
+                      <p className="text-sm text-[#dbe2ef]">Check-in, host approval, photo badges and QR checkout</p>
+                    </div>
+                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
+                      <li className="border-t border-white/15 pt-2">Register the visitor and notify the host.</li>
+                      <li className="border-t border-white/15 pt-2">Issue a photo badge and scan the QR pass at checkout.</li>
+                    </ul>
+                  </div>
+                  <HeroCardImage slot="visitor" />
+                </Card>
+                <Card>
+                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
+                    <Users className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-bold sm:text-2xl">Staff attendance</h2>
+                      <p className="text-sm text-[#dbe2ef]">QR or employee ID punch-in, breaks and late punch-out requests</p>
+                    </div>
+                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
+                      <li className="border-t border-white/15 pt-2">Punch in using a QR code or employee ID.</li>
+                      <li className="border-t border-white/15 pt-2">Record breaks and submit late punch-out requests.</li>
+                    </ul>
+                  </div>
+                  <HeroCardImage slot="staff" />
+                </Card>
+              </CardSwap>
+            </HeroCardImagesProvider>
           <VisitorBadgeLanyard />
           </div>
         </div>
@@ -407,43 +427,82 @@ export default function HomePage() {
       <VerticalsSection />
       <GrowthChart />
 
-      {/* CBTC case study */}
+      {/* Reviews */}
       <section id="success-stories" aria-labelledby="reviews-heading" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div data-reveal="left" className="lg:col-span-6 space-y-5">
-              <p id="reviews-heading" className="text-xs font-semibold uppercase tracking-wider text-brand-700">Reviews</p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
-                CBTC College, Australia
-              </h2>
-              <p className="text-base text-ink-600 leading-relaxed">
-                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
-              </p>
-              <div className="pt-1">
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
-                >
-                  Request a campus walkthrough <ArrowRight className="w-4 h-4" />
-                </Link>
+          <h2 id="reviews-heading" className="mb-5 text-xs font-semibold uppercase tracking-wider text-brand-700">Reviews</h2>
+          <ReviewCarousel snowTurf={
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <h3 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
+                  Snow Turf, India
+                </h3>
+                <figure className="space-y-2">
+                  <blockquote className="text-base text-ink-600 leading-relaxed">
+                    <p>&ldquo;Managing daily guest and vendor entries at our venue used to be a bottleneck during peak hours. With Segue Visit, check-ins take seconds and our front desk always has a clear, real-time log of everyone on-site.&rdquo;</p>
+                  </blockquote>
+                  <figcaption className="text-sm font-semibold text-ink-800">Operations Team</figcaption>
+                </figure>
+                <div className="pt-1">
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
+                  >
+                    Request a venue walkthrough <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="home-reveal-inset lg:col-span-6">
+                <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
+                  <MediaImage
+                    {...mediaSource('hero')}
+                    alt="Modern reception with a visitor check-in kiosk"
+                    width={1440}
+                    height={810}
+                    className="w-full h-auto object-cover aspect-[16/10]"
+                  />
+                  <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
+                    Illustrative reception with a visitor check-in kiosk.
+                  </figcaption>
+                </figure>
               </div>
             </div>
+          }>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div data-reveal="left" className="lg:col-span-6 space-y-5">
+                <h3 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
+                  CBTC College, Australia
+                </h3>
+                <p className="text-base text-ink-600 leading-relaxed">
+                  CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
+                  >
+                    Request a campus walkthrough <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
 
-            <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
-              <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                <MediaImage
-                  {...mediaSource('campus')}
-                  alt="Sunlit modern college reception atrium (illustrative visual)"
-                  width={1440}
-                  height={810}
-                  className="w-full h-auto object-cover aspect-[16/10]"
-                />
-                <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
-                  Illustration of a campus reception like those served by SegueVisit.
-                </figcaption>
-              </figure>
+              <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
+                <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
+                  <MediaImage
+                    {...mediaSource('campus')}
+                    alt="Sunlit modern college reception atrium (illustrative visual)"
+                    width={1440}
+                    height={810}
+                    className="w-full h-auto object-cover aspect-[16/10]"
+                  />
+                  <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
+                    Illustration of a campus reception like those served by SegueVisit.
+                  </figcaption>
+                </figure>
+              </div>
             </div>
-          </div>
+          </ReviewCarousel>
         </div>
       </section>
 

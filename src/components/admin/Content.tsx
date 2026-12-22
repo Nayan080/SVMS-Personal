@@ -7,7 +7,7 @@ import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
 import { imageFileName, readImage, safeUrl } from './storage';
 
 export function HeroEditor() {
-  const { state: { hero }, update } = useAdmin();
+  const { state: { hero, assets }, update, shared } = useAdmin();
   function change<K extends keyof typeof hero>(key: K, value: typeof hero[K]) {
     update(s => ({ ...s, hero: { ...s.hero, [key]: value } }));
   }
@@ -21,6 +21,30 @@ export function HeroEditor() {
       <Input label="Secondary CTA label" value={hero.secondary} change={v => change('secondary', v)} />
       <Input label="Walkthrough video URL" value={hero.video} change={v => change('video', v)} />
       <Input label="User Guide PDF label" value={hero.guide} change={v => change('guide', v)} />
+      <fieldset className="admin-stack">
+        <legend>Hero card images</legend>
+        <p className="admin-muted">{shared
+          ? 'Choose images from the Media Library. Save the shared draft and publish it from Page Builder to update the homepage images.'
+          : 'Choose images from the Media Library. This workspace stores the selection in this browser.'}</p>
+        {([['reception', 'Reception Console'], ['visitor', 'Visitor management'], ['staff', 'Staff attendance']] as const).map(([slot, label]) => {
+          const images = assets.filter(asset => asset.category === 'Images');
+          const selected = hero.cardImages?.[slot] ?? '';
+          return <Field key={slot} label={label + ' image'}>
+            <select value={images.some(image => image.id === selected) ? selected : ''} onChange={event => {
+              const id = event.target.value;
+              update(state => {
+                const cardImages = { ...state.hero.cardImages };
+                if (id) cardImages[slot] = id;
+                else delete cardImages[slot];
+                return { ...state, hero: { ...state.hero, cardImages } };
+              });
+            }}>
+              <option value="">Use default image</option>
+              {images.map(image => <option key={image.id} value={image.id}>{image.name}</option>)}
+            </select>
+          </Field>;
+        })}
+      </fieldset>
     </section>
     <article className="admin-card admin-stack self-start"><h2>Live preview</h2>{hero.promo && <p className="rounded-lg bg-brand-600 p-2 text-white">{hero.message}</p>}
       <h3 className="text-2xl font-bold">{hero.headline}</h3><p>{hero.subheadline}</p>
