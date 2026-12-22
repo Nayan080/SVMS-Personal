@@ -31,5 +31,10 @@
 .admin-toast { max-width:calc(100% - 2rem); overflow-wrap:anywhere; }
 .admin-root .admin-mobile-menu { display:none; }
 .admin-root :is(td,th,article,div) { border-color:var(--color-border-subtle); }
-@media (width < 64rem) { .admin-sidebar { display:none; } .admin-root .admin-mobile-menu { display:inline-flex; } }
+@media (width < 64rem) {
+  .admin-sidebar { display:none; }
+  .admin-root .admin-mobile-menu { display:inline-flex; }
+  .admin-root button, .admin-root nav a { min-height:40px; }
+  .admin-field :is(input, textarea, select):not([type='checkbox'], [type='range']) { min-height:40px; }
+}
 @media(prefers-reduced-motion:reduce) { .admin-root button { transition:none; } }

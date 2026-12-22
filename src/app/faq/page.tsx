@@ -144,6 +144,7 @@ export default async function FaqPage() {
               <ShieldCheck className="w-5 h-5 text-brand-600" />
               <h3 className="text-base font-bold text-ink-950">Role-based access control (RBAC) summary</h3>
             </div>
+            <p className="px-6 pt-2 text-xs text-ink-600 sm:hidden">Scroll horizontally to see all roles.</p>
             <div tabIndex={0} role="region" aria-label="Role-based access control permissions table" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
               <table className="w-full text-left text-xs">
                 <thead className="bg-surface-100 text-ink-800">

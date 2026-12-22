@@ -47,7 +47,7 @@
     font-family: var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
     background-color: var(--color-bg-primary);
     color: var(--color-text-primary);
-    @apply antialiased overflow-x-hidden;
+    @apply antialiased;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 

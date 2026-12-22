@@ -368,7 +368,7 @@ export function KioskSimulator() {
               <button
                 type="button"
                 onClick={() => setMode('visitor')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:min-h-0 ${
                   mode === 'visitor' ? 'bg-ink-950 text-white' : 'text-ink-600 hover:text-ink-950'
                 }`}
               >
@@ -377,7 +377,7 @@ export function KioskSimulator() {
               <button
                 type="button"
                 onClick={() => setMode('staff')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:min-h-0 ${
                   mode === 'staff' ? 'bg-ink-950 text-white' : 'text-ink-600 hover:text-ink-950'
                 }`}
               >
@@ -452,7 +452,7 @@ export function KioskSimulator() {
                     <button
                       type="button"
                       onClick={() => setVisitorTab('checkin')}
-                      className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                      className={`min-h-10 sm:min-h-0 rounded-full px-3 py-1 font-semibold transition-colors ${
                         visitorTab === 'checkin' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
                       }`}
                     >
@@ -461,7 +461,7 @@ export function KioskSimulator() {
                     <button
                       type="button"
                       onClick={() => setVisitorTab('status')}
-                      className={`rounded-full px-3 py-1 font-semibold transition-colors ${
+                      className={`min-h-10 sm:min-h-0 rounded-full px-3 py-1 font-semibold transition-colors ${
                         visitorTab === 'status' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
                       }`}
                     >
@@ -592,7 +592,7 @@ export function KioskSimulator() {
 
                     <button
                       type="submit"
-                      className="w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm"
+                      className="w-full min-h-10 sm:min-h-0 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm"
                     >
                       Submit Check-In &amp; Notify Host
                     </button>
