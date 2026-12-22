@@ -442,7 +442,7 @@ export default function HomePage() {
                   className="w-full h-auto object-cover aspect-[16/10]"
                 />
                 <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
-                  Illustrative campus reception visual — swap in approved CBTC photography in public/images/ before production launch.
+                  Illustration of a campus reception like those served by SegueVisit.
                 </figcaption>
               </figure>
             </div>

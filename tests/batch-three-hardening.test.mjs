@@ -49,6 +49,13 @@ test('image uploads reject empty data and signatures inconsistent with the MIME 
   assert.equal(Array.from(imageFileName('🖼'.repeat(150))).length, 120);
 });
 
+test('oversized uploaded media filenames are stripped of unsafe characters and capped by code point', () => {
+  const name = imageFileName('../photos/<unsafe>\u0000\u202E' + '📷'.repeat(150) + '.png');
+  assert.equal(Array.from(name).length, 120);
+  assert.match(name, /^unsafe📷+$/u);
+  assert.equal(imageFileName('../<>\u0000'), 'Uploaded image');
+});
+
 test('history truncation keeps emoji whole within the server length limit', () => {
   assert.equal(truncateHistoryMessage('ab😀cd', 3), 'ab');
   assert.equal(truncateHistoryMessage('ab😀cd', 4), 'ab😀');

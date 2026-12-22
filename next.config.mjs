@@ -92,7 +92,7 @@ const nextConfig = {
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       })),
-      ...['/admin/:path*', '/segueit-admin-org/:path*'].map(source => ({
+      ...['/admin/:path*'].map(source => ({
         source,
         headers: securityHeaders.map(header =>
           header.key === 'Content-Security-Policy'

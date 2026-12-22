@@ -48,7 +48,7 @@ export function adminSameOrigin(headers: Headers, config: AdminConfig) {
 
 export function adminDestination(value: string | null | undefined): string {
   if (!value || !/^\/(?!\/)[^\\\s?#]*$/.test(value)) return '/admin';
-  return value === '/admin' || value === '/segueit-admin-org' ? value : '/admin';
+  return '/admin';
 }
 
 export const adminCookieName = (config: AdminConfig) => config.secure ? '__Host-svms-admin' : 'svms-admin';

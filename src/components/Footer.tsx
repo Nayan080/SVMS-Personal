@@ -92,7 +92,6 @@ export function Footer() {
           <div>
             <p>&copy; <span suppressHydrationWarning>{new Date().getFullYear()}</span> SegueIT. All rights reserved.</p>
             <p>SegueVisit is a SegueIT product.</p>
-            <p>[Confirm: Use SegueIT or the full registered rights-holder name in the copyright line.]</p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy-policy" className="hover:text-trust-500 transition-colors">Privacy Policy</Link>

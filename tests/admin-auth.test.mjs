@@ -26,7 +26,7 @@ test('admin accepts only same-origin mutations and fixed internal destinations',
   for (const next of ['//evil.example','https://evil.example','/\\evil.example','/%2fevil.example','/admin/login']) {
     assert.equal(adminDestination(next),'/admin');
   }
-  assert.equal(adminDestination('/segueit-admin-org'),'/segueit-admin-org');
+  assert.equal(adminDestination('/segueit-admin-org'),'/admin');
 });
 
 test('provider credential failures and Redis login throttling remain generic', async t => {

@@ -67,7 +67,7 @@ await against(3233,true,async send=>{
   const origin=fixtureEnv.SVMS_ADMIN_ORIGIN;
   const headers={Origin:origin,'Sec-Fetch-Site':'same-origin','Content-Type':'application/json','x-fixture-ip':'192.0.2.15'};
   const login=(email,password,extra={})=>({method:'POST',headers:{...headers,...extra},body:JSON.stringify({email,password})});
-  for(const path of ['/admin','/segueit-admin-org']) {
+  for(const path of ['/admin']) {
     const r=await expectStatus(send,'Anonymous '+path,path,{},307);
     assert.equal(r.headers.get('location'),origin+'/admin/login');
   }
@@ -82,17 +82,19 @@ await against(3233,true,async send=>{
   assert.doesNotMatch(setCookie,/fixture-provider/);
   console.log('Production cookie has HttpOnly, SameSite=Lax, Secure, Path=/, Max-Age=28800');
   const cookie=setCookie.split(';')[0];
-  for(const path of ['/admin','/segueit-admin-org']) {
+  for(const path of ['/admin']) {
     const protectedPage=await expectStatus(send,'Authenticated '+path,path,{headers:{Cookie:cookie}},200);
     assert.match(await protectedPage.text(),/Marketing Site CMS/);
   }
+  await expectStatus(send,'Retired alias with valid session','/segueit-admin-org',{headers:{Cookie:cookie}},404);
+  await expectStatus(send,'Retired alias without session','/segueit-admin-org',{},404);
   const modified=cookie.slice(0,-1)+(cookie.endsWith('f')?'e':'f');
   await expectStatus(send,'Tampered cookie','/admin',{headers:{Cookie:modified}},307);
   await expectStatus(send,'Cross-origin logout','/api/admin/auth/logout',{method:'POST',headers:{...headers,Origin:'https://evil.example',Cookie:cookie}},403);
   await expectStatus(send,'Editor publication forbidden','/api/admin/workspace',{method:'PUT',headers:{...headers,Cookie:cookie},body:JSON.stringify({action:'publish',revision:0})},403);
   const logout=await expectStatus(send,'Logout','/api/admin/auth/logout',{method:'POST',headers:{...headers,Cookie:cookie}},303);
   assert.match(logout.headers.get('set-cookie'),/Max-Age=0/i);
-  await expectStatus(send,'Logged-out cookie replay','/segueit-admin-org',{headers:{Cookie:cookie}},307);
+  await expectStatus(send,'Logged-out cookie replay','/admin',{headers:{Cookie:cookie}},307);
   for(let i=1;i<=11;i++) {
     const result=await expectStatus(send,'Invalid attempt '+i,'/api/admin/auth/login',login('wrong@example.test','wrong'),i<11?401:429);
     assert.equal((await result.json()).error,'Invalid credentials');
