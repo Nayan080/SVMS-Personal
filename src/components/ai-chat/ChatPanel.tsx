@@ -62,7 +62,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   }, [open, chat.history, chat.question, chat.answer, chat.notice]);
 
   function submit(text: string) {
-    if (!text.trim() || chat.busy || text.trim().length > chat.limits.maxMessageLength) return;
+    if (!text.trim() || chat.busy || (chat.status === 'unavailable' && !chat.notice) || text.trim().length > chat.limits.maxMessageLength) return;
     follow.current = true;
     setCopyStatus('');
     setDraft('');
@@ -167,6 +167,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
+                  if (!draft.trim() || chat.busy || (chat.status === 'unavailable' && !chat.notice)) return;
                   event.currentTarget.form?.requestSubmit();
                 }
               }}

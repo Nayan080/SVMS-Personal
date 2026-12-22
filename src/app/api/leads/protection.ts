@@ -42,10 +42,20 @@ export async function leadRetryAfter(ip?: string): Promise<number> {
   return result;
 }
 
+function assertAllowedEndpoint(raw: string, name: string): URL {
+  const url = new URL(raw);
+  const allowHttp = process.env.NODE_ENV !== 'production';
+  if (url.protocol !== 'https:' && !(allowHttp && url.protocol === 'http:')) {
+    throw new Error(`${name} must use https:// in production`);
+  }
+  return url;
+}
+
 async function redisCommand(command: (string | number)[]): Promise<unknown> {
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!url || !token) throw new Error('Shared lead rate limiter is not configured');
+  assertAllowedEndpoint(url, 'UPSTASH_REDIS_REST_URL');
 
   const response = await fetch(url, {
     method: 'POST',

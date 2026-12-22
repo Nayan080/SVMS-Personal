@@ -274,27 +274,6 @@
   background: rgba(94, 151, 255, 0.1);
 }
 
-.segue-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding: 0.32rem 0.9rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #c94001;
-  background: rgba(252, 106, 2, 0.1);
-  border: 1px solid rgba(252, 106, 2, 0.28);
-}
-
-[data-theme='dark'] .segue-eyebrow {
-  color: #ffb002;
-  background: rgba(252, 106, 2, 0.22);
-  border-color: rgba(94, 151, 255, 0.35);
-}
-
 .segue-card {
   background: var(--color-bg-card);
   border: 1px solid rgba(203, 220, 233, 0.95);
@@ -828,16 +807,21 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   --seguev-accent: #ff8a3d;
 }
 
-/* Keep one viewport-sized decoration behind the page bands and controls. */
+/* Body surface, viewport effects, then the app content stacking context. */
 .site-shell {
   isolation: isolate;
 }
 
-.site-particles {
+.site-shell > :is(.site-particles, .site-glow-cursor) {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  width: auto;
+  height: auto;
+  z-index: 0;
   pointer-events: none;
+}
+
+.site-particles {
   opacity: 0.58;
 }
 
@@ -845,13 +829,13 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   opacity: 0.78;
 }
 
-.site-shell:has(> .site-particles) > main.bg-surface-50,
-.site-shell:has(> .site-particles) > main > section.bg-surface-50 {
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main.bg-surface-50,
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main > section.bg-surface-50 {
   background-color: color-mix(in srgb, var(--color-bg-primary) 70%, transparent) !important;
 }
 
-.site-shell:has(> .site-particles) > main > section.bg-surface-100,
-.site-shell:has(> .site-particles) > .segue-footer {
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > main > section.bg-surface-100,
+.site-shell:has(> :is(.site-particles, .site-glow-cursor)) > .site-content > .segue-footer {
   background-color: color-mix(in srgb, var(--color-bg-secondary) 70%, transparent) !important;
 }
 

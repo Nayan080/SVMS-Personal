@@ -81,7 +81,8 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       return;
     }
 
-    const fingerprint = JSON.stringify(body);
+    const details = { ...validation.data, sourcePage: body.sourcePage };
+    const fingerprint = JSON.stringify(details);
     if (submission.current?.fingerprint !== fingerprint) {
       submission.current = { fingerprint, id: crypto.randomUUID() };
     }
@@ -93,7 +94,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, requestId: submission.current.id, website: String(fd.get('website') ?? '') }),
+        body: JSON.stringify({ ...details, requestId: submission.current.id, website: String(fd.get('website') ?? '') }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);

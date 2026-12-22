@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { entrance, introBootstrap } from '@/components/animation/entranceConfig';
 import '@/components/animation/entrance.css';
-import { SiteChrome } from '@/components/SiteChrome';
+import { SiteChrome, SiteEffects } from '@/components/SiteChrome';
 import { Footer } from '@/components/Footer';
 import { socialImage } from '@/lib/site-metadata';
 import { SITE, SITE_URL } from '@/data/site';
@@ -62,15 +62,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <body style={entranceStyles} className="site-shell font-sans min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-700">
+      <body style={entranceStyles} className="site-shell font-sans min-h-screen selection:bg-brand-100 selection:text-brand-700">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript + introBootstrap }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, '\\u003c') }}
         />
-        <SiteChrome part="before" />
-        {children}
-        <SiteChrome part="after"><Footer /></SiteChrome>
+        <SiteEffects />
+        <div className="site-content relative z-[1] flex min-h-screen min-w-0 flex-col">
+          <SiteChrome part="before" />
+          {children}
+          <SiteChrome part="after"><Footer /></SiteChrome>
+        </div>
       </body>
     </html>
   );

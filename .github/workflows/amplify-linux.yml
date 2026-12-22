@@ -38,3 +38,5 @@ jobs:
           test -s .amplify/deployment-manifest.json
           test -d .amplify/compute/default
           test -d .amplify/static
+      - name: Verify Admin and lead HTTP regressions
+        run: node tests/check-admin-http.mjs

@@ -46,11 +46,29 @@ export async function POST(request: Request) {
     return error('The submission is too large.', 413);
   }
 
+  const origin = request.headers.get('origin');
+  if (origin !== null) {
+    const allowedOrigin = (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '')) || new URL(request.url).origin;
+    if (request.headers.get('sec-fetch-site') === 'cross-site' || origin !== allowedOrigin) {
+      return error('Cross-origin requests are unavailable.', 403);
+    }
+  }
+
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
   const crmEnabled = Boolean(webhookUrl);
   const zeptoState = getZeptoMailConfig();
   if ((!crmEnabled && !zeptoState.enabled) || (zeptoState.enabled && !zeptoState.valid)) {
     return error(unavailable, 503);
+  }
+  if (webhookUrl) {
+    try {
+      const parsedWebhook = new URL(webhookUrl);
+      if (parsedWebhook.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && parsedWebhook.protocol === 'http:')) {
+        return error(unavailable, 503);
+      }
+    } catch {
+      return error(unavailable, 503);
+    }
   }
 
   try {

@@ -19,7 +19,8 @@
   overflow: hidden;
   border-radius: 19px;
 }
-.pin-cluster.growth-pin-gallery {
+.pin-cluster.growth-pin-gallery,
+.growth-gallery-reserve {
   max-width: none;
   height: clamp(240px, 42vw, 440px);
 }

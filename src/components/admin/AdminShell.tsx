@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { BarChart3, BookOpen, Calendar, ChevronLeft, ChevronRight, CircleHelp, Globe, Image, Layers3, Megaphone, Menu, Moon, Plus, Sun, Tags } from 'lucide-react';
-import { signOut } from '@/app/admin/session';
+import { BarChart3, Calendar, ChevronLeft, ChevronRight, CircleHelp, Globe, Image, Layers3, Megaphone, Menu, Moon, Plus, Sun, Tags } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { regions, type Region } from '@/types/admin';
 import { AdminStore, useAdmin } from './Store';
@@ -9,7 +8,6 @@ import { Builder } from './Builder';
 import { LeadDialog, Leads } from './Leads';
 import { Feedback, HeroEditor, Media, PricingEditor, Seo } from './Content';
 import { LanyardEditor } from './LanyardEditor';
-import { KnowledgeBase } from './KnowledgeBase';
 import { Dialog, Field } from './UI';
 
 const pages = [
@@ -21,7 +19,6 @@ const pages = [
   { id: 'media', label: 'Media Library', detail: 'Organize images, videos, guides and logos', icon: Image },
   { id: 'pricing', label: 'Pricing Plans', detail: 'Maintain the four marketing plan cards', icon: Tags },
   { id: 'feedback', label: 'Testimonials & FAQ', detail: 'Manage customer stories and answers', icon: CircleHelp },
-  { id: 'knowledge', label: 'AI Knowledge Base', detail: 'Manage Ask SegueAI documents and search index', icon: BookOpen },
   { id: 'seo', label: 'Site & SEO', detail: 'Manage metadata, contact details and preferences', icon: Globe }
 ] as const;
 
@@ -74,7 +71,7 @@ function Workspace() {
             const next = dark ? 'light' : 'dark';
             document.documentElement.dataset.theme = next;
             try { localStorage.setItem('seguevisit-theme', next); } catch { notify('Theme could not be saved.'); }
-          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action={signOut}><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
+          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action="/api/admin/auth/logout" method="post"><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
         </div>
       </header>
       <main className="admin-content">
@@ -90,7 +87,6 @@ function Workspace() {
         {page === 'media' && <Media />}
         {page === 'pricing' && <PricingEditor />}
         {page === 'feedback' && <Feedback />}
-        {page === 'knowledge' && <KnowledgeBase toast={notify} />}
         {page === 'seo' && <Seo />}
       </main>
     </div>

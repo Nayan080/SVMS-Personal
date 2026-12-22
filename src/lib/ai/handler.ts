@@ -21,6 +21,7 @@ const environment = z.object({
 });
 
 const headers = { 'Cache-Control': 'no-store' };
+const MAX_RATE_BUCKETS = 2000;
 const unavailable = 'Ask SegueAI is currently unavailable. You can still browse FAQs or book a demo.';
 const failed = 'The assistant could not finish responding. Please try again.';
 const timedOut = 'The assistant took too long to respond. Please try again.';
@@ -90,9 +91,15 @@ export function createChatHandler(env = process.env, testProvider?: ChatProvider
   function clientKey(request: Request) {
     const ip = trustIngress ? request.headers.get('x-seguevisit-client-ip') : null;
     const family = ip ? isIP(ip) : 0;
-    return ip && family
-      ? new SocketAddress({ address: ip, family: family === 6 ? 'ipv6' : 'ipv4' }).address.replace(/^::ffff:/, '')
-      : 'shared';
+    if (!ip || !family) return 'shared';
+    const normalized = new SocketAddress({ address: ip, family: family === 6 ? 'ipv6' : 'ipv4' }).address.replace(/^::ffff:/, '');
+    if (isIP(normalized) !== 6) return normalized;
+    const expanded = normalized.split('::');
+    const left = expanded[0] ? expanded[0].split(':') : [];
+    const right = expanded.length === 2 && expanded[1] ? expanded[1].split(':') : [];
+    const missing = Math.max(0, 8 - left.length - right.length);
+    const groups = [...left, ...Array<string>(missing).fill('0'), ...right];
+    return `${groups.slice(0, 4).map((g) => g.padStart(4, '0')).join(':')}::/64`;
   }
 
   function available(request: Request) {
@@ -130,7 +137,8 @@ export function createChatHandler(env = process.env, testProvider?: ChatProvider
     }
     const count = buckets.get(key) ?? 0;
     if (total >= config.AI_GLOBAL_RATE_LIMIT_MAX || count >= config.AI_RATE_LIMIT_MAX ||
-        concurrent >= config.AI_MAX_CONCURRENT || clientActive >= config.AI_MAX_CLIENT_CONCURRENT) {
+        concurrent >= config.AI_MAX_CONCURRENT || clientActive >= config.AI_MAX_CLIENT_CONCURRENT ||
+        (!buckets.has(key) && buckets.size >= MAX_RATE_BUCKETS)) {
       return jsonError(429, 'Too many requests. Please wait and try again.');
     }
     total++;

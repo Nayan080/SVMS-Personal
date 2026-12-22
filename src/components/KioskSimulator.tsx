@@ -431,7 +431,7 @@ export function KioskSimulator() {
             style={{ '--signal-duration': '5s', '--signal-repeat': 'infinite' } as CSSProperties}
             aria-hidden="true"
           />
-          <span className="signal-pulse-target inline-flex items-center gap-1.5 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-brand-700 shrink-0">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-700">
             <Monitor className="w-3 h-3" /> Live Host Console
           </span>
         </div>
