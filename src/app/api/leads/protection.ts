@@ -89,6 +89,16 @@ export async function finishLead(id: string, fingerprint: string, state: 'accept
   if (result !== 1) throw new Error('Could not record lead delivery state');
 }
 
+export async function releaseLead(id: string, fingerprint: string) {
+  const release = `
+if redis.call('HGET', KEYS[1], 'fingerprint') == ARGV[1] and redis.call('HGET', KEYS[1], 'state') == 'pending' then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+  await redisCommand(['EVAL', release, 1, submissionKey(id), fingerprint]);
+}
+
 export async function verifyLeadChallenge(secret: string, token: string): Promise<boolean> {
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',

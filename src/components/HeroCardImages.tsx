@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { mediaSource } from '@/lib/media';
 import { type HeroCardImages, type HeroCardSlot } from '@/lib/hero-card-images';
 import { MediaImage } from './MediaImage';
@@ -13,21 +13,8 @@ const defaults = {
 
 const Images = createContext<HeroCardImages>({});
 
-export function HeroCardImagesProvider({ children }: { children: ReactNode }) {
-  const [published, setPublished] = useState<HeroCardImages>({});
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/hero-card-images', { signal: controller.signal })
-      .then(async response => {
-        if (response.ok) setPublished(await response.json());
-      })
-      .catch(() => { /* Keep the bundled images if the settings are unavailable. */ });
-
-    return () => controller.abort();
-  }, []);
-
-  return <Images.Provider value={published}>{children}</Images.Provider>;
+export function HeroCardImagesProvider({ children, images }: { children: ReactNode; images: HeroCardImages }) {
+  return <Images.Provider value={images}>{children}</Images.Provider>;
 }
 
 export function HeroCardImage({ slot }: { slot: HeroCardSlot }) {

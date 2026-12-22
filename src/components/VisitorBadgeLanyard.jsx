@@ -4,47 +4,14 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { introAttribute } from './animation/entranceConfig';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { adminStorageEvent, adminStorageKey, defaultLanyard, lanyardFace } from '@/data/lanyard';
 
 const Lanyard = dynamic(() => import('./Lanyard'), { ssr: false });
 
-export function VisitorBadgeLanyard() {
-  const [workspace, setWorkspace] = useState({ settings: defaultLanyard, assets: [] });
-  useEffect(() => {
-    let revision = 0;
-    async function read() {
-      const current = ++revision;
-      try {
-        const raw = localStorage.getItem(adminStorageKey);
-        if (!raw) {
-          setWorkspace(previous => previous.settings === defaultLanyard ? previous : { settings: defaultLanyard, assets: [] });
-          return;
-        }
-        const { validateAdminStorage } = await import('@/lib/admin-schema');
-        if (current !== revision) return;
-        const saved = validateAdminStorage(raw);
-        setWorkspace({ settings: { ...defaultLanyard, ...saved.lanyard }, assets: saved.assets ?? [] });
-      } catch {
-        if (current === revision) setWorkspace({ settings: defaultLanyard, assets: [] });
-      }
-    }
-    read();
-    window.addEventListener('storage', read);
-    window.addEventListener(adminStorageEvent, read);
-    return () => {
-      revision++;
-      window.removeEventListener('storage', read);
-      window.removeEventListener(adminStorageEvent, read);
-    };
-  }, []);
-  if (!workspace.settings.visible) return null;
-  return <BadgeScene {...workspace} />;
+export function VisitorBadgeLanyard({ config }) {
+  return config.visible ? <BadgeScene {...config} /> : null;
 }
 
-function BadgeScene({ settings, assets }) {
-  const front = lanyardFace(settings, assets, 'front');
-  const back = lanyardFace(settings, assets, 'back');
-  const strapColor = settings.strapColor;
+function BadgeScene({ front, back, strapColor }) {
   const scene = useRef(null);
   const drag = useRef(null);
   const position = useRef(null);

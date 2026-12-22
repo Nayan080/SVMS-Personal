@@ -30,29 +30,48 @@ function subscribe(change: () => void) {
 }
 
 function Workspace() {
-  const { state, notify, shared, workspace, dirty, pending, submit } = useAdmin();
-  const [page, setPage] = useState<(typeof pages)[number]['id']>(shared ? 'builder' : 'overview');
+  const { state, notify, shared, leadStore, workspace, dirty, pending, recovery, reloadLatest, copyDraft, submit } = useAdmin();
+  const [page, setPage] = useState<(typeof pages)[number]['id']>('overview');
   const [region, setRegion] = useState<Region | 'All Regions'>('All Regions');
   const [collapsed, setCollapsed] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [addLead, setAddLead] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+
+  async function signOut() {
+    if (signingOut || dirty || pending) return;
+    setSigningOut(true);
+    setSignOutError('');
+    try {
+      const response = await fetch('/api/admin/auth/logout', {
+        method: 'POST', credentials: 'same-origin', redirect: 'manual', signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok && response.status !== 303 && response.type !== 'opaqueredirect') throw new Error();
+      location.assign(new URL('/admin/login', location.origin).href);
+    } catch {
+      setSignOutError('Unable to sign out. Your workspace is still open.');
+    } finally {
+      setSigningOut(false);
+    }
+  }
   const dark = useSyncExternalStore(subscribe, theme, () => false);
   useEffect(() => {
-    const sync = () => setPage(pages.find((item, index) => (!shared || index >= 2) && '#' + item.id === location.hash)?.id ?? (shared ? 'builder' : 'overview'));
+    const sync = () => setPage(pages.find(item => '#' + item.id === location.hash)?.id ?? 'overview');
     sync();
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
-  }, [shared]);
+  }, []);
   const active = pages.find(item => item.id === page) ?? pages[0];
-  const newCount = state.leads.filter(l => l.status === 'New').length;
+  const newCount = shared ? leadStore.data?.summary.new : state.leads.filter(l => l.status === 'New').length;
 
   function nav(compact = false) {
     return <nav aria-label="CMS navigation" className="admin-stack">
-      {(shared ? [[], pages.slice(2)] : [pages.slice(0, 2), pages.slice(2)]).filter(group => group.length).map((group, i) => <div key={i}>
-        {!compact && <p className="admin-muted mb-2 text-xs font-bold uppercase tracking-wide">{shared || i ? 'Website Content' : 'Leads'}</p>}
-        {group.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} title={label} aria-label={label + (id === 'bookings' ? ' (' + newCount + ' new)' : '')} aria-current={page === id ? 'page' : undefined} onClick={e => {
+      {[pages.slice(0, 2), pages.slice(2)].map((group, i) => <div key={i}>
+        {!compact && <p className="admin-muted mb-2 text-xs font-bold uppercase tracking-wide">{i ? 'Website Content' : 'Leads'}</p>}
+        {group.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} title={label} aria-label={label + (id === 'bookings' && newCount !== undefined ? ' (' + newCount + ' new)' : '')} aria-current={page === id ? 'page' : undefined} onClick={e => {
           e.preventDefault(); history.pushState(null, '', '#' + id); setPage(id); setDrawer(false); window.scrollTo(0, 0);
-        }}><Icon size={18} className="shrink-0" />{!compact && <><span>{label}</span>{id === 'bookings' && <span className="admin-badge">{newCount}</span>}{id === 'builder' && <span className="admin-badge">Visual</span>}</>}</a>)}
+        }}><Icon size={18} className="shrink-0" />{!compact && <><span>{label}</span>{id === 'bookings' && newCount !== undefined && <span className="admin-badge">{newCount}</span>}{id === 'builder' && <span className="admin-badge">Visual</span>}</>}</a>)}
       </div>)}
     </nav>;
   }
@@ -66,21 +85,35 @@ function Workspace() {
     <div className="admin-main">
       <header className="admin-top">
         <div className="flex items-center gap-3"><button className="admin-mobile-menu" aria-label="Open navigation" onClick={() => setDrawer(true)}><Menu size={20} /></button><div><h1 className="text-xl font-bold sm:text-2xl">{active.label}</h1><p className="admin-muted text-sm">{active.detail}</p></div></div>
-        <div className="flex flex-wrap items-end gap-2">{!shared && <Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>}
+        <div className="flex flex-wrap items-end gap-2"><Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>
           <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={() => {
             const next = dark ? 'light' : 'dark';
             document.documentElement.dataset.theme = next;
             try { localStorage.setItem('seguevisit-theme', next); } catch { notify('Theme could not be saved.'); }
-          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <form action="/api/admin/auth/logout" method="post"><button type="submit" disabled={dirty || pending}>Sign out</button></form> : <button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>}
+          }}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button>{shared ? <button type="button" disabled={dirty || pending || signingOut} onClick={() => void signOut()}>{signingOut ? 'Signing out…' : 'Sign out'}</button> : null}<button className="admin-primary" onClick={() => setAddLead(true)}><Plus size={16} /> Add Lead</button>
         </div>
       </header>
       <main className="admin-content">
+        {signOutError && <div className="admin-card mb-4 flex flex-wrap items-center gap-3">
+          <p role="alert">{signOutError}</p>
+          <button type="button" disabled={dirty || pending || signingOut} onClick={() => void signOut()}>Retry sign out</button>
+        </div>}
+        {recovery === 'session' && <div className="admin-card mb-4 flex flex-wrap items-center gap-3">
+          <p role="alert">Your session expired. Sign in again to save your changes. Keep this tab open, then return here and retry.</p>
+          <a href="/admin/login" target="_blank" rel="noopener">Sign in again (opens a new tab)</a>
+          <button type="button" onClick={copyDraft}>Download draft copy</button>
+        </div>}
+        {recovery === 'conflict' && <div className="admin-card mb-4 flex flex-wrap items-center gap-3">
+          <p role="alert">Another session updated the workspace. Your draft is still open. Download a copy before reloading if you want to keep your changes.</p>
+          <button type="button" disabled={pending} onClick={() => void reloadLatest()}>Reload latest workspace</button>
+          <button type="button" onClick={copyDraft}>Download draft copy</button>
+        </div>}
         {shared ? <section aria-label="Shared draft" className="admin-card mb-4 flex flex-wrap items-center gap-3">
           <p className="admin-muted text-sm" role="status">{pending ? 'Saving workspace…' : dirty ? 'Unsaved changes' : 'Shared draft saved'} · {workspace?.role}</p>
-          <button className="admin-primary" disabled={!dirty || pending} onClick={() => void submit('save')}>Save draft</button>
-          {dirty && !pending && <button onClick={() => location.reload()}>Reload workspace</button>}
+          <button className="admin-primary" disabled={!dirty || pending || recovery === 'conflict'} onClick={() => void submit('save')}>Save draft</button>
+          {dirty && !pending && !recovery && <button onClick={() => void reloadLatest()}>Reload workspace</button>}
         </section> : <p className="admin-muted mb-4 text-sm">Browser workspace · Leads and edits are stored on this device. Publish updates the local preview.</p>}
-        {!shared && (page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
+        {(page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
         {page === 'builder' && <Builder />}
         {page === 'hero' && <HeroEditor />}
         {page === 'lanyard' && <LanyardEditor />}
