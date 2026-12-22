@@ -131,6 +131,7 @@ export function Media() {
     </Dialog>}
     {remove && <Dialog title="Delete asset?" close={() => setRemove(undefined)}><p className="mb-4">{remove.name} will be removed from the library and canvas.</p><button onClick={() => {
       if (update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
+        hero: { ...s.hero, cardImages: Object.fromEntries(Object.entries(s.hero.cardImages ?? {}).filter(([, id]) => id !== remove.id)) },
         publishedSections: s.publishedSections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
         lanyard: { ...s.lanyard, frontAssetId: s.lanyard.frontAssetId === remove.id ? '' : s.lanyard.frontAssetId,
           backAssetId: s.lanyard.backAssetId === remove.id ? '' : s.lanyard.backAssetId } }), 'Asset removed')) setRemove(undefined);

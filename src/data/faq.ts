@@ -1,4 +1,4 @@
-export type FaqCategoryId = 'all' | 'attendance' | 'tablet' | 'staff' | 'admin' | 'superadmin';
+export type FaqCategoryId = 'all' | 'general' | 'attendance' | 'tablet' | 'staff' | 'admin' | 'superadmin';
 
 export interface FaqItem {
   id: string;

@@ -8,7 +8,7 @@ import { useAdmin } from './Store';
 import { Check, Field } from './UI';
 
 export function LanyardEditor() {
-  const { state, update } = useAdmin();
+  const { state, update, shared } = useAdmin();
   const [draft, setDraft] = useState(state.lanyard);
   const baseline = JSON.stringify(state.lanyard);
   const [previousBaseline, setBaseline] = useState(baseline);
@@ -25,7 +25,7 @@ export function LanyardEditor() {
   return (
     <form className="admin-card admin-stack" onSubmit={event => {
       event.preventDefault();
-      update(previous => ({ ...previous, lanyard: { ...draft, frontAssetId: previous.assets.some(asset => asset.id === draft.frontAssetId) ? draft.frontAssetId : '', backAssetId: previous.assets.some(asset => asset.id === draft.backAssetId) ? draft.backAssetId : '' } }), 'Lanyard settings saved in this browser');
+      update(previous => ({ ...previous, lanyard: { ...draft, frontAssetId: previous.assets.some(asset => asset.id === draft.frontAssetId) ? draft.frontAssetId : '', backAssetId: previous.assets.some(asset => asset.id === draft.backAssetId) ? draft.backAssetId : '' } }), shared ? 'Lanyard updated. Save the shared draft to keep these changes.' : 'Lanyard settings saved in this browser');
     }}>
       <div>
         <h2>Homepage Lanyard</h2>

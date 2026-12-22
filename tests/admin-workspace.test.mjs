@@ -1,7 +1,7 @@
 import { resolveHeroCardImages } from '../src/lib/hero-card-images.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { adminContent, sharedContent, workspaceMutation } from '../src/lib/admin/content.ts';
+import { adminContent, publicSeo, sharedContent, workspaceMutation } from '../src/lib/admin/content.ts';
 
 const draft = {
   assets: [{ id: 'photo', name: 'Reception', url: '/images/reception.jpg', category: 'Images', usage: 'Hero', alt: 'Reception' }],
@@ -40,4 +40,11 @@ test('public Hero card images resolve only configured image assets', () => {
     reception: { src: '/images/reception.jpg', alt: 'Reception' },
   });
   assert.deepEqual(resolveHeroCardImages(adminContent.parse(draft)), {});
+});
+
+test('published SEO strips tracking and notification configuration', () => {
+  const seo = { ...draft.seo, title: 'Published title', pixel: 'private-setting', whatsapp: true };
+  assert.deepEqual(publicSeo.parse(seo), {
+    title: 'Published title', description: '', email: 'info@example.test',
+  });
 });

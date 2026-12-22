@@ -3,6 +3,8 @@ import { adminJson as json, adminSameOrigin } from '@/lib/admin/config';
 import { changeWorkspace, loadWorkspace } from '@/lib/admin/database';
 import { workspaceMutation } from '@/lib/admin/content';
 
+import { revalidatePath } from 'next/cache';
+
 export async function GET() {
   if (!adminConfig()) return json({ error: 'Workspace unavailable.' }, 404);
   try {
@@ -46,8 +48,9 @@ export async function PUT(request: Request) {
     if (!input.success) return json({ error: 'Check workspace fields and use HTTPS or site-relative media URLs.' }, 422);
     if (input.data.action !== 'save' && user.role !== 'publisher') return json({ error: 'Publisher access required.' }, 403);
     const result = await changeWorkspace(input.data, user.id);
-    if (result.status === 'conflict') return json({ error: 'The workspace changed elsewhere. Reload it before saving.' }, 409);
+    if (result.status === 'conflict') return json({ error: 'The workspace changed elsewhere. Reload it before saving.', code: 'revision_conflict' }, 409);
     if (result.status === 'no-history') return json({ error: 'There is no earlier publication to restore.' }, 409);
+    if (input.data.action !== 'save') revalidatePath('/', 'layout');
     return json({ ...result.data, role: user.role });
   } catch {
     return json({ error: 'Unable to update the shared workspace. Try again.' }, 503);
