@@ -4,9 +4,12 @@ import { adminConfig } from '../../../lib/admin/config.ts';
 import { leadRequest } from '../../../lib/lead-schema.ts';
 import { getZeptoMailConfig, sendZeptoMailEmail } from '../../../lib/email/zeptomail.ts';
 import { buildCustomerConfirmationEmail, buildOwnerLeadNotificationEmail } from '../../../lib/email/templates.ts';
-import { claimLead, finishLead, leadClientIp, leadRetryAfter, releaseLead } from './protection.ts';
+import { claimLead, finishLead, leadClientIp, leadRetryAfter, releaseLead, verifyLeadChallenge } from './protection.ts';
 
-const schema = leadRequest.extend({ website: z.literal('', 'Invalid submission.').optional() }).strict();
+const schema = leadRequest.extend({
+  website: z.literal('', 'Invalid submission.').optional(),
+  turnstileToken: z.string().trim().min(1).max(2048).optional(),
+}).strict();
 const maxBodyBytes = 16 * 1024;
 const unavailable = 'The demo request form is temporarily unavailable. Please email info@segueit.com.';
 const deliveryError = 'Unable to confirm delivery. Please email info@segueit.com if you need assistance.';
@@ -59,6 +62,9 @@ export async function POST(request: Request) {
   if (!storage && (process.env.ENABLE_ADMIN_PANEL === 'true'
     || process.env.ADMIN_BACKEND_MODE === 'docker-local')) return error(unavailable, 503);
 
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+  if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() && !secret) return error(unavailable, 503);
+
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
   const crmEnabled = Boolean(webhookUrl);
   const zeptoState = getZeptoMailConfig();
@@ -96,9 +102,12 @@ export async function POST(request: Request) {
       fieldErrors: parsed.error.flatten().fieldErrors,
     }, { status: 400 });
   }
-  const { requestId, website: _website, ...data } = parsed.data;
+  const { requestId, website: _website, turnstileToken, ...data } = parsed.data;
   const fingerprint = createHash('sha256').update(JSON.stringify(data)).digest('hex');
   try {
+    if (secret && (!turnstileToken || !await verifyLeadChallenge(secret, turnstileToken))) {
+      return error('Verification failed or expired. Please complete the new check and try again.', 400);
+    }
     const state = await claimLead(requestId, fingerprint);
     if (state === 'accepted') return accepted(requestId, 200);
     if (state === 'conflict') return error('This submission reference belongs to different details.', 409);

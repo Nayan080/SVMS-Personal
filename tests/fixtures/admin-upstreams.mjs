@@ -1,5 +1,6 @@
 export const fixtureEnv = {
   ENABLE_ADMIN_PANEL: 'true',
+  ADMIN_BACKEND_MODE: 'amplify',
   SVMS_ADMIN_STORAGE: 'amplify',
   SVMS_ADMIN_ORIGIN: 'https://localhost:3233',
   SVMS_ADMIN_TRUSTED_IP_HEADER: 'x-fixture-ip',

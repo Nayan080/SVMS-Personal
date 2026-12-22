@@ -132,3 +132,18 @@ return 0
 `;
   await redisCommand(['EVAL', release, 1, submissionKey(id), fingerprint]);
 }
+
+export async function verifyLeadChallenge(secret: string, token: string): Promise<boolean> {
+  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST',
+    body: new URLSearchParams({ secret, response: token }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error('Turnstile unavailable');
+  const result = await response.json();
+  if (typeof result?.success !== 'boolean' || result['error-codes']?.includes('internal-error')) {
+    throw new Error('Turnstile verification unavailable');
+  }
+  return result.success;
+}

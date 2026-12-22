@@ -1,7 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3217;
-const baseURL = `http://127.0.0.1:${port}`;
+const externalURL = process.env.SVMS_PLAYWRIGHT_BASE_URL;
+const baseURL = externalURL || `http://127.0.0.1:${port}`;
 
 export const localAdminURL = 'http://127.0.0.1:3218';
 export const configuredAdminURL = 'http://127.0.0.1:3233';
@@ -13,7 +14,7 @@ export default defineConfig({
     baseURL,
     channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL || undefined,
   },
-  webServer: [{
+  webServer: externalURL ? undefined : [{
     command: `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${port}`,
     url: baseURL,
     env: { AI_CHAT_ENABLED: 'false' },

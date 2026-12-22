@@ -12,7 +12,11 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "media:dry-run": "node scripts/migrate-media.mjs",
-    "media:upload": "node scripts/migrate-media.mjs --upload"
+    "media:upload": "node scripts/migrate-media.mjs --upload",
+    "test:a11y": "playwright test tests/browser/accessibility.spec.mjs",
+    "test:visual": "playwright test tests/browser/gallery-layout.spec.mjs",
+    "test:fuzz": "node --experimental-strip-types --test tests/fuzz-edge-cases.test.mjs",
+    "test:security": "node --experimental-strip-types --test tests/admin-auth.test.mjs tests/admin-leads.test.mjs tests/batch-three-hardening.test.mjs tests/live-leads.test.mjs && node tests/check-admin-http.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.22.0",
@@ -35,6 +39,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
     "@types/node": "20.17.10",
     "@types/pg": "8.23.1",
@@ -43,6 +48,7 @@
     "autoprefixer": "10.4.20",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
+    "fast-check": "5.0.1",
     "postcss": "8.5.35",
     "tailwindcss": "3.4.17",
     "typescript": "5.6.3"

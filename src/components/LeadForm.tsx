@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/data/site';
+import { LeadChallenge } from './LeadChallenge';
 import { leadFields } from '@/lib/lead-schema';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -18,6 +19,9 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeRevision, setChallengeRevision] = useState(0);
+  const verificationEnabled = Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim());
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const submission = useRef<{ fingerprint: string; id: string } | null>(null);
   const activeRequest = useRef<AbortController | null>(null);
@@ -81,6 +85,12 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       return;
     }
 
+    if (verificationEnabled && !turnstileToken) {
+      focusFeedback.current = true;
+      setError('Complete security verification below before submitting, or use the email link.');
+      return;
+    }
+
     const details = { ...validation.data, sourcePage: body.sourcePage };
     const fingerprint = JSON.stringify(details);
     if (submission.current?.fingerprint !== fingerprint) {
@@ -94,7 +104,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...details, requestId: submission.current.id, website: String(fd.get('website') ?? '') }),
+        body: JSON.stringify({ ...details, requestId: submission.current.id, website: String(fd.get('website') ?? ''), turnstileToken: turnstileToken || undefined }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
@@ -119,6 +129,8 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
     } finally {
       window.clearTimeout(timeout);
       activeRequest.current = null;
+      setTurnstileToken('');
+      setChallengeRevision((revision) => revision + 1);
       setSubmitting(false);
     }
   }
@@ -267,10 +279,12 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       <div hidden>
         <label>Leave this field blank <input name="website" autoComplete="off" tabIndex={-1} /></label>
       </div>
+      {verificationEnabled && <LeadChallenge key={challengeRevision} id={`lead-submit-help-${variant}`} onToken={setTurnstileToken} />}
 
       <button
         type="submit"
         disabled={submitting}
+        aria-describedby={verificationEnabled ? `lead-submit-help-${variant}` : undefined}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-primary-segue py-3 text-sm font-semibold disabled:opacity-60 transition-colors shadow-sm"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
