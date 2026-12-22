@@ -1,7 +1,7 @@
 {
   "name": "svms-marketing",
   "deploy": {
-    "install": "pnpm install --frozen-lockfile",
+    "install": "pnpm install --frozen-lockfile --config.node-linker=hoisted",
     "build": "pnpm dlx @aws-amplifygen3/adapter-nextjs@1.1.0",
     "output_directory": ".amplify"
   },
