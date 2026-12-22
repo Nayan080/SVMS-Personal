@@ -11,4 +11,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.next({ headers: adminHeaders });
 }
 
-export const config = { matcher: ['/admin/:path*', '/segueit-admin-org/:path*'] };
+export const config = { matcher: ['/admin/:path*'] };
