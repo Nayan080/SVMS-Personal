@@ -140,7 +140,7 @@ export function GrowthTree() {
   const [selectedId, setSelectedId] = useState<string>(v2Screenshots.length ? 'v2-ui' : 'v1-ui');
   const agents = stages.map(item => ({ id: item.id, name: item.name, task: item.date, icon: item.icon, color: item.color }));
   return (
-    <div className="mt-8 grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+    <div className="mt-8 grid min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
       <div className="mx-auto w-full max-w-[380px]"><AgentRelay agents={agents} label="SVMS Core" width={380} spacing={12} duration={720} value={selectedId} onChange={setSelectedId} /></div>
       <article className="grid min-w-0 rounded-2xl border border-zinc-700 bg-[#111115] p-4 sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 0 0, #1a6aff22, transparent 50%), radial-gradient(circle at 100% 100%, #fc6a021b, transparent 48%), radial-gradient(#ffffff16 1px, transparent 1px)', backgroundSize: 'auto, auto, 14px 14px' }}>
         <p className="sr-only" role="status">{stages.find(stage => stage.id === selectedId)?.name} preview selected</p>
