@@ -151,7 +151,7 @@ export function GrowthTree() {
             <div key={stage.id} aria-hidden={!active} inert={!active}
               className={`col-start-1 row-start-1 flex min-w-0 flex-col ${active ? '' : 'invisible'}`}>
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-zinc-300">{stage.date}</span><span className="rounded-full border px-2.5 py-1" style={{ color: stage.color }}>{stage.badge}</span></div>
+                <div className="flex flex-wrap items-center gap-2 text-xs font-semibold"><span className="text-zinc-300">{stage.date}</span><span className="text-xs font-semibold uppercase tracking-wider text-[#ff8a3d]">{stage.badge}</span></div>
                 <h3 className="mt-3 text-2xl font-bold">{stage.name}</h3>
                 <p className="mb-5 mt-2 text-sm text-zinc-300">{stage.subtitle}</p>
               </div>

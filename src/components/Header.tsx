@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { label: 'Benefits', href: '/#benefits', match: '' },
   { label: 'Pricing', href: '/pricing', match: '/pricing' },
   { label: 'FAQ & Guides', href: '/faq', match: '/faq' },
-  { label: 'Success Stories', href: '/#success-stories', match: '' },
+  { label: 'Reviews', href: '/#success-stories', match: '' },
 ];
 
 function readTheme() {

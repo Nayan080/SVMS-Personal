@@ -23,7 +23,6 @@ import {
   LayoutDashboard,
   ListChecks,
   Lock,
-  MapPin,
   MoveDownRight,
   Monitor,
   PieChart,
@@ -239,7 +238,7 @@ export default function HomePage() {
           </div>
 
           <div data-reveal="right" className="home-reveal-inset lg:col-span-7 space-y-6">
-            <span className="segue-eyebrow">About SegueVisit</span>
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider text-brand-700">About SegueVisit</span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800">
               Built for real-world reception &amp; security operations
             </h2>
@@ -308,7 +307,7 @@ export default function HomePage() {
       <section id="features" className="py-16 sm:py-24 bg-surface-50 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-reveal="rise" className="max-w-2xl mb-12">
-            <span className="segue-eyebrow mb-3">Key Features</span>
+            <span className="inline-block text-xs font-semibold uppercase tracking-wider text-brand-700 mb-3">Key Features</span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800">
               Everything required to govern every entry
             </h2>
@@ -368,7 +367,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-reveal="rise" className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div className="max-w-2xl">
-              <span className="segue-eyebrow mb-3">Business Benefits</span>
+              <span className="inline-block text-xs font-semibold uppercase tracking-wider text-brand-700 mb-3">Business Benefits</span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800">
                 Efficiency. Security. Transparency.
               </h2>
@@ -408,14 +407,12 @@ export default function HomePage() {
       <VerticalsSection />
       <GrowthChart />
 
-      {/* Case Study: CBTC + Verified Testimonial */}
-      <section id="success-stories" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* CBTC case study */}
+      <section id="success-stories" aria-labelledby="reviews-heading" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div data-reveal="left" className="lg:col-span-6 space-y-5">
-              <span className="segue-eyebrow">
-                <MapPin className="w-3.5 h-3.5" /> Success Story
-              </span>
+              <p id="reviews-heading" className="text-xs font-semibold uppercase tracking-wider text-brand-700">Reviews</p>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
                 CBTC College, Australia
               </h2>
@@ -445,31 +442,6 @@ export default function HomePage() {
                   Illustration of a campus reception like those served by SegueVisit.
                 </figcaption>
               </figure>
-            </div>
-          </div>
-
-          <div
-            data-reveal="scale"
-            className="mx-auto max-w-3xl segue-card specular-card rounded-[20px] p-7 sm:p-9 text-center"
-            style={{ borderColor: 'rgba(63,114,175,0.28)' }}
-          >
-            <p className="text-4xl leading-none font-serif text-brand-500/40 select-none" aria-hidden="true">
-              &ldquo;
-            </p>
-            <blockquote className="mt-2 text-base sm:text-lg font-medium text-ink-800 leading-relaxed">
-              &ldquo;Segue Visit replaced our manual visitor register with a digital system that&apos;s fast, secure, and easy to use. It has significantly improved the experience for both our staff and visitors.&rdquo;
-            </blockquote>
-            <div className="mt-6 flex items-center justify-center gap-3.5">
-              <span
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full text-white font-bold text-lg shadow-md"
-                style={{ background: 'linear-gradient(135deg, #fc6a02, #2a2829)' }}
-              >
-                K
-              </span>
-              <div className="text-left">
-                <p className="text-sm font-bold text-ink-800">Kartik</p>
-                <p className="text-xs text-ink-500">CBTC College (cbtc.edu.au) &middot; Published on segueit.com</p>
-              </div>
             </div>
           </div>
         </div>

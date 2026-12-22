@@ -39,7 +39,7 @@ export const adminSeed: AdminState = {
     { ...newSection('Demo CTA Banner', 'home-cta'), heading: 'Book a Free Demo', cta: 'Book a Free Demo', background: 'Charcoal Dark', align: 'Center' }
   ],
   plans: PLANS, planMatrix: PLAN_MATRIX,
-  testimonials: [{ id: 'cbtc', name: 'Kartik', company: 'CBTC College, Australia', quote: "Segue Visit replaced our manual visitor register with a digital system that's fast, secure, and easy to use. It has significantly improved the experience for both our staff and visitors.", visible: true }],
+  testimonials: [],
   faqs: FAQS.map(({ id, q, a }) => ({ id, q, a })),
   seo: { title: SITE.tagline + ' | ' + SITE.name, description: SITE.description, email: SITE.email, pixel: '', ga: '', emailAlert: false, autoReply: false, whatsapp: false }
 };

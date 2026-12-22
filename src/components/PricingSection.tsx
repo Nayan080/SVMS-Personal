@@ -24,11 +24,7 @@ export function PricingSection() {
             }`}
           >
             <div>
-              <span
-                className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold ${
-                  plan.featured ? 'bg-brand-500 text-white' : 'bg-surface-100 text-ink-800 border border-gray-200'
-                }`}
-              >
+              <span className={plan.featured ? "text-xs font-semibold uppercase tracking-wider text-[#ff8a3d]" : "text-xs font-semibold uppercase tracking-wider text-brand-700"}>
                 {plan.badge}
               </span>
               <h2 className="mt-4 text-xl font-bold">{plan.name}</h2>
