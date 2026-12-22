@@ -118,3 +118,15 @@ test('request abort and reader cancellation propagate upstream', async () => {
     assert.equal(providerSignal.aborted, true);
   }
 });
+
+test('normalizes IPv6 client addresses to /64 prefix for rate limiting', async () => {
+  const chat = createChatHandler({ ...env, AI_TRUST_INGRESS: 'true', AI_RATE_LIMIT_MAX: '1', AI_GLOBAL_RATE_LIMIT_MAX: '10' }, mock);
+  const first = await chat.POST(request(undefined, { 'x-seguevisit-client-ip': '2001:db8:abcd:0012::1' }));
+  assert.equal(first.status, 200);
+  await first.text();
+  const sameSubnet = await chat.POST(request(undefined, { 'x-seguevisit-client-ip': '2001:db8:abcd:12::beef' }));
+  assert.equal(sameSubnet.status, 429);
+  const otherSubnet = await chat.POST(request(undefined, { 'x-seguevisit-client-ip': '2001:db8:abcd:0013::1' }));
+  assert.equal(otherSubnet.status, 200);
+  await otherSubnet.text();
+});

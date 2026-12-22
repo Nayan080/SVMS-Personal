@@ -1,0 +1,2 @@
+# Amplify packages Next.js Proxy in a separate compute bundle.
+nodeLinker: hoisted

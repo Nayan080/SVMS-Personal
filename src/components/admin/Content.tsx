@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { categories, type AdminState, type Asset, type Category } from '@/types/admin';
 import { useAdmin } from './Store';
 import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
-import { readImage, safeUrl } from './storage';
+import { imageFileName, readImage, safeUrl } from './storage';
 
 export function HeroEditor() {
   const { state: { hero }, update } = useAdmin();
@@ -87,7 +87,7 @@ export function Media() {
           setReading(true);
           try {
             const url = await readImage(file);
-            if (revision.current === operation) setDraft(current => current && { ...current, name: current.name || file.name, url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+            if (revision.current === operation) setDraft(current => current && { ...current, name: current.name.trim() || imageFileName(file.name), url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
           } catch (error) {
             if (revision.current === operation) notify(error instanceof Error ? error.message : 'Could not read the image.');
           } finally {

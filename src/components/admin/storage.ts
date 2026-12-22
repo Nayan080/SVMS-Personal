@@ -16,6 +16,12 @@ export const adminStorage = {
   }
 };
 
+export function imageFileName(name: string): string {
+  const base = name.split(/[\\/]/).at(-1) ?? '';
+  const cleaned = base.replace(/[\p{Cc}\u202A-\u202E\u2066-\u2069<>:"|?*]/gu, '').trim();
+  return Array.from(cleaned).slice(0, 120).join('') || 'Uploaded image';
+}
+
 export async function readImage(file: File): Promise<string> {
   if (!/^image\/(png|jpeg|webp|gif|avif)$/.test(file.type) || file.size === 0 || file.size > 1_500_000) {
     throw new Error('Choose a nonempty PNG, JPEG, WebP, GIF or AVIF image under 1.5 MB.');

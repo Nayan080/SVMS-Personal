@@ -39,14 +39,15 @@ export function LeadDialog({ lead, close }: { lead?: Lead; close: () => void }) 
   </Dialog>;
 }
 
+export function quoteLeadCsvCell(input: string): string {
+  const safe = /^[\s\u200B-\u200D\u2060\uFEFF]*[=+@%\uFF1D\uFF0B\uFF20\uFF05\uFF0D\u2212-]|^[\t\r\n]/.test(input) ? "'" + input : input;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
 function exportLeads(leads: Lead[]) {
-  const quote = (input: string) => {
-    const safe = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(input) ? "'" + input : input;
-    return '"' + safe.replace(/"/g, '""') + '"';
-  };
   const rows = [['Name', 'Email', 'Company', 'Region', 'Source', 'Status', 'Notes', 'Created'],
     ...leads.map(l => [l.name, l.email, l.company, l.region, l.source, l.status, l.notes, l.created])];
-  const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(quoteLeadCsvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = 'seguevisit-demo-leads.csv';
