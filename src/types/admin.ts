@@ -29,6 +29,6 @@ export interface AdminState {
   lanyard: LanyardSettings;
   leads: Lead[]; assets: Asset[]; sections: Section[]; publishedSections: Section[]; publishedAt: string;
   plans: Plan[]; planMatrix: PlanMatrixRow[]; testimonials: Testimonial[]; faqs: Faq[];
-  hero: { promo: boolean; message: string; headline: string; subheadline: string; primary: string; secondary: string; video: string; guide: string };
+  hero: { promo: boolean; message: string; headline: string; subheadline: string; primary: string; secondary: string; video: string; guide: string; cardImages?: Partial<Record<"reception" | "visitor" | "staff", string>> };
   seo: { title: string; description: string; email: string; pixel: string; ga: string; emailAlert: boolean; autoReply: boolean; whatsapp: boolean };
 }

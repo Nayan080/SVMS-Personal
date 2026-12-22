@@ -14,6 +14,12 @@ function table() {
 }
 const fields = 'revision,draft,published,published_at';
 
+export async function loadPublishedWorkspace() {
+  const result = await table().from('admin_workspace').select('published').eq('id', 1).maybeSingle();
+  if (result.error) throw result.error;
+  return result.data?.published;
+}
+
 export async function loadWorkspace() {
   const db = table();
   const workspace = db.from('admin_workspace');

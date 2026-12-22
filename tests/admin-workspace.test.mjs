@@ -1,3 +1,4 @@
+import { resolveHeroCardImages } from '../src/lib/hero-card-images.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { adminContent, sharedContent, workspaceMutation } from '../src/lib/admin/content.ts';
@@ -27,4 +28,16 @@ test('publishing derives the snapshot from a saved revision', () => {
   assert.equal(workspaceMutation.safeParse({ action: 'publish', revision: 0 }).success, true);
   assert.equal(workspaceMutation.safeParse({ action: 'publish', revision: 0, content: draft }).success, false);
   assert.equal(workspaceMutation.safeParse({ action: 'restore', revision: -1 }).success, false);
+});
+
+test('public Hero card images resolve only configured image assets', () => {
+  const snapshot = {
+    ...draft,
+    assets: [...draft.assets, { id: 'guide', name: 'Guide', url: '/guide.pdf', category: 'PDF Guides', usage: '', alt: '' }],
+    hero: { ...draft.hero, cardImages: { reception: 'photo', visitor: 'guide', staff: 'deleted' } },
+  };
+  assert.deepEqual(resolveHeroCardImages(adminContent.parse(snapshot)), {
+    reception: { src: '/images/reception.jpg', alt: 'Reception' },
+  });
+  assert.deepEqual(resolveHeroCardImages(adminContent.parse(draft)), {});
 });
