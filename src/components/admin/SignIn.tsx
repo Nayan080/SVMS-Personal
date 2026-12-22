@@ -35,7 +35,7 @@ export function AdminSignIn({ destination }: { destination: string }) {
     }
   }
 
-  return <main className="admin-root grid min-h-screen place-items-center p-4">
+  return <main className="admin-root admin-login-shell">
     <form action="/api/admin/auth/login" method="post" onSubmit={submit} className="admin-card admin-stack w-full max-w-sm" aria-busy={pending}>
       <h1 className="text-xl font-bold">Sign in to the Marketing Site CMS</h1>
       <label className="admin-stack">Work email<input name="email" type="email" autoComplete="username" required maxLength={254} /></label>

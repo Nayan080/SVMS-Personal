@@ -84,8 +84,8 @@ function Workspace() {
     </aside>
     <div className="admin-main">
       <header className="admin-top">
-        <div className="flex items-center gap-3"><button className="admin-mobile-menu" aria-label="Open navigation" onClick={() => setDrawer(true)}><Menu size={20} /></button><div><h1 className="text-xl font-bold sm:text-2xl">{active.label}</h1><p className="admin-muted text-sm">{active.detail}</p></div></div>
-        <div className="flex flex-wrap items-end gap-2"><Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>
+        <div className="flex min-w-0 items-center gap-3"><button className="admin-mobile-menu shrink-0" aria-label="Open navigation" onClick={() => setDrawer(true)}><Menu size={20} /></button><div className="min-w-0"><h1 className="break-words text-xl font-bold sm:text-2xl">{active.label}</h1><p className="admin-muted text-sm">{active.detail}</p></div></div>
+        <div className="flex min-w-0 max-w-full flex-wrap items-end gap-2"><Field label="Region"><select value={region} onChange={e => setRegion(e.target.value as typeof region)}><option>All Regions</option>{regions.map(r => <option key={r}>{r}</option>)}</select></Field>
           <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'} onClick={() => {
             const next = dark ? 'light' : 'dark';
             document.documentElement.dataset.theme = next;
