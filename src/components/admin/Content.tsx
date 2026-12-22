@@ -68,6 +68,7 @@ export function Media() {
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<Asset>();
+  const [uploadedName, setUploadedName] = useState('');
   const [remove, setRemove] = useState<Asset>();
   const [copy, setCopy] = useState('');
   const [reading, setReading] = useState(false);
@@ -75,6 +76,7 @@ export function Media() {
   function openDraft(asset?: Asset) {
     revision.current += 1;
     setReading(false);
+    setUploadedName('');
     setDraft(asset);
   }
   const field = <K extends keyof Asset>(key: K, value: Asset[K]) => setDraft(old => old ? { ...old, [key]: value } : old);
@@ -96,14 +98,15 @@ export function Media() {
         e.preventDefault();
         if (reading) return;
         const url = safeUrl(draft.url.trim());
-        if (!draft.name.trim()) { notify('Enter an asset name.'); return; }
+        const name = draft.name.trim() || uploadedName;
+        if (!name) { notify('Enter an asset name.'); return; }
         if (shared && !(url.startsWith('/') || url.startsWith('https://'))) { notify('Use a site-relative path or an HTTPS media URL.'); return; }
         if (!url || (url.startsWith('data:') && !['Images', 'Logos'].includes(draft.category))) { notify('Enter a valid media URL or select a supported image.'); return; }
-        const asset = { ...draft, name: draft.name.trim(), url, id: draft.id || crypto.randomUUID() };
+        const asset = { ...draft, name, url, id: draft.id || crypto.randomUUID() };
         if (update(s => ({ ...s, assets: draft.id ? s.assets.map(a => a.id === asset.id ? asset : a) : [...s.assets, asset] }), 'Asset saved')) openDraft();
       }}>
         <MediaPreview asset={draft} />
-        <Input label="Asset name" value={draft.name} change={v => field('name', v)} required />
+        <Input label="Asset name" value={draft.name} change={v => field('name', v)} required={!uploadedName} />
         {!shared && <Field label="Local image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
@@ -111,7 +114,11 @@ export function Media() {
           setReading(true);
           try {
             const url = await readImage(file);
-            if (revision.current === operation) setDraft(current => current && { ...current, name: current.name.trim() || imageFileName(file.name), url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+            if (revision.current === operation) {
+              const name = imageFileName(file.name);
+              setUploadedName(name);
+              setDraft(current => current && { ...current, name: current.name.trim() || name, url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+            }
           } catch (error) {
             if (revision.current === operation) notify(error instanceof Error ? error.message : 'Could not read the image.');
           } finally {
@@ -121,6 +128,7 @@ export function Media() {
         <Input label="External or site URL" value={draft.url.startsWith('data:') ? '' : draft.url} change={v => {
           revision.current += 1;
           setReading(false);
+          setUploadedName('');
           field('url', v);
         }} />
         <Field label="Category"><select value={draft.category} onChange={e => field('category', e.target.value as Category)}>{categories.map(c => <option key={c}>{c}</option>)}</select></Field>

@@ -46,12 +46,12 @@ test('image uploads reject empty data and signatures inconsistent with the MIME 
   await assert.rejects(readImage(new File(['GIF89a'], 'spoof.png', { type: 'image/png' })), /contents do not match/);
   await assert.rejects(readImage(new File(['not a video'], 'spoof.avif', { type: 'image/avif' })), /contents do not match/);
   assert.equal(imageFileName('C:\\fakepath\\写真\u202E.png'), '写真.png');
-  assert.equal(Array.from(imageFileName('🖼'.repeat(150))).length, 120);
+  assert.equal(imageFileName('🖼'.repeat(150)).length, 120);
 });
 
-test('oversized uploaded media filenames are stripped of unsafe characters and capped by code point', () => {
+test('oversized uploaded media filenames are stripped of unsafe characters and capped without splitting code points', () => {
   const name = imageFileName('../photos/<unsafe>\u0000\u202E' + '📷'.repeat(150) + '.png');
-  assert.equal(Array.from(name).length, 120);
+  assert.equal(name.length, 120);
   assert.match(name, /^unsafe📷+$/u);
   assert.equal(imageFileName('../<>\u0000'), 'Uploaded image');
 });

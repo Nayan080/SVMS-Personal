@@ -69,7 +69,7 @@ function Workspace() {
     return <nav aria-label="CMS navigation" className="admin-stack">
       {[pages.slice(0, 2), pages.slice(2)].map((group, i) => <div key={i}>
         {!compact && <p className="admin-muted mb-2 text-xs font-bold uppercase tracking-wide">{i ? 'Website Content' : 'Leads'}</p>}
-        {group.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} title={label} aria-label={label + (id === 'bookings' && newCount !== undefined ? ' (' + newCount + ' new)' : '')} aria-current={page === id ? 'page' : undefined} onClick={e => {
+        {group.map(({ id, label, icon: Icon }) => <a key={id} href={'#' + id} title={label} aria-label={compact ? label : undefined} aria-current={page === id ? 'page' : undefined} onClick={e => {
           e.preventDefault(); history.pushState(null, '', '#' + id); setPage(id); setDrawer(false); window.scrollTo(0, 0);
         }}><Icon size={18} className="shrink-0" />{!compact && <><span>{label}</span>{id === 'bookings' && newCount !== undefined && <span className="admin-badge">{newCount}</span>}{id === 'builder' && <span className="admin-badge">Visual</span>}</>}</a>)}
       </div>)}

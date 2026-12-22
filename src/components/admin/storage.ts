@@ -18,8 +18,9 @@ export const adminStorage = {
 
 export function imageFileName(name: string): string {
   const base = name.split(/[\\/]/).at(-1) ?? '';
-  const cleaned = base.replace(/[\p{Cc}\u202A-\u202E\u2066-\u2069<>:"|?*]/gu, '').trim();
-  return Array.from(cleaned).slice(0, 120).join('') || 'Uploaded image';
+  const cleaned = base.replace(/[\p{Cc}\p{Bidi_Control}<>:"|?*]/gu, '').trim();
+  const shortened = cleaned.slice(0, 120).replace(/[\uD800-\uDBFF]$/, '').replace(/[. ]+$/, '');
+  return shortened || 'Uploaded image';
 }
 
 export async function readImage(file: File): Promise<string> {
