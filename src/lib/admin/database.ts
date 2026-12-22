@@ -4,9 +4,10 @@ import { adminSeed } from '@/data/adminSeed';
 import { adminConfig } from './access';
 import { adminContent, sharedContent, type WorkspaceMutation } from './content';
 
-function table() {
+export function adminDataClient() {
+
   const config = adminConfig();
-  if (!config) throw new Error('Workspace configuration unavailable');
+  if (!config || config.mode !== 'amplify') throw new Error('Workspace configuration unavailable');
   return createClient(config.backend, {
     awsCredentialsProvider: fromNodeProviderChain(),
     global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store', signal: AbortSignal.timeout(10000) }) },
@@ -14,8 +15,24 @@ function table() {
 }
 const fields = 'revision,draft,published,published_at';
 
+export async function loadPublishedWorkspace() {
+  const config = adminConfig();
+  if (config?.mode === 'docker-local') {
+    const { loadLocalPublication } = await import('./local-database');
+    return loadLocalPublication(config.database);
+  }
+  const result = await adminDataClient().from('admin_workspace').select('published').eq('id', 1).maybeSingle();
+  if (result.error) throw result.error;
+  return result.data?.published;
+}
+
 export async function loadWorkspace() {
-  const db = table();
+  const config = adminConfig();
+  if (config?.mode === 'docker-local') {
+    const { loadLocalWorkspace } = await import('./local-database');
+    return loadLocalWorkspace(config.database, () => adminContent.parse(sharedContent(adminSeed)));
+  }
+  const db = adminDataClient();
   const workspace = db.from('admin_workspace');
   const current = await workspace.select(fields).eq('id', 1).maybeSingle();
   if (current.error) throw current.error;
@@ -29,7 +46,12 @@ export async function loadWorkspace() {
 }
 
 export async function changeWorkspace(input: WorkspaceMutation, userId: string) {
-  const db = table();
+  const config = adminConfig();
+  if (config?.mode === 'docker-local') {
+    const { changeLocalWorkspace } = await import('./local-database');
+    return changeLocalWorkspace(config.database, input, userId);
+  }
+  const db = adminDataClient();
   const workspace = db.from('admin_workspace');
   const patch: Record<string, unknown> = {
     revision: input.revision + 1, updated_by: userId, updated_at: new Date().toISOString(),

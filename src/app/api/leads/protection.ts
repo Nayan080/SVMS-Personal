@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import { adminConfig } from '../../../lib/admin/config.ts';
 
 const WINDOW_SECONDS = 600;
 const MAX_REQUESTS = 10;
@@ -6,7 +7,7 @@ const localWindows = new Map<string, number[]>();
 const localSubmissions = new Map<string, { fingerprint: string; state: 'pending' | 'accepted' | 'uncertain'; expires: number }>();
 
 function localStoreEnabled() {
-  return process.env.NODE_ENV === 'development' && !process.env.UPSTASH_REDIS_REST_URL?.trim() && !process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  return process.env.NODE_ENV === 'development' && process.env.ADMIN_BACKEND_MODE !== 'docker-local' && !process.env.UPSTASH_REDIS_REST_URL?.trim() && !process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 }
 
 // Redis runs the counter and its expiration atomically across all app instances.
@@ -52,6 +53,12 @@ function assertAllowedEndpoint(raw: string, name: string): URL {
 }
 
 async function redisCommand(command: (string | number)[]): Promise<unknown> {
+  if (process.env.ADMIN_BACKEND_MODE === 'docker-local') {
+    const config = adminConfig();
+    if (config?.mode !== 'docker-local') throw new Error('Local lead rate limiter is not configured');
+    const { localRedis } = await import('../../../lib/admin/local-redis.ts');
+    return localRedis(config.redis, command);
+  }
   const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
   if (!url || !token) throw new Error('Shared lead rate limiter is not configured');
@@ -109,4 +116,19 @@ export async function finishLead(id: string, fingerprint: string, state: 'accept
   }
   const result = await redisCommand(['EVAL', finishScript, 1, submissionKey(id), fingerprint, state]);
   if (result !== 1) throw new Error('Could not record lead delivery state');
+}
+
+export async function releaseLead(id: string, fingerprint: string) {
+  if (localStoreEnabled()) {
+    const submission = localSubmissions.get(id);
+    if (submission?.fingerprint === fingerprint && submission.state === 'pending') localSubmissions.delete(id);
+    return;
+  }
+  const release = `
+if redis.call('HGET', KEYS[1], 'fingerprint') == ARGV[1] and redis.call('HGET', KEYS[1], 'state') == 'pending' then
+  return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+  await redisCommand(['EVAL', release, 1, submissionKey(id), fingerprint]);
 }

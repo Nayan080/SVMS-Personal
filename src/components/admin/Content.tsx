@@ -7,7 +7,7 @@ import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
 import { imageFileName, readImage, safeUrl } from './storage';
 
 export function HeroEditor() {
-  const { state: { hero }, update } = useAdmin();
+  const { state: { hero, assets }, update, shared } = useAdmin();
   function change<K extends keyof typeof hero>(key: K, value: typeof hero[K]) {
     update(s => ({ ...s, hero: { ...s.hero, [key]: value } }));
   }
@@ -21,6 +21,30 @@ export function HeroEditor() {
       <Input label="Secondary CTA label" value={hero.secondary} change={v => change('secondary', v)} />
       <Input label="Walkthrough video URL" value={hero.video} change={v => change('video', v)} />
       <Input label="User Guide PDF label" value={hero.guide} change={v => change('guide', v)} />
+      <fieldset className="admin-stack">
+        <legend>Hero card images</legend>
+        <p className="admin-muted">{shared
+          ? 'Choose images from the Media Library. Save the shared draft and publish it from Page Builder to update the homepage images.'
+          : 'Choose images from the Media Library. This workspace stores the selection in this browser.'}</p>
+        {([['reception', 'Reception Console'], ['visitor', 'Visitor management'], ['staff', 'Staff attendance']] as const).map(([slot, label]) => {
+          const images = assets.filter(asset => asset.category === 'Images');
+          const selected = hero.cardImages?.[slot] ?? '';
+          return <Field key={slot} label={label + ' image'}>
+            <select value={images.some(image => image.id === selected) ? selected : ''} onChange={event => {
+              const id = event.target.value;
+              update(state => {
+                const cardImages = { ...state.hero.cardImages };
+                if (id) cardImages[slot] = id;
+                else delete cardImages[slot];
+                return { ...state, hero: { ...state.hero, cardImages } };
+              });
+            }}>
+              <option value="">Use default image</option>
+              {images.map(image => <option key={image.id} value={image.id}>{image.name}</option>)}
+            </select>
+          </Field>;
+        })}
+      </fieldset>
     </section>
     <article className="admin-card admin-stack self-start"><h2>Live preview</h2>{hero.promo && <p className="rounded-lg bg-brand-600 p-2 text-white">{hero.message}</p>}
       <h3 className="text-2xl font-bold">{hero.headline}</h3><p>{hero.subheadline}</p>
@@ -34,8 +58,8 @@ export function HeroEditor() {
 function MediaPreview({ asset }: { asset: Asset }) {
   const url = safeUrl(asset.url);
   if (!url) return null;
-  if (asset.category === 'Images' || asset.category === 'Logos') return <Image unoptimized width={320} height={112} src={url} alt={asset.alt} className="h-28 w-full rounded-lg object-contain" />;
-  if (asset.category === 'Videos') return <video src={url} controls preload="none" className="h-28 w-full rounded-lg" />;
+  if (asset.category === 'Images' || asset.category === 'Logos') return <Image unoptimized width={320} height={112} src={url} alt={asset.alt} className="aspect-video w-full rounded-lg bg-[var(--color-bg-secondary)] object-contain" />;
+  if (asset.category === 'Videos') return <video src={url} controls preload="none" className="aspect-video w-full rounded-lg bg-[var(--color-bg-secondary)] object-contain" />;
   return <a href={url} target="_blank" rel="noreferrer" className="underline">Open PDF guide</a>;
 }
 
@@ -44,6 +68,7 @@ export function Media() {
   const [category, setCategory] = useState<Category | 'All'>('All');
   const [search, setSearch] = useState('');
   const [draft, setDraft] = useState<Asset>();
+  const [uploadedName, setUploadedName] = useState('');
   const [remove, setRemove] = useState<Asset>();
   const [copy, setCopy] = useState('');
   const [reading, setReading] = useState(false);
@@ -51,6 +76,7 @@ export function Media() {
   function openDraft(asset?: Asset) {
     revision.current += 1;
     setReading(false);
+    setUploadedName('');
     setDraft(asset);
   }
   const field = <K extends keyof Asset>(key: K, value: Asset[K]) => setDraft(old => old ? { ...old, [key]: value } : old);
@@ -72,14 +98,15 @@ export function Media() {
         e.preventDefault();
         if (reading) return;
         const url = safeUrl(draft.url.trim());
-        if (!draft.name.trim()) { notify('Enter an asset name.'); return; }
+        const name = draft.name.trim() || uploadedName;
+        if (!name) { notify('Enter an asset name.'); return; }
         if (shared && !(url.startsWith('/') || url.startsWith('https://'))) { notify('Use a site-relative path or an HTTPS media URL.'); return; }
         if (!url || (url.startsWith('data:') && !['Images', 'Logos'].includes(draft.category))) { notify('Enter a valid media URL or select a supported image.'); return; }
-        const asset = { ...draft, name: draft.name.trim(), url, id: draft.id || crypto.randomUUID() };
+        const asset = { ...draft, name, url, id: draft.id || crypto.randomUUID() };
         if (update(s => ({ ...s, assets: draft.id ? s.assets.map(a => a.id === asset.id ? asset : a) : [...s.assets, asset] }), 'Asset saved')) openDraft();
       }}>
         <MediaPreview asset={draft} />
-        <Input label="Asset name" value={draft.name} change={v => field('name', v)} required />
+        <Input label="Asset name" value={draft.name} change={v => field('name', v)} required={!uploadedName} />
         {!shared && <Field label="Local image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
@@ -87,7 +114,11 @@ export function Media() {
           setReading(true);
           try {
             const url = await readImage(file);
-            if (revision.current === operation) setDraft(current => current && { ...current, name: current.name.trim() || imageFileName(file.name), url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+            if (revision.current === operation) {
+              const name = imageFileName(file.name);
+              setUploadedName(name);
+              setDraft(current => current && { ...current, name: current.name.trim() || name, url, category: current.category === 'Logos' ? 'Logos' : 'Images' });
+            }
           } catch (error) {
             if (revision.current === operation) notify(error instanceof Error ? error.message : 'Could not read the image.');
           } finally {
@@ -97,6 +128,7 @@ export function Media() {
         <Input label="External or site URL" value={draft.url.startsWith('data:') ? '' : draft.url} change={v => {
           revision.current += 1;
           setReading(false);
+          setUploadedName('');
           field('url', v);
         }} />
         <Field label="Category"><select value={draft.category} onChange={e => field('category', e.target.value as Category)}>{categories.map(c => <option key={c}>{c}</option>)}</select></Field>
@@ -107,6 +139,7 @@ export function Media() {
     </Dialog>}
     {remove && <Dialog title="Delete asset?" close={() => setRemove(undefined)}><p className="mb-4">{remove.name} will be removed from the library and canvas.</p><button onClick={() => {
       if (update(s => ({ ...s, assets: s.assets.filter(a => a.id !== remove.id), sections: s.sections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
+        hero: { ...s.hero, cardImages: Object.fromEntries(Object.entries(s.hero.cardImages ?? {}).filter(([, id]) => id !== remove.id)) },
         publishedSections: s.publishedSections.map(item => item.assetId === remove.id ? { ...item, assetId: '' } : item),
         lanyard: { ...s.lanyard, frontAssetId: s.lanyard.frontAssetId === remove.id ? '' : s.lanyard.frontAssetId,
           backAssetId: s.lanyard.backAssetId === remove.id ? '' : s.lanyard.backAssetId } }), 'Asset removed')) setRemove(undefined);

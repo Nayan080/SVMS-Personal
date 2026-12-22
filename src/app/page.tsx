@@ -1,3 +1,9 @@
+import { Fragment } from 'react';
+import { DEFAULT_TESTIMONIALS } from '@/data/testimonials';
+import { getPublishedContent } from '@/lib/admin/published-content';
+import CardSwap, { Card } from '@/components/CardSwap';
+import { HeroCardImage, HeroCardImagesProvider } from '@/components/HeroCardImages';
+import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import LogoLoop from '@/components/LogoLoop';
@@ -87,11 +93,24 @@ const CAPABILITIES = [
   { title: 'Trial & support', detail: '7-day free trial · India and Australia support' },
 ];
 
-export default function HomePage() {
-  return (
-    <AnimatedPage className="flex-1">
-      <HomepageEntrance />
+export default async function HomePage() {
+  const published = await getPublishedContent();
+  const heroSection = published.sections?.find(section => section.id === 'home-hero');
+  const ctaSection = published.sections?.find(section => section.id === 'home-cta');
+  const defaultHeadline = HERO_HEADLINE.flat().join(' ');
+  const headline = (heroSection?.heading.trim() !== defaultHeadline && heroSection?.heading.trim())
+    || published.hero?.headline.trim() || defaultHeadline;
+  const headlineLines = headline === defaultHeadline ? HERO_HEADLINE : [headline.split(/\s+/)];
+  const subheadline = (heroSection?.body.trim() !== HOME_HERO.subheadline && heroSection?.body.trim())
+    || published.hero?.subheadline.trim() || HOME_HERO.subheadline;
+  const primary = (heroSection?.cta.trim() !== HOME_HERO.primary && heroSection?.cta.trim())
+    || published.hero?.primary.trim() || HOME_HERO.primary;
+  const secondary = published.hero?.secondary.trim() || HOME_HERO.secondary;
+  const heroBlock = (
       <section aria-labelledby="home-hero-title" className="home-hero relative overflow-hidden">
+        {published.hero?.promo && published.hero.message.trim() && (
+          <p className="relative z-10 border-b border-brand-100 bg-brand-50 px-4 py-2 text-center text-sm font-semibold text-brand-700">{published.hero.message}</p>
+        )}
         <div className="hero-orb-1 glow-wander-a absolute -top-20 left-[8%] w-[520px] h-[520px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-2 glow-wander-b absolute top-16 -right-12 w-[600px] h-[600px] rounded-full pointer-events-none" aria-hidden="true" />
         <div className="hero-orb-3 glow-wander-c absolute bottom-6 left-[34%] w-[460px] h-[460px] rounded-full pointer-events-none" aria-hidden="true" />
@@ -101,18 +120,18 @@ export default function HomePage() {
               id="home-hero-title"
               data-entrance-heading
               tabIndex={-1}
-              aria-label="Visitor Management & Staff Attendance. Simplified."
+              aria-label={headline === defaultHeadline ? "Visitor Management & Staff Attendance. Simplified." : headline}
               className="home-hero-title"
             >
               <span aria-hidden="true">
-                {HERO_HEADLINE.map((line, lineIndex) => (
+                {headlineLines.map((line, lineIndex) => (
                   <span key={line[0]} className={lineIndex === 2 ? 'home-hero-accent' : 'block'}>
                     {line.map((word, wordIndex) => (
-                      <span key={word}>
+                      <span key={wordIndex}>
                         <span
                           className="split-word"
                           data-entrance-word
-                          style={{ '--wi': [0, 3, 5][lineIndex] + wordIndex } as CSSProperties}
+                          style={{ '--wi': ([0, 3, 5][lineIndex] ?? 0) + wordIndex } as CSSProperties}
                         >
                           {word}
                         </span>
@@ -124,47 +143,64 @@ export default function HomePage() {
               </span>
             </h1>
             <p data-entrance-group="1" className="home-hero-summary">
-              {HOME_HERO.subheadline}
+              {subheadline}
             </p>
             <div data-entrance-group="2" className="home-hero-actions">
               <Link href="/demo" className="home-hero-action btn-primary-segue">
-                {HOME_HERO.primary} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {primary} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <a href="#kiosk-demo" className="home-hero-action btn-secondary-segue">
-                {HOME_HERO.secondary} <MoveDownRight className="h-4 w-4" aria-hidden="true" />
+                {secondary} <MoveDownRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
           </div>
 
           <div data-entrance-group="4" className="relative min-w-0">
-          <figure className="home-product-preview">
-            <figcaption className="home-product-caption">
-              <Tablet className="h-4 w-4 shrink-0" aria-hidden="true" />
-              SegueVisit Reception Console
-            </figcaption>
-            <MediaImage
-              {...mediaSource('hero')}
-              alt="Tablet visitor check-in kiosk on a stand in a modern office reception"
-              width={1440}
-              height={810}
-              preload
-              sizes="(min-width: 1280px) 590px, (min-width: 1024px) 48vw, (min-width: 768px) 704px, 100vw"
-              className="home-product-image"
-            />
-            <div className="home-product-modes">
-              <div>
-                <IdCard className="h-5 w-5" aria-hidden="true" />
-                <h2>Visitor management</h2>
-                <p>Check-in, host approval, photo badges and QR checkout</p>
-              </div>
-              <div>
-                <Users className="h-5 w-5" aria-hidden="true" />
-                <h2>Staff attendance</h2>
-                <p>QR or employee ID punch-in, breaks and late punch-out requests</p>
-              </div>
-            </div>
-          </figure>
-          <VisitorBadgeLanyard />
+            <HeroCardImagesProvider images={published.heroImages}>
+              <CardSwap theme="dark" width="100%" height="clamp(22rem, 62vw, 29rem)"
+                delay={4000} autoplay pauseOnHover draggable cardDistance={18} verticalDistance={15} skewAmount={4}
+              >
+                <Card>
+                  <div className="space-y-1 px-4 py-3 sm:px-5">
+                    <h2 className="flex items-center gap-2 text-sm font-bold sm:text-base">
+                      <Tablet className="h-5 w-5 shrink-0 text-[#7eb4e8]" aria-hidden="true" />
+                      SegueVisit Reception Console
+                    </h2>
+                    <p className="text-sm text-[#dbe2ef]">Visitor and staff check-ins from one reception kiosk.</p>
+                  </div>
+                  <HeroCardImage slot="reception" />
+                </Card>
+                <Card>
+                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
+                    <IdCard className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-bold sm:text-2xl">Visitor management</h2>
+                      <p className="text-sm text-[#dbe2ef]">Check-in, host approval, photo badges and QR checkout</p>
+                    </div>
+                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
+                      <li className="border-t border-white/15 pt-2">Register the visitor and notify the host.</li>
+                      <li className="border-t border-white/15 pt-2">Issue a photo badge and scan the QR pass at checkout.</li>
+                    </ul>
+                  </div>
+                  <HeroCardImage slot="visitor" />
+                </Card>
+                <Card>
+                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
+                    <Users className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
+                    <div className="space-y-2">
+                      <h2 className="text-xl font-bold sm:text-2xl">Staff attendance</h2>
+                      <p className="text-sm text-[#dbe2ef]">QR or employee ID punch-in, breaks and late punch-out requests</p>
+                    </div>
+                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
+                      <li className="border-t border-white/15 pt-2">Punch in using a QR code or employee ID.</li>
+                      <li className="border-t border-white/15 pt-2">Record breaks and submit late punch-out requests.</li>
+                    </ul>
+                  </div>
+                  <HeroCardImage slot="staff" />
+                </Card>
+              </CardSwap>
+            </HeroCardImagesProvider>
+          <VisitorBadgeLanyard config={published.lanyard} />
           </div>
         </div>
 
@@ -215,7 +251,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
+  );
+  const fixedSections = (
+    <>
       {/* Interactive Simulator */}
       <KioskSimulator />
 
@@ -407,47 +445,94 @@ export default function HomePage() {
       <VerticalsSection />
       <GrowthChart />
 
-      {/* CBTC case study */}
+      {/* Reviews */}
       <section id="success-stories" aria-labelledby="reviews-heading" className="py-16 sm:py-24 bg-surface-100 border-y border-gray-200/80 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div data-reveal="left" className="lg:col-span-6 space-y-5">
-              <p id="reviews-heading" className="text-xs font-semibold uppercase tracking-wider text-brand-700">Reviews</p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
-                CBTC College, Australia
-              </h2>
-              <p className="text-base text-ink-600 leading-relaxed">
-                CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
-              </p>
-              <div className="pt-1">
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
-                >
-                  Request a campus walkthrough <ArrowRight className="w-4 h-4" />
-                </Link>
+          <h2 id="reviews-heading" className="mb-5 text-xs font-semibold uppercase tracking-wider text-brand-700">Reviews</h2>
+          <ReviewCarousel slides={[
+            { id: 'cbtc-case-study', label: 'CBTC College, Australia', content: (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div data-reveal="left" className="lg:col-span-6 space-y-5">
+                <h3 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
+                  CBTC College, Australia
+                </h3>
+                <p className="text-base text-ink-600 leading-relaxed">
+                  CBTC adopted SegueVisit to modernize campus reception operations—replacing paper visitor sign-in sheets with structured digital entry records, host notifications, and centralized oversight for daily campus guests and staff activity.
+                </p>
+                <div className="pt-1">
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
+                  >
+                    Request a campus walkthrough <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+
+              <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
+                <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
+                  <MediaImage
+                    {...mediaSource('campus')}
+                    alt="Sunlit modern college reception atrium (illustrative visual)"
+                    width={1440}
+                    height={810}
+                    className="w-full h-auto object-cover aspect-[16/10]"
+                  />
+                  <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
+                    Illustration of a campus reception like those served by SegueVisit.
+                  </figcaption>
+                </figure>
               </div>
             </div>
+            ) },
+            ...(published.testimonials ?? DEFAULT_TESTIMONIALS).filter(review => review.visible).map(review => ({
+              id: review.id,
+              label: review.company || review.name,
+              content: (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-6 space-y-5">
+                <h3 className="text-3xl sm:text-4xl font-extrabold text-ink-800 leading-tight">
+                  {review.company}
+                </h3>
+                <figure className="space-y-2">
+                  <blockquote className="text-base text-ink-600 leading-relaxed">
+                    <p>&ldquo;{review.quote}&rdquo;</p>
+                  </blockquote>
+                  <figcaption className="text-sm font-semibold text-ink-800">{review.name}</figcaption>
+                </figure>
+                <div className="pt-1">
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center gap-2 rounded-[14px] btn-primary-segue px-6 py-3 text-sm font-semibold"
+                  >
+                    Request a venue walkthrough <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
 
-            <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
-              <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                <MediaImage
-                  {...mediaSource('campus')}
-                  alt="Sunlit modern college reception atrium (illustrative visual)"
-                  width={1440}
-                  height={810}
-                  className="w-full h-auto object-cover aspect-[16/10]"
-                />
-                <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
-                  Illustration of a campus reception like those served by SegueVisit.
-                </figcaption>
-              </figure>
+              <div className="home-reveal-inset lg:col-span-6">
+                <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
+                  <MediaImage
+                    {...mediaSource('hero')}
+                    alt="Modern reception with a visitor check-in kiosk"
+                    width={1440}
+                    height={810}
+                    className="w-full h-auto object-cover aspect-[16/10]"
+                  />
+                  <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
+                    Illustrative reception with a visitor check-in kiosk.
+                  </figcaption>
+                </figure>
+              </div>
             </div>
-          </div>
+              ),
+            })),
+          ]} />
         </div>
       </section>
-
-      {/* Bottom Lead Form inside Dark Navy Rounded CTA Box */}
+    </>
+  );
+  const demoBlock = (
       <section id="request-demo" className="py-16 sm:py-24 bg-surface-50 scroll-mt-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div data-reveal="scale" className="relative overflow-hidden segue-cta-box rounded-[28px] p-6 sm:p-10 lg:p-14">
@@ -468,10 +553,10 @@ export default function HomePage() {
                   <Zap className="w-3.5 h-3.5" /> Ready to Modernize
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-                  Reserve your SegueVisit demo slot
+                  {(ctaSection?.heading.trim() !== 'Book a Free Demo' && ctaSection?.heading.trim()) || 'Reserve your SegueVisit demo slot'}
                 </h2>
                 <p className="text-sm sm:text-base text-[#cbdce9] leading-relaxed">
-                  Talk directly with our India or Australia team for a tailored walkthrough of the web dashboard, Android kiosk app, and hardware setup.
+                  {ctaSection?.body.trim() || 'Talk directly with our India or Australia team for a tailored walkthrough of the web dashboard, Android kiosk app, and hardware setup.'}
                 </p>
                 <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-[#cbdce9]">
                   <span className="inline-flex items-center gap-1.5">
@@ -505,6 +590,38 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+  );
+
+  // An absent built-in keeps its default position. Interactive sections stay together.
+  const order = published.sections ?? [];
+  const ordered: (typeof order[number] | { id: string; visible: boolean })[] = [...order];
+  if (!heroSection) ordered.unshift({ id: 'home-hero', visible: true });
+  if (!ctaSection) ordered.push({ id: 'home-cta', visible: true });
+  const surfaces = {
+    White: 'bg-white text-ink-800', 'Soft Grey': 'bg-surface-100 text-ink-800',
+    'Soft Blue': 'bg-trust-50 text-ink-800', 'Charcoal Dark': 'bg-[#121215] text-white',
+    'Segue Orange': 'bg-[#9a3412] text-white',
+  };
+
+  return (
+    <AnimatedPage className="flex-1">
+      <HomepageEntrance />
+      {ordered.map(section => {
+        if (section.id === 'home-hero') return <Fragment key={section.id}>{section.visible && heroBlock}{fixedSections}</Fragment>;
+        if (section.id === 'home-cta') return section.visible && <Fragment key={section.id}>{demoBlock}</Fragment>;
+        if (!section.visible || !('heading' in section)) return null;
+        return (
+          <section key={section.id} className={surfaces[section.background]} style={{ paddingBlock: section.padding }}>
+            <div className={'mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8 ' + (section.align === 'Center' ? 'text-center' : 'text-left')}>
+              {section.badge && <p className="text-xs font-semibold uppercase tracking-wider">{section.badge}</p>}
+              {section.heading && <h2 className="text-3xl font-bold">{section.heading}</h2>}
+              {section.body && <p className="whitespace-pre-line">{section.body}</p>}
+              {section.image && <MediaImage unoptimized src={section.image.url} local={mediaSource('hero').local} alt={section.image.alt} width={1440} height={810} className="mx-auto max-h-96 w-auto rounded-2xl object-contain" />}
+              {section.cta && <Link href="/demo" className="inline-flex rounded-xl btn-primary-segue px-5 py-3 font-semibold">{section.cta}</Link>}
+            </div>
+          </section>
+        );
+      })}
     </AnimatedPage>
   );
 }

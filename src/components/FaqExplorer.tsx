@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { areVisibleAnswersOpen, toggleVisibleAnswers } from '@/lib/faq-state';
-import { FAQ_CATEGORIES, FaqCategoryId, FAQS } from '@/data/faq';
+import { FAQ_CATEGORIES, FaqCategoryId, type FaqItem } from '@/data/faq';
 
 const PAGE_SIZE = 6;
 const paginationButton = 'min-h-10 min-w-10 rounded-full border border-gray-200 bg-surface-50 px-3 text-sm font-semibold text-ink-800 hover:bg-surface-100 disabled:opacity-50';
 
-export function FaqExplorer() {
+export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
   const [category, setCategory] = useState<FaqCategoryId>('all');
   const [query, setQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -16,12 +16,12 @@ export function FaqExplorer() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return FAQS.filter((item) => {
+    return faqs.filter((item) => {
       if (category !== 'all' && item.cat !== category) return false;
       if (!q) return true;
       return item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
     });
-  }, [category, query]);
+  }, [category, faqs, query]);
 
   const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
   const showPagination = category === 'all' && pageCount > 1;
@@ -63,8 +63,8 @@ export function FaqExplorer() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
-            {FAQ_CATEGORIES.map((c) => {
-              const count = c.id === 'all' ? FAQS.length : FAQS.filter((f) => f.cat === c.id).length;
+            {(faqs.some(faq => faq.cat === 'general') ? [...FAQ_CATEGORIES, { id: 'general' as const, label: 'General' }] : FAQ_CATEGORIES).map((c) => {
+              const count = c.id === 'all' ? faqs.length : faqs.filter((f) => f.cat === c.id).length;
               return (
                 <button
                   key={c.id}
@@ -76,7 +76,7 @@ export function FaqExplorer() {
                   }}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     category === c.id
-                      ? 'bg-brand-500 text-white border-brand-500'
+                      ? 'bg-brand-600 text-white border-brand-600'
                       : 'bg-surface-50 text-ink-800 border-gray-200 hover:bg-surface-100'
                   }`}
                 >

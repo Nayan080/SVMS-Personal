@@ -1,0 +1,79 @@
+.card-swap {
+  width: var(--deck-width);
+  max-width: 100%;
+  height: var(--deck-height);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.card-swap[data-theme-card='dark'] {
+  --card-swap-surface: #0d2137;
+}
+
+.card-swap-stage {
+  position: relative;
+  isolation: isolate;
+  margin-inline: 1.5rem 0.375rem;
+  perspective: 900px;
+}
+
+.card-swap-slot {
+  position: absolute;
+  inset: calc(var(--deck-depth) * var(--deck-gap-y)) calc(var(--deck-depth) * var(--deck-gap-x) + 0.5rem) 0 0;
+  transform-origin: top left;
+  transform: translate3d(calc(var(--depth) * var(--deck-gap-x) + var(--drag-x)), calc(var(--depth) * var(--deck-gap-y) * -1), 0)
+    skewY(calc(var(--depth) * var(--deck-skew) * -0.3))
+    scale(calc(1 - var(--depth) * 0.022));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-swap-slot[data-front='true'] {
+  touch-action: pan-y;
+}
+
+.card-swap-slot[data-dragging='true'] {
+  cursor: grabbing;
+  user-select: none;
+  transition: none;
+}
+
+.card-swap-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid #446587;
+  border-radius: 1.25rem;
+  background: var(--card-swap-surface);
+  color: #f7f8fa;
+  box-shadow: 0 12px 24px #07111e35;
+}
+
+.card-swap-card img {
+  display: block;
+  min-height: 0;
+  width: 100%;
+  flex: 1;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.card-swap:focus-visible {
+  outline: 2px solid #fc6a02;
+  outline-offset: 2px;
+  border-radius: 1.25rem;
+}
+
+@media (max-width: 639px) {
+  .card-swap-stage {
+    --deck-gap-x: 11px;
+    --deck-gap-y: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-swap-slot {
+    transition: none;
+  }
+}

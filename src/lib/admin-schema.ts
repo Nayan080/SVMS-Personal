@@ -17,8 +17,8 @@ const schema = z.object({
   plans: z.array(z.object({ id: z.enum(['trial', 'staff', 'vms', 'combined']), name: text, badge: text, desc: text, priceLabel: text, features: z.array(text), featured: flag, visible: flag })),
   planMatrix: z.array(z.object({ label: text, vals: z.tuple([text, text, text, text]) })),
   testimonials: z.array(z.object({ id, name: text, company: text, quote: text, visible: flag })),
-  faqs: z.array(z.object({ id, q: text, a: text })),
-  hero: z.object({ promo: flag, message: text, headline: text, subheadline: text, primary: text, secondary: text, video: text, guide: text }),
+  faqs: z.array(z.object({ id, q: text, a: text, cat: z.enum(['attendance', 'tablet', 'staff', 'admin', 'superadmin', 'general']).optional() })),
+  hero: z.object({ promo: flag, message: text, headline: text, subheadline: text, primary: text, secondary: text, video: text, guide: text, cardImages: z.object({ reception: id.optional(), visitor: id.optional(), staff: id.optional() }).optional() }),
   seo: z.object({ title: text, description: text, email: text, pixel: text, ga: text, emailAlert: flag, autoReply: flag, whatsapp: flag }),
 });
 
