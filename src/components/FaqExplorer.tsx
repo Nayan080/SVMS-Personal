@@ -5,9 +5,13 @@ import { ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { areVisibleAnswersOpen, toggleVisibleAnswers } from '@/lib/faq-state';
 import { FAQ_CATEGORIES, FaqCategoryId, FAQS } from '@/data/faq';
 
+const PAGE_SIZE = 6;
+const paginationButton = 'min-h-10 min-w-10 rounded-full border border-gray-200 bg-surface-50 px-3 text-sm font-semibold text-ink-800 hover:bg-surface-100 disabled:opacity-50';
+
 export function FaqExplorer() {
   const [category, setCategory] = useState<FaqCategoryId>('all');
   const [query, setQuery] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(['att-1']));
 
   const filtered = useMemo(() => {
@@ -19,7 +23,11 @@ export function FaqExplorer() {
     });
   }, [category, query]);
 
-  const visibleIds = filtered.map((item) => item.id);
+  const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+  const showPagination = category === 'all' && pageCount > 1;
+  const start = showPagination ? (currentPage - 1) * PAGE_SIZE : 0;
+  const visible = showPagination ? filtered.slice(start, start + PAGE_SIZE) : filtered;
+  const visibleIds = visible.map((item) => item.id);
   const allOpen = areVisibleAnswersOpen(openIds, visibleIds);
 
   function toggleOne(id: string) {
@@ -43,7 +51,10 @@ export function FaqExplorer() {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setCurrentPage(1);
+            }}
             placeholder="Search questions (e.g. QR code, secret code, Excel export, Super Admin)"
             aria-label="Search frequently asked questions"
             className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
@@ -58,7 +69,11 @@ export function FaqExplorer() {
                 <button
                   key={c.id}
                   type="button"
-                  onClick={() => setCategory(c.id)}
+                  onClick={() => {
+                    if (category === c.id) return;
+                    setCategory(c.id);
+                    setCurrentPage(1);
+                  }}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     category === c.id
                       ? 'bg-brand-500 text-white border-brand-500'
@@ -86,7 +101,7 @@ export function FaqExplorer() {
             No matching questions found. Try clearing your search filter.
           </div>
         ) : (
-          filtered.map((item) => {
+          visible.map((item) => {
             const open = openIds.has(item.id);
             return (
               <div key={item.id} className="rounded-2xl bg-white border border-gray-200 overflow-hidden">
@@ -113,6 +128,50 @@ export function FaqExplorer() {
           })
         )}
       </div>
+
+      {showPagination && (
+        <nav aria-label="FAQ pagination" className="mt-5 flex flex-col items-center gap-2">
+          <p role="status" className="text-sm text-ink-600">
+            Showing {start + 1}&ndash;{start + visible.length} of {filtered.length} questions
+          </p>
+          <div className="flex flex-wrap justify-center gap-1.5">
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(currentPage - 1)}
+              className={paginationButton}
+            >
+              Previous
+            </button>
+            {Array.from({ length: pageCount }, (_, index) => {
+              const page = index + 1;
+              const active = page === currentPage;
+              return (
+                <button
+                  key={page}
+                  type="button"
+                  aria-label={'Page ' + page}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setCurrentPage(page)}
+                  className={active
+                    ? 'min-h-10 min-w-10 rounded-full border border-brand-600 bg-brand-700 text-sm font-semibold text-white'
+                    : paginationButton}
+                >
+                  {page}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              disabled={currentPage === pageCount}
+              onClick={() => setCurrentPage(currentPage + 1)}
+              className={paginationButton}
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }
