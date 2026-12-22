@@ -63,6 +63,13 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
     setFieldErrors({});
 
     const form = e.currentTarget;
+    const offices = form.elements.namedItem('totalOffices');
+    if (offices instanceof HTMLInputElement && offices.validity.badInput) {
+      focusFeedback.current = true;
+      showFieldErrors({ totalOffices: ['Enter a whole number from 1 to 10,000.'] });
+      setError('Please correct the highlighted fields.');
+      return;
+    }
     const fd = new FormData(form);
     const totalOfficesRaw = String(fd.get('totalOffices') || '').trim();
 
@@ -227,6 +234,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             {...fieldAttributes('totalOffices')}
             type="number"
             min={1}
+            max={10000}
             step={1}
             placeholder="e.g. 2"
             className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
