@@ -65,3 +65,25 @@ test('an authentic provider user without a CMS role cannot receive an app sessio
   assert.equal(fixture.store.size,0);
   assert.ok(fixture.calls.includes('/auth/sign-out'));
 });
+
+test('Docker-local Admin is development-only and requires loopback configuration', () => {
+  const local = {
+    ...fixtureEnv, NODE_ENV: 'development', ADMIN_BACKEND_MODE: 'docker-local',
+    ADMIN_ALLOWED_ORIGIN: 'http://127.0.0.1:3002',
+    DATABASE_URL: 'postgresql://svms_local:unused@127.0.0.1:5432/svms_admin',
+    REDIS_URL: 'redis://127.0.0.1:6379',
+    ADMIN_LOCAL_PUBLISHER_EMAIL: 'publisher@example.test',
+    ADMIN_LOCAL_PUBLISHER_PASSWORD: 'fixture-publisher-password',
+  };
+  assert.equal(adminConfig(local)?.mode, 'docker-local');
+  for (const NODE_ENV of ['production', 'test']) {
+    assert.equal(adminConfig({ ...local, NODE_ENV }), null);
+  }
+  assert.equal(adminConfig({ ...local, ENABLE_ADMIN_PANEL: 'false' }), null);
+  assert.equal(adminConfig({ ...local, DATABASE_URL: 'postgresql://remote.example.test/svms' }), null);
+  assert.equal(adminConfig({ ...local, REDIS_URL: 'redis://remote.example.test' }), null);
+  assert.equal(adminConfig({ ...local, ADMIN_ALLOWED_ORIGIN: 'https://remote.example.test' }), null);
+  assert.equal(adminConfig({ ...local, ADMIN_LOCAL_EDITOR_EMAIL: 'publisher@example.test',
+    ADMIN_LOCAL_EDITOR_PASSWORD: 'fixture-editor-password' }), null);
+  assert.equal(adminConfig({ ...fixtureEnv, NODE_ENV: 'production' })?.mode, 'amplify');
+});

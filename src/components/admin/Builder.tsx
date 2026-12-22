@@ -10,7 +10,7 @@ import { imageFileName, readImage, safeUrl } from './storage';
 const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
 
 export function Builder() {
-  const { state, update, notify, shared, workspace, pending, dirty, submit } = useAdmin();
+  const { state, update, notify, shared, workspace, pending, dirty, recovery, submit } = useAdmin();
   const [selected, select] = useState<string | undefined>(state.sections[0]?.id);
   const [history, setHistory] = useState<{ before: Section[]; after: Section[] }[]>([]);
   const [device, setDevice] = useState<'Desktop' | 'Mobile'>('Desktop');
@@ -73,10 +73,10 @@ export function Builder() {
       }}>Undo</button>
       <button disabled={!state.publishedAt} aria-pressed={published} onClick={() => setPublished(!published)}>{published ? 'Show draft' : 'Published preview'}</button>
       {shared && workspace?.role === 'publisher' && <>
-        <button className="admin-primary" disabled={pending || dirty} onClick={async () => {
+        <button className="admin-primary" disabled={pending || dirty || recovery === 'conflict'} onClick={async () => {
           if (await submit('publish')) setPublished(true);
-        }}>Publish workspace preview</button>
-        <button disabled={pending || dirty || !state.publishedAt} onClick={async () => {
+        }}>Publish to live site</button>
+        <button disabled={pending || dirty || recovery === 'conflict' || !state.publishedAt} onClick={async () => {
           if (await submit('restore')) setPublished(true);
         }}>Restore previous publication</button>
       </>}

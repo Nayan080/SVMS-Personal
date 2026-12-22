@@ -1,15 +1,17 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createServerAuth } from '@aws-amplifygen3/auth-js/server';
 import { adminTokenFormat, type AdminConfig } from './config.ts';
 
 const sessionSeconds = 8 * 60 * 60;
 const windowSeconds = 15 * 60;
-const providerCookie = (config: AdminConfig) => config.providerSecure
+type AmplifyConfig = Extract<AdminConfig, { mode: 'amplify' }>;
+type LocalConfig = Extract<AdminConfig, { mode: 'docker-local' }>;
+const providerCookie = (config: AmplifyConfig) => config.providerSecure
   ? '__Host-amplifygen3.session_token' : 'amplifygen3.session_token';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
-const namespace = (config: AdminConfig) => 'seguevisit:admin:v1:' + sha256(config.origin);
+const namespace = (config: AdminConfig) => (config.mode === 'docker-local' ? 'seguevisit:admin:local:v1:' : 'seguevisit:admin:v1:') + sha256(config.origin);
 const sessionKey = (config: AdminConfig, token: string) => namespace(config) + ':session:' + sha256(token);
 const upstreamOptions = { cache: 'no-store', redirect: 'error' } as const;
 
@@ -18,6 +20,10 @@ type StoredSession = { providerToken: string; expiresAt: number };
 export type AdminSession = { status: 'anonymous' } | { status: 'forbidden' } | { status: 'authorized'; user: User };
 
 async function redis(config: AdminConfig, command: (string | number)[]) {
+  if (config.mode === 'docker-local') {
+    const { localRedis } = await import('./local-redis.ts');
+    return localRedis(config.redis, command);
+  }
   const response = await fetch(config.redis, {
     ...upstreamOptions, method: 'POST', signal: AbortSignal.timeout(3000),
     headers: { Authorization: 'Bearer ' + config.redisToken, 'Content-Type': 'application/json' },
@@ -41,7 +47,7 @@ return wait
 
 export async function loginRetryAfter(config: AdminConfig, headers: Headers, email: string) {
   const ip = config.ipHeader && headers.get(config.ipHeader)?.trim();
-  if (config.secure && (!ip || !isIP(ip))) throw new Error('Trusted client address unavailable');
+  if (config.mode === 'amplify' && config.secure && (!ip || !isIP(ip))) throw new Error('Trusted client address unavailable');
   const ns = namespace(config) + ':login:';
   const result = await redis(config, ['EVAL', rateScript, 3, ns + 'global', ns + 'ip:' + sha256(ip || 'local'),
     ns + 'account:' + sha256(email.toLowerCase()), windowSeconds, 100, 20, 10]);
@@ -49,13 +55,13 @@ export async function loginRetryAfter(config: AdminConfig, headers: Headers, ema
   return result;
 }
 
-function providerHeaders(config: AdminConfig, providerToken?: string): Record<string, string> {
+function providerHeaders(config: AmplifyConfig, providerToken?: string): Record<string, string> {
   return { apikey: config.key, Origin: config.origin, 'Content-Type': 'application/json',
     ...(providerToken ? { Cookie: providerCookie(config) + '=' + providerToken } : {}) };
 }
 
 // The provider owns password hashing and verifies its session token server-side.
-async function providerUser(config: AdminConfig, providerToken: string): Promise<AdminSession> {
+async function providerUser(config: AmplifyConfig, providerToken: string): Promise<AdminSession> {
   const auth = createServerAuth({
     baseUrl: config.backend + '/auth', publishableKey: config.key,
     cookies: providerCookie(config) + '=' + providerToken,
@@ -71,7 +77,7 @@ async function providerUser(config: AdminConfig, providerToken: string): Promise
   return { status: 'forbidden' };
 }
 
-async function revokeProvider(config: AdminConfig, providerToken: string) {
+async function revokeProvider(config: AmplifyConfig, providerToken: string) {
   const response = await fetch(config.backend + '/auth/sign-out', {
     ...upstreamOptions, method: 'POST', signal: AbortSignal.timeout(5000),
     headers: providerHeaders(config, providerToken), body: '{}',
@@ -79,7 +85,41 @@ async function revokeProvider(config: AdminConfig, providerToken: string) {
   if (!response.ok && response.status !== 401) throw new Error('Provider logout unavailable');
 }
 
+function sameValue(left: string, right: string) {
+  return timingSafeEqual(Buffer.from(sha256(left), 'hex'), Buffer.from(sha256(right), 'hex'));
+}
+
+function localUser(config: LocalConfig, value: unknown): User | null {
+  if (typeof value !== 'string') return null;
+  const record = JSON.parse(value) as { id?: unknown; expiresAt?: unknown } | null;
+  if (!record || typeof record.id !== 'string' || typeof record.expiresAt !== 'number'
+    || !Number.isSafeInteger(record.expiresAt) || record.expiresAt <= Date.now()) return null;
+  if (record.id === config.publisher.email.toLowerCase()) return { id: record.id, role: 'publisher' };
+  if (record.id === config.editor?.email.toLowerCase()) return { id: record.id, role: 'editor' };
+  return null;
+}
+
+async function openLocalSession(config: LocalConfig, credentials: { email: string; password: string }) {
+  const email = credentials.email.toLowerCase();
+  const matches = (account: typeof config.publisher | undefined) => {
+    const emailMatches = sameValue(email, account?.email.toLowerCase() ?? '');
+    const passwordMatches = sameValue(credentials.password, account?.password ?? '');
+    return !!account && emailMatches && passwordMatches;
+  };
+  const isPublisher = matches(config.publisher);
+  const isEditor = matches(config.editor);
+  if (!isPublisher && !isEditor) return { status: 'invalid' } as const;
+
+  const token = randomBytes(32).toString('hex');
+  const record = { id: email, expiresAt: Date.now() + sessionSeconds * 1000 };
+  if (await redis(config, ['SET', sessionKey(config, token), JSON.stringify(record), 'EX', sessionSeconds, 'NX']) !== 'OK') {
+    throw new Error('Could not create local admin session');
+  }
+  return { status: 'authorized', token, maxAge: sessionSeconds } as const;
+}
+
 export async function openSession(config: AdminConfig, credentials: { email: string; password: string }) {
+  if (config.mode === 'docker-local') return openLocalSession(config, credentials);
   const response = await fetch(config.backend + '/auth/sign-in/email', {
     ...upstreamOptions, method: 'POST', signal: AbortSignal.timeout(8000),
     headers: providerHeaders(config), body: JSON.stringify(credentials),
@@ -120,13 +160,19 @@ function readRecord(value: unknown): StoredSession | null {
 
 export async function inspectSession(config: AdminConfig, token: string | undefined): Promise<AdminSession> {
   if (!token || !adminTokenFormat.test(token)) return { status: 'anonymous' };
-  const session = readRecord(await redis(config, ['GET', sessionKey(config, token)]));
+  const value = await redis(config, ['GET', sessionKey(config, token)]);
+  if (config.mode === 'docker-local') {
+    const user = localUser(config, value);
+    return user ? { status: 'authorized', user } : { status: 'anonymous' };
+  }
+  const session = readRecord(value);
   return session ? providerUser(config, session.providerToken) : { status: 'anonymous' };
 }
 
 export async function closeSession(config: AdminConfig, token: string | undefined) {
   if (!token || !adminTokenFormat.test(token)) return false;
   const value = await redis(config, ['GETDEL', sessionKey(config, token)]);
+  if (config.mode === 'docker-local') return localUser(config, value) !== null;
   const session = readRecord(value);
   if (!session) return false;
   // Redis deletion already blocks replay through the app even if Amplify is down.

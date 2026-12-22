@@ -2,7 +2,15 @@ import Link from 'next/link';
 import { Check, Package } from 'lucide-react';
 import { PLAN_MATRIX, PLANS } from '@/data/pricing';
 
-export function PricingSection() {
+export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
+  plans?: typeof PLANS;
+  planMatrix?: typeof PLAN_MATRIX;
+}) {
+  const visiblePlans = plans.filter(plan => plan.visible);
+  const columns = PLANS.flatMap((plan, index) => {
+    const published = visiblePlans.find(item => item.id === plan.id);
+    return published ? [{ plan: published, index }] : [];
+  });
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -14,7 +22,7 @@ export function PricingSection() {
       </div>
 
       <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {PLANS.map((plan) => (
+        {visiblePlans.map((plan) => (
           <div
             key={plan.id}
             className={`rounded-3xl border p-6 flex flex-col justify-between ${
@@ -92,18 +100,15 @@ export function PricingSection() {
             <thead className="bg-surface-100 text-ink-800">
               <tr>
                 <th className="px-6 py-3.5 font-semibold">Capability</th>
-                <th className="px-4 py-3.5 font-semibold">7-Day Trial</th>
-                <th className="px-4 py-3.5 font-semibold">Staff</th>
-                <th className="px-4 py-3.5 font-semibold">VMS</th>
-                <th className="px-4 py-3.5 font-semibold text-brand-700">Combined</th>
+                {columns.map(({ plan }) => <th key={plan.id} className="px-4 py-3.5 font-semibold">{plans === PLANS ? ({ trial: '7-Day Trial', staff: 'Staff', vms: 'VMS', combined: 'Combined' })[plan.id] : plan.name}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {PLAN_MATRIX.map((row) => (
+              {planMatrix.map((row) => (
                 <tr key={row.label}>
                   <td className="px-6 py-3.5 font-medium text-ink-950">{row.label}</td>
-                  {row.vals.map((val, i) => (
-                    <td key={`${row.label}-${i}`} className="px-4 py-3.5 text-ink-600">{val}</td>
+                  {columns.map(({ index: i }) => (
+                    <td key={`${row.label}-${i}`} className="px-4 py-3.5 text-ink-600">{row.vals[i]}</td>
                   ))}
                 </tr>
               ))}
