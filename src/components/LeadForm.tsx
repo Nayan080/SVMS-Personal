@@ -3,7 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { SITE } from '@/data/site';
-import { LeadChallenge, leadVerificationConfigured } from './LeadChallenge';
+import { LeadChallenge } from './LeadChallenge';
 import { leadFields } from '@/lib/lead-schema';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 
@@ -56,7 +56,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (activeRequest.current || !turnstileToken) return;
+    if (activeRequest.current) return;
     setError(null);
     setSuccess(false);
     setFieldErrors({});
@@ -88,6 +88,12 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
       focusFeedback.current = true;
       showFieldErrors(validation.error.flatten().fieldErrors);
       setError('Please correct the highlighted fields.');
+      return;
+    }
+
+    if (!turnstileToken) {
+      focusFeedback.current = true;
+      setError('Complete security verification below before submitting, or use the email link.');
       return;
     }
 
@@ -276,20 +282,17 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
         <Link href="/terms-and-conditions" className="underline hover:text-ink-950">Terms</Link>.
       </p>
 
-      <LeadChallenge key={challengeRevision} onToken={setTurnstileToken} />
+      <LeadChallenge key={challengeRevision} id={`lead-submit-help-${variant}`} onToken={setTurnstileToken} />
 
       <button
         type="submit"
-        disabled={submitting || !turnstileToken}
+        disabled={submitting}
         aria-describedby={`lead-submit-help-${variant}`}
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl btn-primary-segue py-3 text-sm font-semibold disabled:opacity-60 transition-colors shadow-sm"
       >
         {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
         {submitting ? 'Sending request…' : isHome ? 'Request Demo' : 'Book a Demo'}
       </button>
-      <p id={`lead-submit-help-${variant}`} className="text-xs text-ink-600">
-        {leadVerificationConfigured ? 'Complete verification to submit online.' : 'Use the email link below to request a demo from this environment.'}
-      </p>
       <a href={demoEmail} className="inline-block text-sm underline">Email a demo request instead</a>
     </form>
   );

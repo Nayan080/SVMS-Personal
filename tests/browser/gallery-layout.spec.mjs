@@ -50,3 +50,40 @@ for (const width of [375, 768, 1280, 1440]) {
     await checkOptions(v1Bounds);
   });
 }
+
+for (const width of [375, 768, 1280, 1440]) {
+  test('Agent Relay options keep the preview and page width stable at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const chart = page.locator('#growth-chart');
+    const options = chart.getByRole('radio');
+    await expect(options).toHaveCount(4);
+    const first = options.first();
+    await first.click();
+    await expect(first).toHaveAttribute('aria-checked', 'true');
+    await page.evaluate(() => document.fonts.ready);
+
+    const layout = () => chart.evaluate(section => {
+      const bounds = element => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x + scrollX, y + scrollY, width, height];
+      };
+      return {
+        pageWidth: document.documentElement.scrollWidth,
+        section: bounds(section),
+        tree: bounds(section.querySelector('[role=radiogroup]')),
+        preview: bounds(section.querySelector('article')),
+        following: bounds(section.nextElementSibling),
+      };
+    });
+
+    const before = await layout();
+    expect(before.pageWidth).toBe(width);
+    for (const option of await options.all()) {
+      await option.click();
+      await expect(option).toHaveAttribute('aria-checked', 'true');
+      expect(await layout()).toEqual(before);
+    }
+  });
+}
