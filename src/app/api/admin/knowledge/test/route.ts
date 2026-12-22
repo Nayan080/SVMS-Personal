@@ -1,10 +1,10 @@
-import { authorizeAdminRequest } from '@/lib/ai/admin-auth';
+import { authorizeAdminRequest } from '@/lib/ai/admin-route-auth';
 import { answerFromKnowledgeBase } from '@/lib/ai/knowledge-engine';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }

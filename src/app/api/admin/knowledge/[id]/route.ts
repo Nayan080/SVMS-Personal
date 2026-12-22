@@ -1,4 +1,4 @@
-import { authorizeAdminRequest } from '@/lib/ai/admin-auth';
+import { authorizeAdminRequest } from '@/lib/ai/admin-route-auth';
 import {
   deleteDocumentRecord,
   loadDocuments,
@@ -9,7 +9,7 @@ import {
 export const runtime = 'nodejs';
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }
@@ -25,7 +25,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }
@@ -56,7 +56,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }

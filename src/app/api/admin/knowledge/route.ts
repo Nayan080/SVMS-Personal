@@ -1,4 +1,4 @@
-import { authorizeAdminRequest } from '@/lib/ai/admin-auth';
+import { authorizeAdminRequest } from '@/lib/ai/admin-route-auth';
 import { parseDocumentBuffer } from '@/lib/ai/document-parser';
 import {
   createDocumentRecord,
@@ -10,7 +10,7 @@ import {
 export const runtime = 'nodejs';
 
 export async function GET(request: Request) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = authorizeAdminRequest(request);
+  const auth = await authorizeAdminRequest(request);
   if (!auth.ok) {
     return Response.json({ error: auth.error }, { status: auth.status });
   }
