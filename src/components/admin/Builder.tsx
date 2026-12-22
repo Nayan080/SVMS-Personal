@@ -1,11 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { newSection } from '@/data/adminSeed';
 import { backgrounds, templates, type Section, type Template } from '@/types/admin';
 import { useAdmin } from './Store';
 import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
-import { readImage, safeUrl } from './storage';
+import { imageFileName, readImage, safeUrl } from './storage';
 
 const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
 
@@ -16,6 +16,8 @@ export function Builder() {
   const [device, setDevice] = useState<'Desktop' | 'Mobile'>('Desktop');
   const [adding, setAdding] = useState(false);
   const [published, setPublished] = useState(false);
+  const revision = useRef(0);
+  useEffect(() => () => { revision.current++; }, [selected]);
   const section = state.sections.find(item => item.id === selected);
   const canvas = published ? state.publishedSections : state.sections;
 
@@ -23,7 +25,7 @@ export function Builder() {
     let snapshot: { before: Section[]; after: Section[] } | undefined;
     const saved = update(previous => {
       const next = edit(previous);
-      snapshot = { before: previous.sections, after: next.sections };
+      if (next.sections !== previous.sections) snapshot = { before: previous.sections, after: next.sections };
       return next;
     }, message);
     if (saved && snapshot) {
@@ -33,6 +35,7 @@ export function Builder() {
     return saved;
   }
   function patch(id: string, changes: Partial<Section>) {
+    if (changes.assetId !== undefined) revision.current++;
     change(s => ({ ...s, sections: s.sections.map(item => item.id === id ? { ...item, ...changes } : item) }));
   }
   function move(id: string, step: number) {
@@ -58,6 +61,7 @@ export function Builder() {
       <button disabled={!history.length} onClick={() => {
         const previous = history.at(-1);
         if (!previous) return;
+        revision.current++;
         let stale = false;
         if (update(s => {
           stale = JSON.stringify(s.sections) !== JSON.stringify(previous.after);
@@ -127,14 +131,22 @@ export function Builder() {
         {!shared && <Field label="Upload section image"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={async e => {
           const file = e.target.files?.[0];
           if (!file) return;
+          const operation = ++revision.current;
           try {
             const url = await readImage(file);
+            if (revision.current !== operation) return;
             const id = crypto.randomUUID();
-            change(s => {
-              if (!s.sections.some(item => item.id === section.id)) throw new Error('Section no longer exists.');
-              return { ...s, assets: [...s.assets, { id, name: file.name, url, category: 'Images', usage: section.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
-            }, 'Image added');
-          } catch (error) { notify((error as Error).message); }
+            let stale = false;
+            const saved = change(s => {
+              const current = s.sections.find(item => item.id === section.id);
+              if (!current || current.assetId !== section.assetId) {
+                stale = true;
+                return s;
+              }
+              return { ...s, assets: [...s.assets, { id, name: imageFileName(file.name), url, category: 'Images', usage: current.name, alt: '' }], sections: s.sections.map(item => item.id === section.id ? { ...item, assetId: id } : item) };
+            });
+            if (saved) notify(stale ? 'The section image changed before the upload finished.' : 'Image added');
+          } catch (error) { if (revision.current === operation) notify((error as Error).message); }
         }} /></Field>}
         <Field label="Background"><select value={section.background} onChange={e => patch(section.id, { background: e.target.value as Section['background'] })}>{backgrounds.map(bg => <option key={bg}>{bg}</option>)}</select></Field>
         <Field label="Alignment"><select value={section.align} onChange={e => patch(section.id, { align: e.target.value as Section['align'] })}><option>Left</option><option>Center</option></select></Field>

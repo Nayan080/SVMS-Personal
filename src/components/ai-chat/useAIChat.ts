@@ -7,6 +7,16 @@ const endpoint = '/api/ai/chat';
 const fallback = 'Unable to get a response. Please try again.';
 const defaultLimits = { maxMessageLength: 2000, maxHistory: 12, maxBodyBytes: 32768 };
 
+export function truncateHistoryMessage(content: string, maxLength: number): string {
+  // The server still enforces a UTF-16 length limit. Stop at a whole code point.
+  let end = 0;
+  for (const point of content) {
+    if (end + point.length > maxLength) break;
+    end += point.length;
+  }
+  return content.slice(0, end);
+}
+
 export function useAIChat() {
   const [history, setHistory] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
@@ -33,6 +43,7 @@ export function useAIChat() {
     health.current?.abort();
     const controller = new AbortController();
     health.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
     try {
       const response = await fetch(endpoint, { cache: 'no-store', signal: controller.signal });
       if (!response.ok) throw new Error();
@@ -45,7 +56,9 @@ export function useAIChat() {
       setStatus(status);
       setLimits({ maxMessageLength, maxHistory, maxBodyBytes });
     } catch {
-      if (!controller.signal.aborted) setStatus('unavailable');
+      if (health.current === controller) setStatus('unavailable');
+    } finally {
+      window.clearTimeout(timeout);
     }
   }, []);
 
@@ -84,7 +97,7 @@ export function useAIChat() {
     for (let index = history.length - 2; index >= 0 && context.length + 3 <= limits.maxHistory; index -= 2) {
       const previous = history.slice(index, index + 2);
       context.unshift(...previous.map((message) => ({
-        ...message, content: message.content.slice(0, limits.maxMessageLength),
+        ...message, content: truncateHistoryMessage(message.content, limits.maxMessageLength),
       })));
       if (encoder.encode(body()).byteLength > limits.maxBodyBytes) {
         context.splice(0, 2);
@@ -94,6 +107,11 @@ export function useAIChat() {
 
     let result = '';
     let message = fallback;
+    let timedOut = false;
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 35_000);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -149,8 +167,9 @@ export function useAIChat() {
       setStatus('online');
     } catch {
       if (active.current !== controller) return;
-      setNotice(message);
+      setNotice(timedOut ? 'The request timed out. Please try again.' : message);
     } finally {
+      window.clearTimeout(timeout);
       if (active.current === controller) {
         active.current = null;
         setBusy(false);
