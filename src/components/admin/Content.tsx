@@ -58,8 +58,8 @@ export function HeroEditor() {
 function MediaPreview({ asset }: { asset: Asset }) {
   const url = safeUrl(asset.url);
   if (!url) return null;
-  if (asset.category === 'Images' || asset.category === 'Logos') return <Image unoptimized width={320} height={112} src={url} alt={asset.alt} className="h-28 w-full rounded-lg object-contain" />;
-  if (asset.category === 'Videos') return <video src={url} controls preload="none" className="h-28 w-full rounded-lg" />;
+  if (asset.category === 'Images' || asset.category === 'Logos') return <Image unoptimized width={320} height={112} src={url} alt={asset.alt} className="aspect-video w-full rounded-lg bg-[var(--color-bg-secondary)] object-contain" />;
+  if (asset.category === 'Videos') return <video src={url} controls preload="none" className="aspect-video w-full rounded-lg bg-[var(--color-bg-secondary)] object-contain" />;
   return <a href={url} target="_blank" rel="noreferrer" className="underline">Open PDF guide</a>;
 }
 
