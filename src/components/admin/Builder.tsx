@@ -9,6 +9,10 @@ import { imageFileName, readImage, safeUrl } from './storage';
 
 const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
 
+function matchesSection(section: Section, values: Partial<Section>) {
+  return (Object.keys(values) as (keyof Section)[]).every(key => section[key] === values[key]);
+}
+
 export function Builder() {
   const { state, update, notify, shared, workspace, pending, dirty, recovery, submit } = useAdmin();
   const [selected, select] = useState<string | undefined>(state.sections[0]?.id);
@@ -36,7 +40,11 @@ export function Builder() {
   }
   function patch(id: string, changes: Partial<Section>) {
     if (changes.assetId !== undefined) revision.current++;
-    change(s => ({ ...s, sections: s.sections.map(item => item.id === id ? { ...item, ...changes } : item) }));
+    change(s => {
+      const current = s.sections.find(item => item.id === id);
+      if (!current || matchesSection(current, changes)) return s;
+      return { ...s, sections: s.sections.map(item => item.id === id ? { ...item, ...changes } : item) };
+    });
   }
   function move(id: string, step: number) {
     change(s => {
@@ -64,7 +72,8 @@ export function Builder() {
         revision.current++;
         let stale = false;
         if (update(s => {
-          stale = JSON.stringify(s.sections) !== JSON.stringify(previous.after);
+          stale = s.sections.length !== previous.after.length
+            || s.sections.some((item, index) => !matchesSection(item, previous.after[index]));
           return stale ? s : { ...s, sections: previous.before };
         })) {
           setHistory(stale ? [] : history.slice(0, -1));
@@ -106,14 +115,16 @@ export function Builder() {
               className={!published && selected === item.id ? 'outline outline-2 -outline-offset-2 outline-orange-500' : ''}>
               {!published && <button className="admin-canvas-select" type="button" onClick={() => select(item.id)}>Select {item.name}</button>}
               {item.badge && <p className="text-xs font-bold uppercase">{item.badge}</p>}
-              <h3 className="break-words text-xl font-bold" aria-label="Canvas heading" contentEditable={!published} suppressContentEditableWarning onFocus={() => select(item.id)} onBlur={e => {
-                const heading = e.currentTarget.innerText.trim();
-                if (!published && heading !== item.heading) patch(item.id, { heading });
-              }}>{item.heading}</h3>
-              <p className="my-2 min-h-6 whitespace-pre-wrap break-words" aria-label="Canvas body" contentEditable={!published} suppressContentEditableWarning onFocus={() => select(item.id)} onBlur={e => {
-                const body = e.currentTarget.innerText.trim();
-                if (!published && body !== item.body) patch(item.id, { body });
-              }}>{item.body}</p>
+              {published ? <h3 className="break-words text-xl font-bold">{item.heading}</h3>
+                : <div className="break-words text-xl font-bold" role="textbox" aria-label="Canvas heading" contentEditable suppressContentEditableWarning onFocus={() => select(item.id)} onBlur={e => {
+                  const heading = e.currentTarget.innerText;
+                  if (heading !== item.heading) patch(item.id, { heading });
+                }}>{item.heading}</div>}
+              {published ? <p className="my-2 min-h-6 whitespace-pre-wrap break-words">{item.body}</p>
+                : <div className="my-2 min-h-6 whitespace-pre-wrap break-words" role="textbox" aria-label="Canvas body" aria-multiline="true" contentEditable suppressContentEditableWarning onFocus={() => select(item.id)} onBlur={e => {
+                  const body = e.currentTarget.innerText;
+                  if (body !== item.body) patch(item.id, { body });
+                }}>{item.body}</div>}
               {asset && safeUrl(asset.url) && <Image unoptimized width={320} height={160} src={safeUrl(asset.url)} alt={asset.alt} className="my-3 h-auto max-h-40 w-auto max-w-full rounded-lg object-contain" />}
               {item.cta && <span className="inline-block rounded-full bg-brand-600 px-3 py-1 font-semibold text-white">{item.cta}</span>}
             </article>;
