@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import { adminConfig } from '../../../lib/admin/config.ts';
 import { leadRequest } from '../../../lib/lead-schema.ts';
 import { getZeptoMailConfig, sendZeptoMailEmail } from '../../../lib/email/zeptomail.ts';
 import { buildCustomerConfirmationEmail, buildOwnerLeadNotificationEmail } from '../../../lib/email/templates.ts';
-import { claimLead, finishLead, leadClientIp, leadRetryAfter, verifyLeadChallenge } from './protection.ts';
+import { claimLead, finishLead, leadClientIp, leadRetryAfter, releaseLead, verifyLeadChallenge } from './protection.ts';
 
 const schema = leadRequest.extend({
   turnstileToken: z.string().trim().min(1, 'Please complete the verification check.').max(2048),
@@ -48,13 +49,17 @@ export async function POST(request: Request) {
     return error('The submission is too large.', 413);
   }
 
+  const storage = adminConfig();
   const origin = request.headers.get('origin');
   if (origin !== null) {
-    const allowedOrigin = (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '')) || new URL(request.url).origin;
+    const allowedOrigin = (process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, '')) || (storage?.mode === 'docker-local' ? storage.origin : new URL(request.url).origin);
     if (request.headers.get('sec-fetch-site') === 'cross-site' || origin !== allowedOrigin) {
       return error('Cross-origin requests are unavailable.', 403);
     }
   }
+
+  if (!storage && (process.env.NODE_ENV === 'production' || process.env.ENABLE_ADMIN_PANEL === 'true'
+    || process.env.ADMIN_BACKEND_MODE === 'docker-local')) return error(unavailable, 503);
 
   const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   const webhookUrl = process.env.CRM_WEBHOOK_URL?.trim();
@@ -108,6 +113,36 @@ export async function POST(request: Request) {
     if (state === 'uncertain') return error(deliveryError, 502);
   } catch {
     return error(unavailable, 503);
+  }
+
+  let leadDb: typeof import('../../../lib/admin/leads-db.ts') | undefined;
+  if (storage) {
+    try {
+      leadDb = await import('../../../lib/admin/leads-db.ts');
+      const state = await leadDb.reservePublicLead({
+        id: requestId, submission_fingerprint: fingerprint, name: data.fullName, email: data.workEmail,
+        phone: data.phone ?? '', company: data.companyName ?? '', address: data.address ?? '',
+        message: data.message ?? '', total_offices: data.totalOffices ?? null, source: data.sourcePage,
+        region: 'Unassigned', status: 'New', notes: '',
+      });
+      if (state === 'accepted') {
+        await finishLead(requestId, fingerprint, 'accepted').catch(() => {});
+        return accepted(requestId, 200);
+      }
+      if (state === 'uncertain') {
+        await finishLead(requestId, fingerprint, 'uncertain').catch(() => {});
+        return error(deliveryError, 502);
+      }
+      if (state === 'conflict') {
+        await releaseLead(requestId, fingerprint).catch(() => {});
+        return error('This submission reference belongs to different details.', 409);
+      }
+      if (state === 'pending') return error('This submission is being checked. Please try again shortly.', 409);
+    } catch {
+      await releaseLead(requestId, fingerprint).catch(() => {});
+      console.error('Lead storage unavailable', { requestId });
+      return error(unavailable, 503);
+    }
   }
 
   const submittedAt = new Date().toISOString();
@@ -198,6 +233,12 @@ export async function POST(request: Request) {
         status: confirmationResult.status,
       });
     }
+  }
+
+  try {
+    await leadDb?.finalizePublicLead(requestId, fingerprint, primaryAccepted ? 'accepted' : 'uncertain');
+  } catch {
+    console.error('Lead database delivery status update failed', { requestId, primaryAccepted });
   }
 
   try {

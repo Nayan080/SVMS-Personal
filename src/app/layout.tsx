@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getPublishedContent } from '@/lib/admin/published-content';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { entrance, introBootstrap } from '@/components/animation/entranceConfig';
@@ -16,31 +17,35 @@ const inter = Inter({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  robots: getIndexingConfig().indexable ? undefined : { index: false, follow: false },
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: `${SITE.tagline} | ${SITE.name}`,
-    template: `%s | ${SITE.name}`,
-  },
-  description: SITE.description,
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    siteName: SITE.name,
-    url: SITE_URL,
-    title: `${SITE.tagline} | ${SITE.name}`,
-    description: SITE.description,
-    images: [socialImage],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: `${SITE.tagline} | ${SITE.name}`,
-    description: SITE.description,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPublishedContent();
+  return {
+    robots: getIndexingConfig().indexable ? undefined : { index: false, follow: false },
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: seo.title,
+      template: `%s | ${SITE.name}`,
+    },
+    description: seo.description,
+    alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      siteName: SITE.name,
+      url: SITE_URL,
+      title: seo.title,
+      description: seo.description,
+      images: [socialImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: seo.title,
+      description: seo.description,
+    },
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { seo } = await getPublishedContent();
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -72,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="site-content relative z-[1] flex min-h-screen min-w-0 flex-col">
           <SiteChrome part="before" />
           {children}
-          <SiteChrome part="after"><Footer /></SiteChrome>
+          <SiteChrome part="after"><Footer email={seo.email} /></SiteChrome>
         </div>
       </body>
     </html>

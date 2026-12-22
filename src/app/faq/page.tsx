@@ -3,13 +3,13 @@ import type { Metadata } from 'next';
 import { ArrowDown, ArrowUpRight, FileText, ShieldCheck } from 'lucide-react';
 import { FaqExplorer } from '@/components/FaqExplorer';
 import { RBAC_ROWS } from '@/data/content';
-import { FAQS } from '@/data/faq';
+import { getPublishedContent } from '@/lib/admin/published-content';
 import { SITE } from '@/data/site';
 
 export const metadata: Metadata = {
   title: 'FAQ & User Guides',
   description:
-    'Search 34 frequently asked questions on SegueVisit visitor check-in, staff attendance, roles, and download official Web Portal and App user guides.',
+    'Search frequently asked questions on SegueVisit visitor check-in, staff attendance, roles, and download official Web Portal and App user guides.',
   alternates: { canonical: '/faq' },
 };
 
@@ -31,11 +31,12 @@ const DOC_CARDS = [
   },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const { faqs } = await getPublishedContent();
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQS.map((item) => ({
+    mainEntity: faqs.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: {
@@ -59,7 +60,7 @@ export default function FaqPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Help Center</p>
           <h1 className="text-4xl sm:text-5xl font-bold text-ink-950">Frequently asked questions &amp; user guides</h1>
           <p className="text-base text-ink-600">
-            Browse all {FAQS.length} answers covering Staff Attendance, the Tablet-Reception App, and portal permissions, or jump directly to the downloadable PDF manuals.
+            Browse all {faqs.length} answers covering Staff Attendance, the Tablet-Reception App, and portal permissions, or jump directly to the downloadable PDF manuals.
           </p>
           <div className="pt-2">
             <a
@@ -71,7 +72,7 @@ export default function FaqPage() {
           </div>
         </div>
 
-        <FaqExplorer />
+        <FaqExplorer faqs={faqs} />
 
         {/* Guides & Role Docs */}
         <section id="guides" data-reveal="rise" className="pt-8 scroll-mt-24 space-y-8">

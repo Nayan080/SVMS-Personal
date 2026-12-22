@@ -4,12 +4,9 @@ import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 const controlClass = 'inline-flex size-11 items-center justify-center rounded-full border border-gray-200 bg-white text-ink-800 hover:bg-surface-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 aria-disabled:cursor-default aria-disabled:opacity-50';
 
-export function ReviewCarousel({ children, snowTurf }: { children: ReactNode; snowTurf: ReactNode }) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const slides = [
-    { id: 'cbtc', label: 'CBTC College, Australia', content: children },
-    { id: 'snow-turf', label: 'Snow Turf, India', content: snowTurf },
-  ];
+export function ReviewCarousel({ slides }: { slides: { id: string; label: string; content: ReactNode }[] }) {
+  const [index, setActiveIndex] = useState(0);
+  const activeIndex = Math.min(index, slides.length - 1);
 
   return (
     <div className="min-w-0">
@@ -26,7 +23,7 @@ export function ReviewCarousel({ children, snowTurf }: { children: ReactNode; sn
           ))}
         </div>
       </div>
-      <div className="mt-5 flex items-center justify-center gap-3 sm:justify-end">
+      {slides.length > 1 && <div className="mt-5 flex items-center justify-center gap-3 sm:justify-end">
         <button
           type="button"
           aria-label="Previous review"
@@ -51,7 +48,7 @@ export function ReviewCarousel({ children, snowTurf }: { children: ReactNode; sn
         >
           <ChevronRight size={20} aria-hidden="true" />
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

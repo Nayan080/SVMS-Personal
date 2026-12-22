@@ -3,7 +3,7 @@ import { Instagram, Linkedin, Mail, Phone, Smartphone } from 'lucide-react';
 import { Logo } from './Logo';
 import { SITE } from '@/data/site';
 
-export function Footer() {
+export function Footer({ email = SITE.email }: { email?: string }) {
   return (
     <footer className="mt-auto segue-footer">
       <div className="segue-footer-border" aria-hidden="true" />
@@ -70,9 +70,9 @@ export function Footer() {
                 </li>
               ))}
               <li className="pt-1">
-                <a href={`mailto:${SITE.email}`} className="inline-flex items-center gap-2 hover:text-brand-500 transition-colors">
+                <a href={`mailto:${email}`} className="inline-flex items-center gap-2 hover:text-brand-500 transition-colors">
                   <Mail className="w-3.5 h-3.5 text-brand-500" />
-                  {SITE.email}
+                  {email}
                 </a>
               </li>
             </ul>

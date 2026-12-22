@@ -1,3 +1,4 @@
+import { DEFAULT_TESTIMONIALS } from './testimonials';
 import { mediaSource } from '@/lib/media';
 import { FAQS } from './faq';
 import { HOME_HERO, HERO_HEADLINE } from './home-hero';
@@ -39,7 +40,7 @@ export const adminSeed: AdminState = {
     { ...newSection('Demo CTA Banner', 'home-cta'), heading: 'Book a Free Demo', cta: 'Book a Free Demo', background: 'Charcoal Dark', align: 'Center' }
   ],
   plans: PLANS, planMatrix: PLAN_MATRIX,
-  testimonials: [],
-  faqs: FAQS.map(({ id, q, a }) => ({ id, q, a })),
+  testimonials: DEFAULT_TESTIMONIALS,
+  faqs: FAQS,
   seo: { title: SITE.tagline + ' | ' + SITE.name, description: SITE.description, email: SITE.email, pixel: '', ga: '', emailAlert: false, autoReply: false, whatsapp: false }
 };
