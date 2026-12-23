@@ -1,0 +1,17 @@
+# SegueVisit
+
+> SegueVisit is a SegueIT product for workplace visitor management and staff attendance.
+
+Visitors can check in at a reception kiosk, notify their host, receive a photo badge, and check out using a QR pass. Staff workflows include attendance, breaks, and reporting. See the product documentation for supported workflows and hardware.
+
+## Product information
+
+- [Product overview](https://www.seguevisit.com/): Visitor and staff workflows, an interactive kiosk demo, and the Product Progress Tree.
+- [Pricing](https://www.seguevisit.com/pricing): The 7-day trial, paid plans, and plan comparison.
+- [FAQ and user guides](https://www.seguevisit.com/faq): Common questions, role permissions, and downloadable Web Portal and App guides.
+- [Book a demo](https://www.seguevisit.com/demo): Request a walkthrough for your organization.
+
+## Policies
+
+- [Privacy Policy](https://www.seguevisit.com/privacy-policy)
+- [Terms and Conditions](https://www.seguevisit.com/terms-and-conditions)

@@ -10,7 +10,7 @@
     <text x="50" y="207" font-size="22" font-weight="700">Sprint planning</text>
     <text x="50" y="267" font-size="22" font-weight="700">Client delivery</text>
     <circle cx="390" cy="140" r="9" fill="#1a6aff"/>
-    <circle cx="390" cy="200" r="9" fill="#c94001"/>
+    <circle cx="390" cy="200" r="9" fill="#FC6A02"/>
     <circle cx="390" cy="260" r="9" fill="#14754b"/>
   </g>
 </svg>

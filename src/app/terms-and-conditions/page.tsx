@@ -1,13 +1,11 @@
 import { AnimatedPage } from '@/components/AnimatedPage';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
+export const metadata = {
+  ...pageMetadata('/terms-and-conditions', 'Terms & Conditions',
+  'Terms & Conditions for SegueVisit software subscriptions, 7-day trials, and reception hardware kits.', 'terms'),
   robots: { index: false, follow: false },
-  title: 'Terms & Conditions',
-  description:
-    'Terms & Conditions for SegueVisit software subscriptions, 7-day trials, and reception hardware kits.',
-  alternates: { canonical: '/terms-and-conditions' },
 };
 
 export default function TermsPage() {

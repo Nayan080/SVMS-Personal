@@ -76,7 +76,7 @@ function exportLeads(leads: Lead[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function Leads({ region, overview }: { region: Region | 'All Regions'; overview: boolean }) {
+export function Leads({ region, resetRegion, overview }: { region: Region | 'All Regions'; resetRegion: () => void; overview: boolean }) {
   const { state, update, shared, leadStore } = useAdmin();
   const [filter, setFilter] = useState<Status | 'All'>('All');
   const [search, setSearch] = useState('');
@@ -94,7 +94,7 @@ export function Leads({ region, overview }: { region: Region | 'All Regions'; ov
     const leads = regional.filter(l => new Date(l.created).toDateString() === day.toDateString());
     return { day: day.toLocaleDateString(undefined, { weekday: 'short' }), India: leads.filter(l => l.region === 'India').length, Australia: leads.filter(l => l.region === 'Australia').length };
   });
-  const colors = ['#c94001', '#1a6aff', '#ffb002', '#5e97ff'];
+  const colors = ['var(--brand-orange)', '#1a6aff', 'var(--brand-orange)', '#5e97ff'];
   const sources = Array.from(new Set(regional.map(l => l.source || 'Unspecified'))).map((name, i) => ({ name, value: regional.filter(l => (l.source || 'Unspecified') === name).length, fill: colors[i % colors.length] }));
   if (shared && leadStore.error) return <div className="admin-card"><p role="alert">{leadStore.error}</p><button onClick={() => void leadStore.reload()}>Retry loading leads</button></div>;
   if (shared && !leadStore.data) return <p role="status">Loading demo bookings…</p>;
@@ -112,7 +112,7 @@ export function Leads({ region, overview }: { region: Region | 'All Regions'; ov
     <section className="admin-card admin-stack">
       <div className="flex flex-wrap items-center justify-between gap-2"><h2>{overview ? 'Recent Demo Bookings' : 'Demo Bookings'}</h2><button disabled={!regional.length || (!overview && !filtered.length)} onClick={() => exportLeads(overview ? regional : filtered)}>Export CSV</button></div>
       {!overview && <><Input label="Search leads" value={search} change={setSearch} /><Pills label="Lead status" options={['All', ...statuses]} value={filter} onChange={setFilter} /></>}
-      {shown.length ? <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label={overview ? 'Recent demo bookings table' : 'Demo bookings table'}><table className="w-full text-left text-sm"><thead><tr>{['Name', 'Company', 'Region', 'Source', 'Status'].map(x => <th className="p-2" key={x}>{x}</th>)}</tr></thead><tbody>{shown.map(l => <tr className="border-t" key={l.id}><td className="max-w-[220px] break-words p-2"><button className="min-w-0 break-all" onClick={() => setSelected(l.id)}>{l.name}</button><div className="admin-muted">{l.email}</div></td><td className="max-w-[220px] break-words p-2">{l.company}</td><td className="max-w-[220px] break-words p-2">{l.region}</td><td className="max-w-[220px] break-words p-2">{l.source}</td><td className="max-w-[220px] break-words p-2"><select disabled={leadStore.pending} aria-label={'Status for ' + l.name} value={l.status} onChange={e => status(l.id, e.target.value as Status)}>{statuses.map(x => <option key={x}>{x}</option>)}</select></td></tr>)}</tbody></table></div> : <p className="admin-muted">No bookings match this view.</p>}
+      {shown.length ? <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label={overview ? 'Recent demo bookings table' : 'Demo bookings table'}><table className="w-full text-left text-sm"><thead><tr>{['Name', 'Company', 'Region', 'Source', 'Status'].map(x => <th className="p-2" key={x}>{x}</th>)}</tr></thead><tbody>{shown.map(l => <tr className="border-t" key={l.id}><td className="max-w-[220px] break-words p-2"><button className="min-w-0 break-all" onClick={() => setSelected(l.id)}>{l.name}</button><div className="admin-muted">{l.email}</div></td><td className="max-w-[220px] break-words p-2">{l.company}</td><td className="max-w-[220px] break-words p-2">{l.region}</td><td className="max-w-[220px] break-words p-2">{l.source}</td><td className="max-w-[220px] break-words p-2"><select disabled={leadStore.pending} aria-label={'Status for ' + l.name} value={l.status} onChange={e => status(l.id, e.target.value as Status)}>{statuses.map(x => <option key={x}>{x}</option>)}</select></td></tr>)}</tbody></table></div> : <div className="flex flex-wrap items-center gap-2"><p className="admin-muted">No bookings match this view.</p>{(region !== 'All Regions' || (!overview && (filter !== 'All' || search.trim()))) && <button type="button" onClick={() => { setFilter('All'); setSearch(''); resetRegion(); }}>Reset filters</button>}</div>}
     </section>
     {selected && <LeadDialog key={JSON.stringify(selected)} lead={selected} close={() => setSelected(undefined)} />}
   </div>;

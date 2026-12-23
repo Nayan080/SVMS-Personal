@@ -21,7 +21,8 @@
   border-radius: 999px;
   font-size: .875rem;
   font-weight: 700;
-  background: linear-gradient(120deg, theme('colors.brand.600'), theme('colors.brand.700'));
+  background: var(--brand-orange);
+  color: #0a0a0c;
   box-shadow: 0 6px 24px #07111e55, 0 0 15px #229ed134;
   transition: transform 150ms, box-shadow 150ms;
 }

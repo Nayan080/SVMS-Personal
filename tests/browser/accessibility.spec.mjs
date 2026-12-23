@@ -45,3 +45,28 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 900 
     });
   }
 }
+
+for (const theme of ['light', 'dark']) {
+  test('FAQ question hover remains readable in ' + theme + ' mode', async ({ page }) => {
+    await page.addInitScript(value => localStorage.setItem('seguevisit-theme', value), theme);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/faq');
+    const question = page.locator('button.faq-question').first();
+    await question.hover();
+    const expected = theme === 'dark'
+      ? ['rgb(28, 26, 27)', 'rgb(247, 248, 250)']
+      : ['rgb(247, 248, 250)', 'rgb(10, 10, 12)'];
+    const colors = () => question.evaluate(button => [
+      getComputedStyle(button).backgroundColor,
+      getComputedStyle(button.querySelector('span')).color,
+    ]);
+    await expect.poll(colors).toEqual(expected);
+
+    const luminance = color => color.match(/\d+/g).map(Number)
+      .map(channel => channel / 255)
+      .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
+      .reduce((total, value, index) => total + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const [lighter, darker] = (await colors()).map(luminance).sort((a, b) => b - a);
+    expect((lighter + 0.05) / (darker + 0.05)).toBeGreaterThanOrEqual(4.5);
+  });
+}

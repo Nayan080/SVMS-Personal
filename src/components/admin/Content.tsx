@@ -46,9 +46,9 @@ export function HeroEditor() {
         })}
       </fieldset>
     </section>
-    <article className="admin-card admin-stack self-start"><h2>Live preview</h2>{hero.promo && <p className="rounded-lg bg-brand-600 p-2 text-white">{hero.message}</p>}
+    <article className="admin-card admin-stack self-start"><h2>Live preview</h2>{hero.promo && <p className="rounded-lg bg-brand-600 p-2 text-[#0a0a0c]">{hero.message}</p>}
       <h3 className="text-2xl font-bold">{hero.headline}</h3><p>{hero.subheadline}</p>
-      <div className="flex flex-wrap gap-2"><span className="rounded-full bg-brand-600 px-3 py-1 text-white">{hero.primary}</span><span className="rounded-full border px-3 py-1">{hero.secondary}</span></div>
+      <div className="flex flex-wrap gap-2"><span className="rounded-full bg-brand-600 px-3 py-1 text-[#0a0a0c]">{hero.primary}</span><span className="rounded-full border px-3 py-1">{hero.secondary}</span></div>
       {safeUrl(hero.video) && <video key={hero.video} controls preload="none" className="w-full rounded-lg" src={safeUrl(hero.video)} />}
       <p className="admin-muted">{hero.guide}</p>
     </article>

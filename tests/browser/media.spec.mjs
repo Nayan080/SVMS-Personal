@@ -58,12 +58,29 @@ test('homepage media loads at mobile and desktop widths and the walkthrough play
     const heroSource = await hero.evaluate(element => new URL(element.currentSrc).searchParams.get('url'));
     expect(heroSource).toBe((remote ? fixtureBase : '/') + 'images/hero-reception.jpg');
     await expect(video).toHaveAttribute('poster', (remote ? fixtureBase : '/') + 'images/hero-reception.jpg');
+    await expect(hero).toHaveCSS('object-fit', 'cover');
+    // CardSwap fills the remaining card space, so the image crop varies with the viewport.
+    const crop = await hero.evaluate(image => {
+      const card = image.parentElement;
+      return {
+        width: image.clientWidth,
+        height: image.clientHeight,
+        cardWidth: card.clientWidth,
+        cardHeight: card.clientHeight,
+        headerHeight: image.previousElementSibling.getBoundingClientRect().height,
+      };
+    });
+    expect(crop.width).toBe(crop.cardWidth);
+    expect(crop.height).toBeGreaterThan(0);
+    expect(Math.abs(crop.height + crop.headerHeight - crop.cardHeight)).toBeLessThanOrEqual(1);
+
     for (const element of [hero, video]) {
       const bounds = await element.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
-      expect(bounds.width / bounds.height).toBeCloseTo(element === hero ? 2 : 16 / 9, 1);
     }
+    const videoBounds = await video.boundingBox();
+    expect(videoBounds.width / videoBounds.height).toBeCloseTo(16 / 9, 1);
 
     if (remote) expect(response.headers()['content-security-policy']).toContain("media-src 'self' https://media.example.test");
     await playAndSeek(video);

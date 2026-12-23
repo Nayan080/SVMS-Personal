@@ -32,7 +32,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
             }`}
           >
             <div>
-              <span className={plan.featured ? "text-xs font-semibold uppercase tracking-wider text-[#ff8a3d]" : "text-xs font-semibold uppercase tracking-wider text-brand-700"}>
+              <span className={plan.featured ? "text-xs font-semibold uppercase tracking-wider text-[var(--brand-orange)]" : "text-xs font-semibold uppercase tracking-wider text-brand-700"}>
                 {plan.badge}
               </span>
               <h2 className="mt-4 text-xl font-bold">{plan.name}</h2>
@@ -73,7 +73,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
 
       <div className="mt-8 rounded-2xl bg-brand-50 border border-brand-200/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-[#0a0a0c]">
             <Package className="w-5 h-5" />
           </span>
           <div>
@@ -96,7 +96,7 @@ export function PricingSection({ plans = PLANS, planMatrix = PLAN_MATRIX }: {
           <h2 className="text-lg font-bold text-ink-950">Plan comparison</h2>
           <p className="mt-1 text-xs text-ink-600 sm:hidden">Scroll horizontally to compare all plans.</p>
         </div>
-        <div tabIndex={0} role="region" aria-label="Pricing plan comparison table" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
+        <div tabIndex={0} role="region" aria-label="Plan comparison table" className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600">
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-surface-100 text-ink-800">
               <tr>

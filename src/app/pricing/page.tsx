@@ -1,14 +1,10 @@
 import { AnimatedPage } from '@/components/AnimatedPage';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { getPublishedContent } from '@/lib/admin/published-content';
 import { PricingSection } from '@/components/PricingSection';
 
-export const metadata: Metadata = {
-  title: 'Pricing',
-  description:
-    'Compare the SegueVisit Free 7-Day Trial and paid plans for visitor management and staff attendance.',
-  alternates: { canonical: '/pricing' },
-};
+export const metadata = pageMetadata('/pricing', 'Pricing',
+  'Compare the SegueVisit Free 7-Day Trial and paid plans for visitor management and staff attendance.', 'pricing');
 
 export default async function PricingPage() {
   const { plans, planMatrix } = await getPublishedContent();

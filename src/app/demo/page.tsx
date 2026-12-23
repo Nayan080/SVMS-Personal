@@ -1,15 +1,11 @@
 import { AnimatedPage } from '@/components/AnimatedPage';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { LeadForm } from '@/components/LeadForm';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
-  title: 'Book a Demo',
-  description:
-    'Schedule a live walkthrough of SegueVisit for your office, campus, factory, or healthcare reception across India and Australia.',
-  alternates: { canonical: '/demo' },
-};
+export const metadata = pageMetadata('/demo', 'Book a Demo',
+  'Schedule a live walkthrough of SegueVisit for your office, campus, factory, or healthcare reception across India and Australia.', 'demo');
 
 const NEXT_STEPS = [
   { num: '01', title: 'Discovery reply', desc: 'Our team reviews your location, office count, and whether you need Visitor, Staff, or Combined workflows.' },

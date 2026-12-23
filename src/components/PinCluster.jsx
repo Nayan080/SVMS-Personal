@@ -18,7 +18,7 @@ const places = [
     id: 'cafe',
     title: 'Sunroom Coffee',
     detail: 'Café · 2 min walk',
-    color: '#ff9c6a',
+    color: 'var(--brand-orange)',
     icon: <HugeiconsIcon icon={Coffee02Icon} size={19} />
   },
   {
@@ -46,7 +46,7 @@ const places = [
     id: 'books',
     title: 'Paper Street',
     detail: 'Bookshop · 3 min walk',
-    color: '#ffcf69',
+    color: 'hsl(var(--brand-orange-200-hsl))',
     icon: <HugeiconsIcon icon={BookOpen01Icon} size={19} />
   }
 ];
@@ -327,7 +327,7 @@ function StreetMap() {
           strokeWidth="8"
           d="M39 -10l133 297M121 -30l154 322M-10 138L338 -17M-30 252l400-178M298 -10l86 192"
         />
-        <path stroke="light-dark(#ffefb5,#51504a)" strokeWidth="5" d="M39 -10l133 297M-30 252l400-178" />
+        <path stroke="light-dark(hsl(var(--brand-orange-100-hsl)),#51504a)" strokeWidth="5" d="M39 -10l133 297M-30 252l400-178" />
       </g>
       <g fill="light-dark(#777977,#858987)" fontSize="8.5" fontFamily="sans-serif" letterSpacing=".4">
         <text transform="translate(15 114) rotate(-24)">Park Lane</text>

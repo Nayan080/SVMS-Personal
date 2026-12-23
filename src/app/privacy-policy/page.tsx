@@ -1,13 +1,11 @@
 import { AnimatedPage } from '@/components/AnimatedPage';
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/site-metadata';
 import { SITE } from '@/data/site';
 
-export const metadata: Metadata = {
+export const metadata = {
+  ...pageMetadata('/privacy-policy', 'Privacy Policy',
+  'Privacy Policy for SegueVisit covering website demo inquiries, visitor check-in records, and staff attendance data.', 'privacy'),
   robots: { index: false, follow: false },
-  title: 'Privacy Policy',
-  description:
-    'Privacy Policy for SegueVisit covering website demo inquiries, visitor check-in records, and staff attendance data.',
-  alternates: { canonical: '/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {

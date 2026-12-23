@@ -33,7 +33,7 @@ export function WorkflowTabs() {
   const steps = tab === 'visitor' ? VISITOR_STEPS : STAFF_STEPS;
 
   return (
-    <section id="how-it-works" className="py-16 sm:py-24 bg-surface-50 scroll-mt-24">
+    <section id="interactive-preview" className="py-16 sm:py-24 bg-surface-50 scroll-mt-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div data-reveal="rise" className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">

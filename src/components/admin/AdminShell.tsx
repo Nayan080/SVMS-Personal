@@ -115,7 +115,7 @@ function Workspace() {
           <button className="admin-primary" disabled={!dirty || pending || recovery === 'conflict'} onClick={() => void submit('save')}>Save draft</button>
           {dirty && !pending && !recovery && <button onClick={() => void reloadLatest()}>Reload workspace</button>}
         </section> : <p className="admin-muted mb-4 text-sm">Browser workspace · Leads and edits are stored on this device. Publish updates the local preview.</p>}
-        {(page === 'overview' || page === 'bookings') && <Leads key={page} region={region} overview={page === 'overview'} />}
+        {(page === 'overview' || page === 'bookings') && <Leads key={page} region={region} resetRegion={() => setRegion('All Regions')} overview={page === 'overview'} />}
         {page === 'builder' && <Builder />}
         {page === 'hero' && <HeroEditor />}
         {page === 'lanyard' && <LanyardEditor />}

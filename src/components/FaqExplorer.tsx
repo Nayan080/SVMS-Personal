@@ -57,7 +57,7 @@ export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
             }}
             placeholder="Search questions (e.g. QR code, secret code, Excel export, Super Admin)"
             aria-label="Search frequently asked questions"
-            className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 pl-10 pr-4 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
         </div>
 
@@ -76,7 +76,7 @@ export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
                   }}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     category === c.id
-                      ? 'bg-brand-600 text-white border-brand-600'
+                      ? 'bg-brand-600 text-[#0a0a0c] border-brand-600'
                       : 'bg-surface-50 text-ink-800 border-gray-200 hover:bg-surface-100'
                   }`}
                 >
@@ -109,7 +109,7 @@ export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
                   type="button"
                   onClick={() => toggleOne(item.id)}
                   aria-expanded={open}
-                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-surface-50 transition-colors"
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left faq-question transition-colors"
                 >
                   <span className="text-sm font-semibold text-ink-950">{item.q}</span>
                   {open ? (
@@ -154,7 +154,7 @@ export function FaqExplorer({ faqs }: { faqs: FaqItem[] }) {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setCurrentPage(page)}
                   className={active
-                    ? 'min-h-10 min-w-10 rounded-full border border-brand-600 bg-brand-700 text-sm font-semibold text-white'
+                    ? 'min-h-10 min-w-10 rounded-full border border-brand-600 bg-brand-700 text-sm font-semibold text-[#0a0a0c]'
                     : paginationButton}
                 >
                   {page}

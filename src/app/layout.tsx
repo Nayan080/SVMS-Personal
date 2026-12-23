@@ -6,7 +6,7 @@ import { entrance, introBootstrap } from '@/components/animation/entranceConfig'
 import '@/components/animation/entrance.css';
 import { SiteChrome, SiteEffects } from '@/components/SiteChrome';
 import { Footer } from '@/components/Footer';
-import { socialImage } from '@/lib/site-metadata';
+import { pageMetadata } from '@/lib/site-metadata';
 import { SITE, SITE_URL } from '@/data/site';
 import { getIndexingConfig } from '@/lib/indexing.mjs';
 
@@ -18,28 +18,14 @@ const inter = Inter({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { seo } = await getPublishedContent();
+  const { seo, heroImages } = await getPublishedContent();
   return {
+    ...pageMetadata('/', seo.title, seo.description, 'home', heroImages.reception),
     robots: getIndexingConfig().indexable ? undefined : { index: false, follow: false },
     metadataBase: new URL(SITE_URL),
     title: {
       default: seo.title,
       template: `%s | ${SITE.name}`,
-    },
-    description: seo.description,
-    alternates: { canonical: '/' },
-    openGraph: {
-      type: 'website',
-      siteName: SITE.name,
-      url: SITE_URL,
-      title: seo.title,
-      description: seo.description,
-      images: [socialImage],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: seo.title,
-      description: seo.description,
     },
   };
 }

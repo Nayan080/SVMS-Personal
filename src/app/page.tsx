@@ -6,6 +6,7 @@ import { HeroCardImage, HeroCardImagesProvider } from '@/components/HeroCardImag
 import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
+import { SegueEcosystemRadar } from '@/components/SegueEcosystemRadar';
 import LogoLoop from '@/components/LogoLoop';
 import { VisitorBadgeLanyard } from '@/components/VisitorBadgeLanyard';
 import type { CSSProperties } from 'react';
@@ -254,6 +255,7 @@ export default async function HomePage() {
   );
   const fixedSections = (
     <>
+      <SegueEcosystemRadar />
       {/* Interactive Simulator */}
       <KioskSimulator />
 
@@ -600,7 +602,7 @@ export default async function HomePage() {
   const surfaces = {
     White: 'bg-white text-ink-800', 'Soft Grey': 'bg-surface-100 text-ink-800',
     'Soft Blue': 'bg-trust-50 text-ink-800', 'Charcoal Dark': 'bg-[#121215] text-white',
-    'Segue Orange': 'bg-[#9a3412] text-white',
+    'Segue Orange': 'bg-brand-700 text-[#0a0a0c]',
   };
 
   return (
