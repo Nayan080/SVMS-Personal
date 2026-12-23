@@ -33,7 +33,7 @@
   display: block;
   pointer-events: none;
   visibility: hidden;
-  mask-image: radial-gradient(ellipse 77% 83% at 50% 44%, #000 48%, transparent 88%), linear-gradient(transparent, #000 14% 64%, transparent 96%);
+  mask-image: radial-gradient(ellipse 65% 83% at 50% 44%, #000 48%, transparent 88%), linear-gradient(transparent, #000 14% 64%, transparent 96%);
   mask-composite: intersect;
 }
 
@@ -76,10 +76,17 @@
 
 .eco-radar__orbit {
   display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: start;
+  column-gap: clamp(1.25rem, calc(25vw - 14rem), 8rem);
+  margin: 1.65rem auto 1.4rem;
+}
+
+.eco-radar__live {
+  display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem;
-  max-width: 45rem;
-  margin: 1.65rem auto 2.8rem;
+  padding-bottom: 22px;
 }
 
 .eco-radar__node {
@@ -103,8 +110,8 @@
   transition: transform 180ms ease;
 }
 
-.eco-radar__node:nth-child(odd) { --eco-arc: 22px; }
-.eco-radar__node:nth-child(3) { --eco-arc: -4px; }
+.eco-radar__live .eco-radar__node:nth-child(odd) { --eco-arc: 22px; }
+.eco-radar__live .eco-radar__node:nth-child(3) { --eco-arc: -4px; }
 
 .eco-radar__node-label {
   display: grid;
@@ -165,11 +172,11 @@
   color: color-mix(in srgb, var(--eco-node-color) 57%, var(--color-text-primary));
 }
 
-.eco-radar__node:first-child[aria-pressed='true'] strong {
+.eco-radar__node[data-product='VMS'][aria-pressed='true'] strong {
   color: var(--brand-orange-text, #984001);
 }
 
-[data-theme='dark'] .eco-radar__node:first-child[aria-pressed='true'] strong {
+[data-theme='dark'] .eco-radar__node[data-product='VMS'][aria-pressed='true'] strong {
   color: var(--brand-orange, #fc6a02);
 }
 
@@ -294,6 +301,74 @@
   line-height: 1.45;
 }
 
+/* Translate the live nodes along their arc, but reserve space for the satellites. */
+.eco-radar__satellite {
+  --eco-arc: 0px;
+  --eco-scale: 0.92;
+  --eco-satellite-fill: #fff4db;
+  --eco-satellite-ink: #633005;
+  --eco-satellite-pill: #fce9bb;
+  width: 144px;
+  margin-top: 94px;
+  opacity: 0.78;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+[data-theme='dark'] .eco-radar__satellite {
+  --eco-satellite-fill: #342817;
+  --eco-satellite-ink: #ffda86;
+  --eco-satellite-pill: #4b361a;
+}
+
+.eco-radar__satellite .eco-circle {
+  --eco-disc-base: var(--eco-satellite-fill);
+  color: var(--eco-satellite-ink);
+  border-style: dashed;
+  border-color: var(--eco-node-color);
+}
+
+.eco-radar__satellite .eco-radar__node-label { padding-inline: 8px; }
+
+.eco-radar__satellite .eco-radar__node-label > span {
+  color: var(--color-text-secondary);
+}
+
+.eco-radar__satellite .eco-radar__node-label > .eco-radar__coming-soon {
+  margin-top: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--eco-satellite-pill);
+  color: var(--eco-satellite-ink);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.eco-radar__satellite:is([aria-pressed='true'], :focus-visible) {
+  --eco-scale: 0.96;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .eco-radar__satellite:hover {
+    --eco-lift: -4px;
+    --eco-scale: 0.96;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .eco-radar__satellite { width: 116px; margin-top: 64px; }
+}
+
+@media (max-width: 767px) {
+  .eco-radar__orbit { grid-template-columns: minmax(0, 1fr); row-gap: 0.7rem; }
+  .eco-radar__live { padding-bottom: 0; }
+  .eco-radar__satellite { width: 144px; margin-top: 0; }
+  .eco-radar__satellite:last-child { justify-self: end; }
+}
+
 @media (max-width: 959px) {
   .eco-radar .eco-radar__node { --eco-arc: 0px; }
   .eco-radar__orbit { margin: 1.45rem auto 1.4rem; }
@@ -301,13 +376,13 @@
 }
 
 @media (max-width: 550px) {
-  .eco-radar__orbit {
+  .eco-radar__live {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.55rem 0.4rem;
   }
 
-  .eco-radar__node { grid-column: span 2; }
-  .eco-radar__node:nth-child(4) { grid-column: 2 / span 2; }
+  .eco-radar__live .eco-radar__node { grid-column: span 2; }
+  .eco-radar__live .eco-radar__node:nth-child(4) { grid-column: 2 / span 2; }
   .eco-circle { width: 42px; }
 }
 
@@ -315,6 +390,8 @@
   --eco-lift: 0px;
   --eco-scale: 1;
 }
+
+[data-motion='reduce'] .eco-radar__satellite { --eco-scale: 0.92; }
 
 [data-motion='reduce'] :is(.eco-radar__node, .eco-circle) {
   transition: none;
@@ -325,6 +402,8 @@
     --eco-lift: 0px;
     --eco-scale: 1;
   }
+
+  .eco-radar .eco-radar__satellite { --eco-scale: 0.92; }
 
   .eco-radar__node,
   .eco-circle { transition: none; }

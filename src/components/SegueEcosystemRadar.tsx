@@ -1,17 +1,24 @@
 'use client';
 
-import { Clock3, IdCard, UsersRound } from 'lucide-react';
+import { Clock3, IdCard, ShieldCheck, UserRoundCog, UsersRound } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import './SegueEcosystemRadar.css';
 
-const products = [
+const liveProducts = [
   { name: 'VMS', label: 'Visitor Passes', color: '#FC6A02', Icon: IdCard },
   { name: 'SMS', label: 'Staff Muster', color: '#0284c7', Icon: Clock3 },
   { name: 'HRMS', label: 'People Ops', color: '#059669', Icon: UsersRound },
   { name: 'PTMS', label: 'SProjects', color: '#4f46e5', logo: '/brand/sprojects-logo.svg' },
   { name: 'Transcriber', label: 'Meeting AI', color: '#7c3aed', logo: '/brand/transcriber-logo.png' },
 ] as const;
+
+const satelliteProducts = [
+  { name: 'AMS', label: 'Account Management System', color: '#f59e0b', Icon: UserRoundCog },
+  { name: 'ADMS', label: 'Admin Management System', color: '#f59e0b', Icon: ShieldCheck },
+] as const;
+
+type Product = (typeof liveProducts)[number] | (typeof satelliteProducts)[number];
 
 const telemetry = [
   { label: 'VMS · Lobby Perimeter', description: 'Visitor check-in, QR passes & instant host approvals.', status: 'Live' },
@@ -409,31 +416,42 @@ function RadarCanvas({ color }: { color: string }) {
 }
 
 export function SegueEcosystemRadar() {
-  const [active, setActive] = useState(2);
+  const [active, setActive] = useState<Product>(liveProducts[2]);
+
+  function orbitNode(product: Product) {
+    const isSatellite = product.name === 'AMS' || product.name === 'ADMS';
+    const color = product.name === 'VMS' ? 'var(--brand-orange, #FC6A02)' : product.color;
+    const logoStyle = product.name === 'PTMS' ? ' eco-circle--logo-light' :
+      product.name === 'Transcriber' ? ' eco-circle--logo-dark' : '';
+    return (
+      <button key={product.name} type="button" className={`eco-radar__node${isSatellite ? ' eco-radar__satellite' : ''}`}
+        data-product={product.name} aria-pressed={active.name === product.name}
+        style={{ '--eco-node-color': color } as CSSProperties} onClick={() => setActive(product)}>
+        <span className={`eco-circle${logoStyle}`}>
+          {'Icon' in product
+            ? <product.Icon aria-hidden="true" size={20} strokeWidth={1.65} />
+            : <Image src={product.logo} alt="" width={72} height={42} unoptimized />}
+        </span>
+        <span className="eco-radar__node-label">
+          <strong>{product.name}</strong>
+          <span>{product.label}</span>
+          {isSatellite && <span className="eco-radar__coming-soon">Coming Soon</span>}
+        </span>
+      </button>
+    );
+  }
   return (
     <section id="how-it-works" className="eco-radar" aria-labelledby="segue-ecosystem-title">
-      <RadarCanvas color={products[active].color} />
+      <RadarCanvas color={active.color} />
       <div className="eco-radar__content">
         <header className="eco-radar__header">
           <h2 id="segue-ecosystem-title">Segue Ecosystem</h2>
           <p className="eco-radar__subtitle">Connected visitor, workforce, project, and meeting tools built on one SegueIT platform.</p>
         </header>
         <div className="eco-radar__orbit" role="group" aria-label="Segue Ecosystem Products">
-          {products.map((product, index) => (
-            <button key={product.name} type="button" className="eco-radar__node" aria-pressed={active === index}
-              style={{ '--eco-node-color': index === 0 ? 'var(--brand-orange, #FC6A02)' : product.color, '--eco-node-ink': index === 0 ? 'var(--brand-orange, #FC6A02)' : undefined } as CSSProperties}
-              onClick={() => setActive(index)}>
-              <span className={`eco-circle${index === 3 ? ' eco-circle--logo-light' : index === 4 ? ' eco-circle--logo-dark' : ''}`}>
-                {'Icon' in product
-                  ? <product.Icon aria-hidden="true" size={20} strokeWidth={1.65} />
-                  : <Image src={product.logo} alt="" width={72} height={42} unoptimized />}
-              </span>
-              <span className="eco-radar__node-label">
-                <strong>{product.name}</strong>
-                <span>{product.label}</span>
-              </span>
-            </button>
-          ))}
+          {orbitNode(satelliteProducts[0])}
+          <div className="eco-radar__live">{liveProducts.map(orbitNode)}</div>
+          {orbitNode(satelliteProducts[1])}
         </div>
         <ul className="eco-radar__telemetry">
           {telemetry.map(item => (
