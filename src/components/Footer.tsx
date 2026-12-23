@@ -10,7 +10,7 @@ export function Footer({ email = SITE.email }: { email?: string }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-block focus:outline-none">
+            <Link href="/" className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
               <Logo />
             </Link>
             <p className="text-sm text-ink-600 leading-relaxed max-w-sm">

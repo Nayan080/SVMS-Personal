@@ -171,7 +171,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             type="text"
             required
             placeholder="Enter your full name"
-            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
           {fieldMessage('fullName')}
         </div>
@@ -186,7 +186,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             type="email"
             required
             placeholder="name@company.com"
-            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
           {fieldMessage('workEmail')}
         </div>
@@ -203,7 +203,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             {...fieldAttributes('phone')}
             type="tel"
             placeholder="+91 / +61 phone number"
-            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
           {fieldMessage('phone')}
         </div>
@@ -217,7 +217,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             {...fieldAttributes('companyName')}
             type="text"
             placeholder="Your organization"
-            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
           {fieldMessage('companyName')}
         </div>
@@ -237,7 +237,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
             max={10000}
             step={1}
             placeholder="e.g. 2"
-            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+            className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           />
           {fieldMessage('totalOffices')}
         </div>
@@ -253,7 +253,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
               {...fieldAttributes('address')}
               type="text"
               placeholder="City, state, country"
-              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             />
             {fieldMessage('address')}
           </div>
@@ -268,7 +268,7 @@ export function LeadForm({ variant, initialPlan = '' }: LeadFormProps) {
               rows={3}
               defaultValue={initialPlan ? `Interested in the ${initialPlan}.` : ''}
               placeholder="Tell us about your reception or attendance requirements"
-              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
             />
             {fieldMessage('message')}
           </div>

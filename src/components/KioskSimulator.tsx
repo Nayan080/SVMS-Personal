@@ -453,7 +453,7 @@ export function KioskSimulator() {
                       type="button"
                       onClick={() => setVisitorTab('checkin')}
                       className={`min-h-10 sm:min-h-0 rounded-full px-3 py-1 font-semibold transition-colors ${
-                        visitorTab === 'checkin' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
+                        visitorTab === 'checkin' ? 'bg-brand-600 text-[#0a0a0c]' : 'text-gray-300 hover:text-white'
                       }`}
                     >
                       Check-In
@@ -462,7 +462,7 @@ export function KioskSimulator() {
                       type="button"
                       onClick={() => setVisitorTab('status')}
                       className={`min-h-10 sm:min-h-0 rounded-full px-3 py-1 font-semibold transition-colors ${
-                        visitorTab === 'status' ? 'bg-brand-600 text-white' : 'text-gray-300 hover:text-white'
+                        visitorTab === 'status' ? 'bg-brand-600 text-[#0a0a0c]' : 'text-gray-300 hover:text-white'
                       }`}
                     >
                       Status / Exit
@@ -494,7 +494,7 @@ export function KioskSimulator() {
                           value={visitorName}
                           onChange={(e) => setVisitorName(e.target.value)}
                           placeholder="Visitor full name"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         />
                       </div>
                       <div>
@@ -507,7 +507,7 @@ export function KioskSimulator() {
                           value={visitorEmail}
                           onChange={(e) => setVisitorEmail(e.target.value)}
                           placeholder="visitor@company.com"
-                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         />
                       </div>
                     </div>
@@ -522,7 +522,7 @@ export function KioskSimulator() {
                         value={visitorOrg}
                         onChange={(e) => setVisitorOrg(e.target.value)}
                         placeholder="Company or institution"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                       />
                     </div>
 
@@ -535,7 +535,7 @@ export function KioskSimulator() {
                           id="sim-v-reason"
                           value={visitReason}
                           onChange={(e) => setVisitReason(e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         >
                           {VISIT_REASONS.map((r) => (
                             <option key={r} value={r}>
@@ -552,7 +552,7 @@ export function KioskSimulator() {
                           id="sim-v-host"
                           value={visitHost}
                           onChange={(e) => setVisitHost(e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                          className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                         >
                           {DEMO_HOSTS.map((h) => (
                             <option key={h} value={h}>
@@ -592,7 +592,7 @@ export function KioskSimulator() {
 
                     <button
                       type="submit"
-                      className="w-full min-h-10 sm:min-h-0 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition-colors shadow-sm"
+                      className="w-full min-h-10 sm:min-h-0 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-[#0a0a0c] hover:bg-brand-700 transition-colors shadow-sm"
                     >
                       Submit Check-In &amp; Notify Host
                     </button>
@@ -608,7 +608,7 @@ export function KioskSimulator() {
                         onChange={(e) => setLookupQuery(e.target.value)}
                         placeholder="Enter pass code (e.g. SV-1001), name, or email"
                         aria-label="Lookup visitor pass"
-                        className="w-full rounded-xl border border-gray-200 pl-9 pr-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+                        className="w-full rounded-xl border border-gray-200 pl-9 pr-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                       />
                     </div>
 
@@ -768,7 +768,7 @@ export function KioskSimulator() {
                                   setNoteDrafts((prev) => ({ ...prev, [v.id]: e.target.value }))
                                 }
                                 placeholder="e.g. Please escort to Conference Room B"
-                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-xs focus:border-brand-500 focus:outline-none"
+                                className="w-full rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                               />
                             </div>
                             <div className="flex items-center gap-2">
@@ -860,7 +860,7 @@ export function KioskSimulator() {
                         value={staffIdentifier}
                         onChange={(e) => setStaffIdentifier(e.target.value)}
                         placeholder="e.g. EMP-1042 or staff@company.com"
-                        className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-trust-500 focus:outline-none"
+                        className="flex-1 rounded-xl border border-gray-200 px-3 py-2 text-base sm:text-sm focus:border-trust-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                       />
                       <button
                         type="button"
@@ -943,7 +943,7 @@ export function KioskSimulator() {
                               type="time"
                               value={lateTime}
                               onChange={(e) => setLateTime(e.target.value)}
-                              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                             />
                           </div>
                           <div className="sm:col-span-2">
@@ -959,13 +959,13 @@ export function KioskSimulator() {
                               value={lateReason}
                               onChange={(e) => setLateReason(e.target.value)}
                               placeholder="e.g. Off-site client visit"
-                              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs"
+                              className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-base sm:text-sm focus:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
                             />
                           </div>
                         </div>
                         <button
                           type="submit"
-                          className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                          className="rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-[#0a0a0c] hover:bg-brand-700"
                         >
                           Submit Late Punch-Out
                         </button>
@@ -1069,7 +1069,7 @@ export function KioskSimulator() {
                       text: `Simulated print job queued for ${badgeVisit.passCode} (Brother QL-810W over LAN IP).`,
                     })
                   }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-white hover:bg-brand-700"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-[#0a0a0c] hover:bg-brand-700"
                 >
                   <Printer className="w-4 h-4" /> Print Badge
                 </button>

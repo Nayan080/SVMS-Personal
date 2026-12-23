@@ -1,10 +1,11 @@
 'use client';
 
-import { type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ProductsFolder } from './ProductsFolder';
 import { Logo } from './Logo';
 import { SITE } from '@/data/site';
 
@@ -133,8 +134,9 @@ export function Header() {
           {NAV_ITEMS.map((item) => {
             const active = item.match !== '' && pathname === item.match;
             return (
+              <Fragment key={item.label}>
+              {item.label === 'Reviews' && <ProductsFolder />}
               <Link
-                key={item.label}
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`text-sm whitespace-nowrap segue-nav-link ${
@@ -143,6 +145,7 @@ export function Header() {
               >
                 {item.label}
               </Link>
+              </Fragment>
             );
           })}
         </nav>
@@ -208,6 +211,7 @@ export function Header() {
               {themeToggle}
             </div>
           </div>
+          <div className="products-folder-mobile"><ProductsFolder mobile /></div>
         </nav>
       )}
     </header>

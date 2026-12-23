@@ -7,7 +7,7 @@ import { useAdmin } from './Store';
 import { Check, Dialog, Field, Input, Lines, Pills } from './UI';
 import { imageFileName, readImage, safeUrl } from './storage';
 
-const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': '#9a3412' };
+const fills = { White: '#ffffff', 'Soft Grey': '#f3f3f4', 'Soft Blue': '#dce8ff', 'Charcoal Dark': '#0a0a0c', 'Segue Orange': 'var(--brand-orange)' };
 
 function matchesSection(section: Section, values: Partial<Section>) {
   return (Object.keys(values) as (keyof Section)[]).every(key => section[key] === values[key]);
@@ -109,10 +109,10 @@ export function Builder() {
           {canvas.filter(item => item.visible).map(item => {
             const assets = published && workspace?.published ? workspace.published.assets : state.assets;
             const asset = assets.find(a => a.id === item.assetId);
-            const dark = item.background === 'Charcoal Dark' || item.background === 'Segue Orange';
+            const dark = item.background === 'Charcoal Dark';
             return <article key={item.id} onClick={() => { if (!published) select(item.id); }}
               style={{ background: fills[item.background], color: dark ? '#f7f8fa' : '#2a2829', padding: item.padding + 'px 16px', textAlign: item.align === 'Center' ? 'center' : 'left' }}
-              className={!published && selected === item.id ? 'outline outline-2 -outline-offset-2 outline-orange-500' : ''}>
+              className={!published && selected === item.id ? 'outline outline-2 -outline-offset-2 outline-brand-500' : ''}>
               {!published && <button className="admin-canvas-select" type="button" onClick={() => select(item.id)}>Select {item.name}</button>}
               {item.badge && <p className="text-xs font-bold uppercase">{item.badge}</p>}
               {published ? <h3 className="break-words text-xl font-bold">{item.heading}</h3>
@@ -126,7 +126,7 @@ export function Builder() {
                   if (body !== item.body) patch(item.id, { body });
                 }}>{item.body}</div>}
               {asset && safeUrl(asset.url) && <Image unoptimized width={320} height={160} src={safeUrl(asset.url)} alt={asset.alt} className="my-3 h-auto max-h-40 w-auto max-w-full rounded-lg object-contain" />}
-              {item.cta && <span className="inline-block rounded-full bg-brand-600 px-3 py-1 font-semibold text-white">{item.cta}</span>}
+              {item.cta && <span className="inline-block rounded-full bg-brand-600 px-3 py-1 font-semibold text-[#0a0a0c]">{item.cta}</span>}
             </article>;
           })}
           {!canvas.some(item => item.visible) && <p className="admin-muted p-4">No visible sections.</p>}

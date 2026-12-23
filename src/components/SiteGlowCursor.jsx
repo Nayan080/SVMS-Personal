@@ -24,7 +24,7 @@ export function SiteGlowCursor() {
     <GlowCursor
       aria-hidden="true"
       className="site-glow-cursor"
-      color="#fc6a02"
+      color={getComputedStyle(document.documentElement).getPropertyValue('--brand-orange').trim()}
       secondaryColor="#1a6aff"
       intensity={0.7}
       quality="low"

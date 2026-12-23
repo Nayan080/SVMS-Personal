@@ -4,7 +4,6 @@ import { useSyncExternalStore } from 'react';
 import Particles from './Particles';
 
 const motionQuery = '(prefers-reduced-motion: no-preference)';
-const dayColors = ['#fc6a02', '#1a6aff', '#5e97ff'];
 const nightColors = ['#ffffff'];
 
 function subscribeToMotionPreference(onChange) {
@@ -36,7 +35,7 @@ export function SiteParticles() {
   return (
     <div className="site-particles" aria-hidden="true">
       <Particles
-        particleColors={theme === 'dark' ? nightColors : dayColors}
+        particleColors={theme === 'dark' ? nightColors : [getComputedStyle(document.documentElement).getPropertyValue('--brand-orange').trim(), '#1a6aff', '#5e97ff']}
         particleCount={200}
         particleSpread={10}
         speed={0.1}
