@@ -14,12 +14,12 @@ const config: Config = {
       },
       colors: {
         brand: {
-          50: '#fff4ec',
-          100: '#ffe5d1',
-          200: '#fdc095',
-          500: '#fc6a02',
-          600: '#c94001',
-          700: '#9a3412',
+          50: 'hsl(var(--brand-orange-50-hsl) / <alpha-value>)',
+          100: 'hsl(var(--brand-orange-100-hsl) / <alpha-value>)',
+          200: 'hsl(var(--brand-orange-200-hsl) / <alpha-value>)',
+          500: 'hsl(var(--brand-orange-hsl) / <alpha-value>)',
+          600: 'hsl(var(--brand-orange-hsl) / <alpha-value>)',
+          700: 'hsl(var(--brand-orange-hsl) / <alpha-value>)',
         },
         trust: {
           50: '#eef4ff',
