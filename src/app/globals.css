@@ -11,7 +11,7 @@
   --brand-orange-soft: hsl(var(--brand-orange-hsl) / .10);
 
   --admin-action: theme('colors.brand.600');
-  --admin-accent: theme('colors.brand.700');
+  --admin-accent: var(--color-text-primary);
   --admin-tint: theme('colors.brand.50');
   --admin-orange: theme('colors.brand.500');
   --admin-blue: theme('colors.trust.500');
