@@ -18,6 +18,18 @@ function BadgeScene({ front, back, strapColor }) {
   const position = useRef(null);
   const offset = useRef(0);
   const [enabled, setEnabled] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+
+  useEffect(() => {
+    const hero = document.getElementById('home-hero-title')?.closest('section');
+    if (!hero || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) drag.current = null;
+      setHeroVisible(entry.isIntersecting);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   const rail = useCallback(() => {
     const bounds = document.querySelector('[data-lanyard-rail]')?.getBoundingClientRect();
@@ -117,7 +129,7 @@ function BadgeScene({ front, back, strapColor }) {
   }, []);
 
   return (
-    <div ref={scene} className="lanyard-anchor">
+    <div ref={scene} className="lanyard-anchor" hidden={!heroVisible}>
       <div className="lanyard-scale [&:has(canvas:not([hidden]))_.lanyard-fallback]:opacity-0">
         <button
           type="button"
@@ -148,7 +160,7 @@ function BadgeScene({ front, back, strapColor }) {
           <Image unoptimized src={front.url} width={200} height={142} alt={front.alt}
             className="h-auto w-[48%] rotate-6 rounded-md shadow-lg" />
         </div>
-        {enabled && (
+        {enabled && heroVisible && (
           <div className="pointer-events-none absolute -inset-x-28 -bottom-24 top-0" aria-hidden="true">
             <Lanyard frontImage={front.url} backImage={back.url} orientation="landscape" size={0.32}
               strapLength={0.43} strapColor={strapColor} finish="matte"
