@@ -8,6 +8,14 @@ import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { ProductsFolder } from './ProductsFolder';
 import { Logo } from './Logo';
 import { SITE } from '@/data/site';
+import { VisitorBadgeLanyard } from './VisitorBadgeLanyard';
+
+export type HeaderLanyardConfig = {
+  visible: boolean;
+  strapColor: string;
+  front: { url: string; alt: string };
+  back: { url: string; alt: string };
+};
 
 const NAV_ITEMS = [
   { label: 'How It Works', href: '/#how-it-works', match: '' },
@@ -27,7 +35,7 @@ function subscribeToTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-export function Header() {
+export function Header({ lanyardConfig }: { lanyardConfig?: HeaderLanyardConfig }) {
   const [open, setOpen] = useState(false);
   const isDark = useSyncExternalStore(subscribeToTheme, readTheme, () => false);
   const pathname = usePathname();
@@ -121,7 +129,7 @@ export function Header() {
 
   return (
     <header id="site-header" className="fixed top-0 inset-x-0 z-40 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
-      <div data-lanyard-rail className="pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-3 sm:px-5 flex items-center justify-between gap-2">
+      <div data-lanyard-rail className="relative pointer-events-auto mx-auto max-w-[1360px] h-16 rounded-full segue-nav-pill px-3 sm:px-5 flex items-center justify-between gap-2">
         <Link
           href="/"
           onClick={() => setOpen(false)}
@@ -183,6 +191,7 @@ export function Header() {
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
+        {pathname === '/' && lanyardConfig && <VisitorBadgeLanyard config={lanyardConfig} />}
       </div>
 
       {open && (

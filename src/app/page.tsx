@@ -8,7 +8,6 @@ import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import { SegueEcosystemRadar } from '@/components/SegueEcosystemRadar';
 import LogoLoop from '@/components/LogoLoop';
-import { VisitorBadgeLanyard } from '@/components/VisitorBadgeLanyard';
 import type { CSSProperties } from 'react';
 import { MediaImage } from '@/components/MediaImage';
 import { WalkthroughVideo } from '@/components/WalkthroughVideo';
@@ -201,7 +200,6 @@ export default async function HomePage() {
                 </Card>
               </CardSwap>
             </HeroCardImagesProvider>
-          <VisitorBadgeLanyard config={published.lanyard} />
           </div>
         </div>
 

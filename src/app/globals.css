@@ -891,6 +891,12 @@ html[data-motion='reduce'].motion-ready [data-reveal],
   padding-top: clamp(7rem, 10vw, 10rem);
 }
 
+@media (max-width: 639px) {
+  .home-hero {
+    padding-top: 12.5rem;
+  }
+}
+
 .home-hero-grid {
   display: grid;
   align-items: center;
