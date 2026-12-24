@@ -1,14 +1,15 @@
 'use client';
 
-import { ArrowUpRight, Mic } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import FolderFloat from './FolderFloat';
 
-function ProductCard({ title, url, badge, icon, heading, description, children, features, action }: {
+function ProductCard({ title, url, badge, logo, heading, description, children, features, action }: {
   title: string;
   url: string;
   badge: string;
-  icon: ReactNode;
+  logo: string;
   heading: string;
   description: string;
   children: ReactNode;
@@ -17,7 +18,7 @@ function ProductCard({ title, url, badge, icon, heading, description, children, 
 }) {
   return <article className="product-preview">
     <header className="product-preview__header">
-      <span className="product-preview__icon" aria-hidden="true">{icon}</span>
+      <span className="product-preview__icon" aria-hidden="true"><Image src={logo} alt="" width={25} height={25} unoptimized /></span>
       <div className="min-w-0">
         <p className="product-preview__name">{title}</p>
         <p className="product-preview__host">{new URL(url).hostname}</p>
@@ -40,7 +41,7 @@ const products = [
   {
     label: 'SegueIT Projects (PTMS)',
     value: 'ptms',
-    content: <ProductCard title="SegueIT Projects" url="https://projects.segueit.com/" badge="PTMS" icon="SP"
+    content: <ProductCard title="SegueIT Projects" url="https://projects.segueit.com/" badge="PTMS" logo="/brand/sprojects-logo.svg"
       heading="Plan, track & deliver every project with confidence."
       description="Gantt charts, boards, tables, calendars, timesheets & daily check-ins in one workspace."
       features={['81 AI Tools · MCP', 'Gantt & OKRs']} action="Open Projects">
@@ -55,7 +56,7 @@ const products = [
   {
     label: 'SegueIT Transcriber',
     value: 'transcriber',
-    content: <ProductCard title="SegueIT Transcriber" url="https://transcriber.segueit.com/" badge="● Ready" icon={<Mic size={16} />}
+    content: <ProductCard title="SegueIT Transcriber" url="https://transcriber.segueit.com/" badge="● Ready" logo="/brand/transcriber-logo.png"
       heading="Meeting transcripts in minutes, not hours."
       description="Every speaker named, a summary, decisions, and each action item with its owner."
       features={['Free for up to 3', 'No bot in calls']} action="Open Transcriber">

@@ -3,6 +3,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  pointer-events: none;
 }
 
 .lanyard-canvas {
@@ -20,3 +21,47 @@
 }
 
 .lanyard [hidden] { display: none; }
+
+.lanyard-anchor {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 2rem;
+  z-index: 30;
+  pointer-events: none;
+  transform-origin: top right;
+}
+
+.lanyard-scale {
+  position: relative;
+  width: 330px;
+  height: 308px;
+  transform-origin: top right;
+  transform: scale(1);
+}
+
+@media (max-width: 1279px) {
+  .lanyard-anchor {
+    right: 1rem;
+  }
+  .lanyard-scale {
+    transform: scale(0.9);
+  }
+}
+
+@media (max-width: 1023px) {
+  .lanyard-anchor {
+    right: 24px;
+  }
+  .lanyard-scale {
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 767px) {
+  .lanyard-anchor {
+    right: 12px;
+  }
+  .lanyard-scale {
+    transform: scale(0.52);
+  }
+}

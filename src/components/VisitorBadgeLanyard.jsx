@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { introAttribute } from './animation/entranceConfig';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import './Lanyard.css';
 
 const Lanyard = dynamic(() => import('./Lanyard'), { ssr: false });
 
@@ -31,22 +32,12 @@ function BadgeScene({ front, back, strapColor }) {
   const align = useCallback(() => {
     const bounds = rail();
     const item = scene.current;
-    const navbar = document.querySelector('[data-lanyard-rail]');
-    if (!bounds || !item || !navbar) return;
+    if (!bounds || !item) return;
     if (position.current !== null) {
       const baseCenter = bounds.center - offset.current;
       offset.current = bounds.left + position.current * bounds.width - baseCenter;
     }
-    // Keep the clasp on the navbar's bottom edge in the two-column hero.
-    // On stacked layouts the badge belongs to the console, below the hero copy.
-    let layoutTop = 0;
-    for (let node = item; node instanceof HTMLElement; node = node.offsetParent) {
-      layoutTop += node.offsetTop;
-    }
-    const y = window.matchMedia('(min-width: 1024px)').matches
-      ? navbar.getBoundingClientRect().bottom - layoutTop
-      : 0;
-    item.style.transform = `translate(${offset.current}px, ${y}px)`;
+    item.style.transform = `translate3d(${offset.current}px, 0, 0)`;
   }, [rail]);
 
   const moveTo = useCallback(next => {
@@ -68,7 +59,6 @@ function BadgeScene({ front, back, strapColor }) {
     if (scene.current) observer?.observe(scene.current);
     const nav = document.querySelector('[data-lanyard-rail]');
     if (nav) observer?.observe(nav);
-    if (scene.current?.offsetParent) observer?.observe(scene.current.offsetParent);
     align();
     window.addEventListener('resize', align);
     window.addEventListener('pointermove', move);
@@ -127,47 +117,46 @@ function BadgeScene({ front, back, strapColor }) {
   }, []);
 
   return (
-    <div
-      ref={scene}
-      className="pointer-events-none absolute right-1 top-1 z-30 h-[160px] w-[174px] sm:right-3 sm:h-[216px] sm:w-[240px] lg:-top-12 lg:right-3 lg:h-[270px] lg:w-[290px] xl:-top-16 xl:right-8 xl:h-[308px] xl:w-[330px] [&:has(canvas:not([hidden]))_.lanyard-fallback]:opacity-0"
-    >
-      <button
-        type="button"
-        aria-label="Move lanyard horizontally. Drag the clasp or use the left and right arrow keys."
-        title="Drag to move lanyard"
-        className="pointer-events-auto absolute left-1/2 top-0 z-10 grid h-10 w-14 -translate-x-1/2 touch-none cursor-grab items-start justify-items-center rounded active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
-        onPointerDown={event => {
-          if (drag.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
-          const bounds = rail();
-          if (!bounds) return;
-          drag.current = { id: event.pointerId, grabOffset: event.clientX - bounds.center };
-        }}
-        onKeyDown={event => {
-          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-          const bounds = rail();
-          if (!bounds) return;
-          event.preventDefault();
-          const current = (bounds.center - bounds.left) / bounds.width;
-          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
-            current + (event.key === 'ArrowLeft' ? -24 : 24) / bounds.width;
-          moveTo(next);
-        }}
-      >
-        <span aria-hidden="true" className="h-2.5 w-7 rounded-b-md bg-ink-600 shadow-sm sm:w-9" />
-      </button>
-      <div className="lanyard-fallback absolute inset-x-0 top-0 flex flex-col items-center">
-        <span className="h-11 w-1.5 rounded-b sm:h-14 lg:h-20 xl:h-24" style={{ backgroundColor: strapColor }} aria-hidden="true" />
-        <Image unoptimized src={front.url} width={200} height={142} alt={front.alt}
-          className="h-auto w-[48%] rotate-6 rounded-md shadow-lg" />
-      </div>
-      {enabled && (
-        <div className="pointer-events-none absolute -inset-x-10 -bottom-20 top-0 sm:-inset-x-20 lg:-inset-x-28 lg:-bottom-24" aria-hidden="true">
-          <Lanyard frontImage={front.url} backImage={back.url} orientation="landscape" size={0.32}
-            strapLength={0.43} strapColor={strapColor} finish="matte"
-            strapText="S PROJECTS • COMING SOON • SEGUEIT"
-            gravity={0.78} damping={0.24} elasticity={0.64} breeze={0.22} />
+    <div ref={scene} className="lanyard-anchor">
+      <div className="lanyard-scale [&:has(canvas:not([hidden]))_.lanyard-fallback]:opacity-0">
+        <button
+          type="button"
+          aria-label="Move lanyard horizontally. Drag the clasp or use the left and right arrow keys."
+          title="Drag to move lanyard"
+          className="pointer-events-auto absolute left-1/2 top-0 z-10 grid h-10 w-14 -translate-x-1/2 touch-none cursor-grab items-start justify-items-center rounded active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500"
+          onPointerDown={event => {
+            if (drag.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
+            const bounds = rail();
+            if (!bounds) return;
+            drag.current = { id: event.pointerId, grabOffset: event.clientX - bounds.center };
+          }}
+          onKeyDown={event => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            const bounds = rail();
+            if (!bounds) return;
+            event.preventDefault();
+            const current = (bounds.center - bounds.left) / bounds.width;
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 :
+              current + (event.key === 'ArrowLeft' ? -24 : 24) / bounds.width;
+            moveTo(next);
+          }}
+        >
+          <span aria-hidden="true" className="h-2.5 w-9 rounded-b-md bg-ink-600 shadow-sm" />
+        </button>
+        <div className="lanyard-fallback absolute inset-x-0 top-0 flex flex-col items-center">
+          <span className="h-24 w-1.5 rounded-b" style={{ backgroundColor: strapColor }} aria-hidden="true" />
+          <Image unoptimized src={front.url} width={200} height={142} alt={front.alt}
+            className="h-auto w-[48%] rotate-6 rounded-md shadow-lg" />
         </div>
-      )}
+        {enabled && (
+          <div className="pointer-events-none absolute -inset-x-28 -bottom-24 top-0" aria-hidden="true">
+            <Lanyard frontImage={front.url} backImage={back.url} orientation="landscape" size={0.32}
+              strapLength={0.43} strapColor={strapColor} finish="matte"
+              strapText="S PROJECTS • COMING SOON • SEGUEIT"
+              gravity={0.78} damping={0.24} elasticity={0.64} breeze={0.22} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

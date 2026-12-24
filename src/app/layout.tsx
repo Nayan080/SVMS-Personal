@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { seo } = await getPublishedContent();
+  const { seo, lanyard } = await getPublishedContent();
   const websiteJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -63,7 +63,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <SiteEffects />
         <div className="site-content relative z-[1] flex min-h-screen min-w-0 flex-col">
-          <SiteChrome part="before" />
+          <SiteChrome part="before" lanyardConfig={lanyard} />
           {children}
           <SiteChrome part="after"><Footer email={seo.email} /></SiteChrome>
         </div>

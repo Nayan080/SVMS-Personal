@@ -1,18 +1,17 @@
 import { Fragment } from 'react';
 import { DEFAULT_TESTIMONIALS } from '@/data/testimonials';
 import { getPublishedContent } from '@/lib/admin/published-content';
-import CardSwap, { Card } from '@/components/CardSwap';
-import { HeroCardImage, HeroCardImagesProvider } from '@/components/HeroCardImages';
+import { SvmsOsWindow } from '@/components/SvmsOsWindow';
 import { ReviewCarousel } from '@/components/ReviewCarousel';
 import { HomepageEntrance } from '@/components/animation/HomepageEntrance';
 import { AnimatedPage } from '@/components/AnimatedPage';
 import { SegueEcosystemRadar } from '@/components/SegueEcosystemRadar';
 import LogoLoop from '@/components/LogoLoop';
-import { VisitorBadgeLanyard } from '@/components/VisitorBadgeLanyard';
 import type { CSSProperties } from 'react';
 import { MediaImage } from '@/components/MediaImage';
 import { WalkthroughVideo } from '@/components/WalkthroughVideo';
 import { mediaSource } from '@/lib/media';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -157,51 +156,7 @@ export default async function HomePage() {
           </div>
 
           <div data-entrance-group="4" className="relative min-w-0">
-            <HeroCardImagesProvider images={published.heroImages}>
-              <CardSwap theme="dark" width="100%" height="clamp(22rem, 62vw, 29rem)"
-                delay={4000} autoplay pauseOnHover draggable cardDistance={18} verticalDistance={15} skewAmount={4}
-              >
-                <Card>
-                  <div className="space-y-1 px-4 py-3 sm:px-5">
-                    <h2 className="flex items-center gap-2 text-sm font-bold sm:text-base">
-                      <Tablet className="h-5 w-5 shrink-0 text-[#7eb4e8]" aria-hidden="true" />
-                      SegueVisit Reception Console
-                    </h2>
-                    <p className="text-sm text-[#dbe2ef]">Visitor and staff check-ins from one reception kiosk.</p>
-                  </div>
-                  <HeroCardImage slot="reception" />
-                </Card>
-                <Card>
-                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
-                    <IdCard className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
-                    <div className="space-y-2">
-                      <h2 className="text-xl font-bold sm:text-2xl">Visitor management</h2>
-                      <p className="text-sm text-[#dbe2ef]">Check-in, host approval, photo badges and QR checkout</p>
-                    </div>
-                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
-                      <li className="border-t border-white/15 pt-2">Register the visitor and notify the host.</li>
-                      <li className="border-t border-white/15 pt-2">Issue a photo badge and scan the QR pass at checkout.</li>
-                    </ul>
-                  </div>
-                  <HeroCardImage slot="visitor" />
-                </Card>
-                <Card>
-                  <div className="flex shrink-0 flex-col gap-2.5 p-4 sm:p-5">
-                    <Users className="h-7 w-7 text-[#7eb4e8]" aria-hidden="true" />
-                    <div className="space-y-2">
-                      <h2 className="text-xl font-bold sm:text-2xl">Staff attendance</h2>
-                      <p className="text-sm text-[#dbe2ef]">QR or employee ID punch-in, breaks and late punch-out requests</p>
-                    </div>
-                    <ul className="grid gap-2 text-sm text-[#dbe2ef]">
-                      <li className="border-t border-white/15 pt-2">Punch in using a QR code or employee ID.</li>
-                      <li className="border-t border-white/15 pt-2">Record breaks and submit late punch-out requests.</li>
-                    </ul>
-                  </div>
-                  <HeroCardImage slot="staff" />
-                </Card>
-              </CardSwap>
-            </HeroCardImagesProvider>
-          <VisitorBadgeLanyard config={published.lanyard} />
+            <SvmsOsWindow />
           </div>
         </div>
 
@@ -473,12 +428,13 @@ export default async function HomePage() {
 
               <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
                 <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                  <MediaImage
-                    {...mediaSource('campus')}
-                    alt="Sunlit modern college reception atrium (illustrative visual)"
-                    width={1440}
-                    height={810}
-                    className="w-full h-auto object-cover aspect-[16/10]"
+                  <Image
+                    src="/reviews/cbtc-reception-kiosk.png"
+                    alt="SegueVisit visitor check-in tablet kiosk at Canberra Business & Technology College reception"
+                    width={1200}
+                    height={896}
+                    sizes="(min-width: 1280px) 606px, (min-width: 1024px) 50vw, 100vw"
+                    className="w-full h-auto object-cover aspect-[4/3] object-center"
                   />
                   <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
                     Illustration of a campus reception like those served by SegueVisit.
@@ -512,20 +468,21 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="home-reveal-inset lg:col-span-6">
+              {review.id === 'snow-turf' && <div className="home-reveal-inset lg:col-span-6">
                 <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                  <MediaImage
-                    {...mediaSource('hero')}
-                    alt="Modern reception with a visitor check-in kiosk"
+                  <Image
+                    src="/reviews/snowturf-segueit-kiosk.png"
+                    alt="Wall-mounted SegueVisit visitor and staff check-in kiosk at SnowTurf & SegueIT office"
                     width={1440}
-                    height={810}
-                    className="w-full h-auto object-cover aspect-[16/10]"
+                    height={981}
+                    sizes="(min-width: 1280px) 606px, (min-width: 1024px) 50vw, 100vw"
+                    className="w-full h-auto object-cover aspect-[4/3] object-right"
                   />
                   <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
                     Illustrative reception with a visitor check-in kiosk.
                   </figcaption>
                 </figure>
-              </div>
+              </div>}
             </div>
               ),
             })),
