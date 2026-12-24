@@ -25,6 +25,7 @@ async function mockMedia(page, baseURL, fail) {
 }
 
 async function expectImageLoaded(image) {
+  await image.scrollIntoViewIfNeeded();
   await expect.poll(() => image.evaluate(element => element.naturalWidth)).toBeGreaterThan(0);
 }
 
@@ -47,34 +48,69 @@ async function playAndSeek(video) {
   await expect.poll(() => video.locator('track').evaluate(track => track.readyState)).toBe(2);
 }
 
+test('SVMS OS tabs work at desktop and mobile widths', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: 'SVMS built-in modules' });
+    const panel = page.getByRole('tabpanel');
+    const preview = page.locator('.svms-window');
+    const hrms = tabs.getByRole('tab', { name: 'HRMS', exact: true });
+    await expect(hrms).toHaveAttribute('aria-selected', 'true');
+    const initial = await preview.boundingBox();
+    await hrms.press('Home');
+    await expect(tabs.getByRole('tab', { name: 'Overview' })).toBeFocused();
+
+    for (const name of ['Overview', 'HRMS', 'VMS', 'SMS']) {
+      const tab = tabs.getByRole('tab', { name, exact: true });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(panel).toHaveAttribute('aria-labelledby', await tab.getAttribute('id'));
+      const bounds = await preview.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
+      if (width >= 768) expect(bounds.height).toBe(initial.height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('both Reviews slides load their local kiosk photos', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#success-stories');
+    const reviews = page.getByRole('region', { name: 'Reviews' });
+    const photos = [
+      ['cbtc-reception-kiosk.png', /visitor check-in tablet kiosk at Canberra Business/],
+      ['snowturf-segueit-kiosk.png', /wall-mounted SegueVisit visitor and staff check-in kiosk/i],
+    ];
+    for (const [index, [file, alt]] of photos.entries()) {
+      if (index) await reviews.getByRole('button', { name: 'Next review' }).click();
+      const image = reviews.getByRole('img', { name: alt });
+      await expectImageLoaded(image);
+      const source = await image.evaluate(element => new URL(element.currentSrc).searchParams.get('url'));
+      expect(source).toBe('/reviews/' + file);
+      const bounds = await image.boundingBox();
+      expect(bounds.width / bounds.height).toBeCloseTo(4 / 3, 2);
+    }
+    await reviews.getByRole('button', { name: 'Previous review' }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test('homepage media loads at mobile and desktop widths and the walkthrough plays and seeks', async ({ page, baseURL }) => {
   const ranges = remote ? await mockMedia(page, baseURL, false) : [];
   for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const response = await page.goto('/');
-    const hero = page.getByRole('img', { name: /tablet visitor check-in kiosk on a stand/i });
+    const hardware = page.getByRole('img', { name: /reception tablet paired with a compact thermal label printer/i });
     const video = page.locator('main video');
-    await expectImageLoaded(hero);
-    const heroSource = await hero.evaluate(element => new URL(element.currentSrc).searchParams.get('url'));
-    expect(heroSource).toBe((remote ? fixtureBase : '/') + 'images/hero-reception.jpg');
+    await expectImageLoaded(hardware);
+    const source = await hardware.evaluate(image => new URL(image.currentSrc).searchParams.get('url'));
+    expect(source).toBe((remote ? fixtureBase : '/') + 'images/kiosk-hardware.jpg');
     await expect(video).toHaveAttribute('poster', (remote ? fixtureBase : '/') + 'images/hero-reception.jpg');
-    await expect(hero).toHaveCSS('object-fit', 'cover');
-    // CardSwap fills the remaining card space, so the image crop varies with the viewport.
-    const crop = await hero.evaluate(image => {
-      const card = image.parentElement;
-      return {
-        width: image.clientWidth,
-        height: image.clientHeight,
-        cardWidth: card.clientWidth,
-        cardHeight: card.clientHeight,
-        headerHeight: image.previousElementSibling.getBoundingClientRect().height,
-      };
-    });
-    expect(crop.width).toBe(crop.cardWidth);
-    expect(crop.height).toBeGreaterThan(0);
-    expect(Math.abs(crop.height + crop.headerHeight - crop.cardHeight)).toBeLessThanOrEqual(1);
 
-    for (const element of [hero, video]) {
+    for (const element of [hardware, video]) {
       const bounds = await element.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1);
@@ -92,9 +128,10 @@ test('remote image, poster and video failures recover with bundled files', async
   test.skip(!remote, 'Requires the remote fixture build.');
   await mockMedia(page, baseURL, true);
   await page.goto('/');
-  const hero = page.getByRole('img', { name: /tablet visitor check-in kiosk on a stand/i });
-  await expect(hero).toHaveAttribute('src', /url=%2Fimages%2Fhero-reception\.jpg/);
-  await expectImageLoaded(hero);
+  const hardware = page.getByRole('img', { name: /reception tablet paired with a compact thermal label printer/i });
+  await hardware.scrollIntoViewIfNeeded();
+  await expect(hardware).toHaveAttribute('src', /url=%2Fimages%2Fkiosk-hardware\.jpg/);
+  await expectImageLoaded(hardware);
   const video = page.locator('main video');
   await expect(video).toHaveAttribute('src', '/video/seguevisit-walkthrough.mp4');
   await expect(video).toHaveAttribute('poster', '/images/hero-reception.jpg');
