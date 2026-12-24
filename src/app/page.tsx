@@ -12,6 +12,7 @@ import type { CSSProperties } from 'react';
 import { MediaImage } from '@/components/MediaImage';
 import { WalkthroughVideo } from '@/components/WalkthroughVideo';
 import { mediaSource } from '@/lib/media';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -471,12 +472,13 @@ export default async function HomePage() {
 
               <div data-reveal="right" className="home-reveal-inset lg:col-span-6">
                 <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                  <MediaImage
-                    {...mediaSource('campus')}
-                    alt="Sunlit modern college reception atrium (illustrative visual)"
-                    width={1440}
-                    height={810}
-                    className="w-full h-auto object-cover aspect-[16/10]"
+                  <Image
+                    src="/reviews/cbtc-reception-kiosk.png"
+                    alt="SegueVisit visitor check-in tablet kiosk at Canberra Business & Technology College reception"
+                    width={1200}
+                    height={896}
+                    sizes="(min-width: 1280px) 606px, (min-width: 1024px) 50vw, 100vw"
+                    className="w-full h-auto object-cover aspect-[4/3] object-center"
                   />
                   <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
                     Illustration of a campus reception like those served by SegueVisit.
@@ -510,20 +512,21 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="home-reveal-inset lg:col-span-6">
+              {review.id === 'snow-turf' && <div className="home-reveal-inset lg:col-span-6">
                 <figure className="rounded-3xl overflow-hidden border border-brand-100 bg-white shadow-xl">
-                  <MediaImage
-                    {...mediaSource('hero')}
-                    alt="Modern reception with a visitor check-in kiosk"
+                  <Image
+                    src="/reviews/snowturf-segueit-kiosk.png"
+                    alt="Wall-mounted SegueVisit visitor and staff check-in kiosk at SnowTurf & SegueIT office"
                     width={1440}
-                    height={810}
-                    className="w-full h-auto object-cover aspect-[16/10]"
+                    height={981}
+                    sizes="(min-width: 1280px) 606px, (min-width: 1024px) 50vw, 100vw"
+                    className="w-full h-auto object-cover aspect-[4/3] object-right"
                   />
                   <figcaption className="px-4 py-2.5 text-[11px] text-ink-500 bg-surface-50 border-t border-brand-100">
                     Illustrative reception with a visitor check-in kiosk.
                   </figcaption>
                 </figure>
-              </div>
+              </div>}
             </div>
               ),
             })),
